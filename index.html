@@ -1,50 +1,41 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fa" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>صفحات درسی</title>
-<style>
-  body { font-family: system-ui, "Vazirmatn", Tahoma, sans-serif; background: #0f1420; color: #e8ecf4; margin: 0; padding: 2rem 1.25rem; }
-  main { max-width: 640px; margin: 0 auto; }
-  h1 { font-size: 1.4rem; margin-bottom: 1.5rem; }
-  a.card { display: block; background: #182034; border: 1px solid #2a3854; border-radius: 12px; padding: 1rem 1.25rem; margin-bottom: 1rem; color: inherit; text-decoration: none; }
-  a.card:hover { border-color: #4a6a9c; }
-  .card h2 { font-size: 1.05rem; margin: 0 0 .35rem; }
-  .card p { margin: 0; color: #9aa7c2; font-size: .9rem; }
-</style>
-</head>
-<body>
-<main>
-  <h1>صفحات درسی</h1>
-  <a class="card" href="graph-3d-lab.html">
-    <h2>آزمایشگاه سه‌بعدی گراف</h2>
-    <p>گراف‌ها را به صورت سه‌بعدی و تعاملی کاوش کن</p>
-  </a>
-  <a class="card" href="graph-types-3d.html">
-    <h2>انواع گراف — آزمایشگاه سه‌بعدی</h2>
-    <p>تعریف‌ها، مثال‌ها و کوئیز برای انواع گراف</p>
-  </a>
-  <a class="card" href="mabani-study.html">
-    <h2>سایت درسی مبانی ریاضی</h2>
-    <p>مرور تعاملی مبانی ریاضیات</p>
-  </a>
-  <a class="card" href="group-equation.html">
-    <h2>📝 معادله‌ی ax=b و قاعده‌ی حذف — مبانی جبر</h2>
-    <p>تمیزسازی جزوه: جواب یکتا، اثبات قدم‌به‌قدم، جدول کیلی و حل‌کن معادله</p>
-  </a>
-  <a class="card" href="cyclic-groups.html">
-    <h2>🌀 گروه دوری — مبانی جبر</h2>
-    <p>تعریف، آزمایشگاه چرخ ℤₙ، قضیه‌ها، کاربردها و کوئیز</p>
-  </a>
-  <a class="card" href="bridge-theorem.html">
-    <h2>🌉 یالِ پل و دور — برهان خلف تعاملی — نظریه‌ی گراف</h2>
-    <p>قضیه‌ی پل: یالی که در هیچ دوری نیست حتماً پل است — برهان خلف سه‌بعدی قدم‌به‌قدم، آزمایشگاه و کوئیز</p>
-  </a>
-  <a class="card" href="leonida-vi/">
-    <h2>🎮 LEONIDA VI — وایس سیتی اکشن سه‌بعدی</h2>
-    <p>بازی جهان‌باز سه‌بعدی در سواحل نئونی لئونیدا: رانندگی پرسرعت، سرقت، تعقیب پلیس و ساخت امپراتوری (Three.js)</p>
-  </a>
-</main>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f6f8fc" />
+    <title>درس‌برگ | برنامه‌ریزی مطالعه</title>
+    <link rel="icon" href="ui/book.svg" />
+    <link rel="stylesheet" href="ui/style.css" />
+    <link rel="preload" as="font" type="font/woff2" href="ui/Vazirmatn.woff2" crossorigin />
+    <script defer src="ui/app.js"></script>
+  </head>
+  <body>
+    <header class="top">
+      <div class="wrap bar">
+        <a class="brand" href="#home"><img alt="" src="ui/book.svg" width="40" height="40" />درس‌برگ</a>
+        <nav aria-label="منوی اصلی"></nav>
+        <div class="tools">
+          <button data-act="search" aria-label="جستجو"></button>
+          <button data-act="theme" aria-label="تغییر پوسته"></button>
+          <button data-act="profile" aria-label="تنظیمات شخصی"><img src="ui/avatar.webp" alt="" /></button>
+        </div>
+      </div>
+    </header>
+    <main id="main" class="wrap" tabindex="-1"></main>
+    <dialog aria-labelledby="dialog-title"></dialog>
+    <div role="status" id="notice"></div>
+    <noscript
+      ><div class="fallback">
+        برای استفاده از برنامه‌ریز، جاوااسکریپت را روشن کن.
+        <a href="graph-3d-lab.html">آزمایشگاه سه‌بعدی گراف</a>
+        <a href="graph-types-3d.html">انواع گراف</a>
+        <a href="mabani-study.html">مبانی ریاضی</a>
+        <a href="group-equation.html">معادله و قاعدهٔ حذف</a>
+        <a href="cyclic-groups.html">گروه دوری</a>
+        <a href="bridge-theorem.html">یال پل و دور</a>
+        <a href="leonida-vi/">LEONIDA VI</a>
+      </div></noscript
+    >
+  </body>
 </html>
