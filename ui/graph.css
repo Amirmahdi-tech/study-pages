@@ -1,0 +1,339 @@
+:root {
+  --panel: var(--surface);
+  --dim: var(--secondary);
+  --acc: var(--accent);
+  --acc2: var(--ok);
+}
+.graph-page {
+  display: block;
+  overflow-x: visible;
+}
+.graph-intro {
+  background: var(--soft) url(network.svg) no-repeat left top/auto 132px;
+  width: var(--content);
+  margin: 22px auto 18px;
+  border-radius: 22px;
+  padding: 24px 30px;
+  text-align: right;
+}
+.graph-intro h1 {
+  background: none;
+  color: var(--ink);
+  font-size: clamp(22px, 2.3vw, 32px);
+  line-height: 1.6;
+}
+.graph-intro p {
+  font-size: 15px;
+  line-height: 1.8;
+}
+.graph-intro h1,
+.graph-intro p {
+  max-width: calc(100% - 344px);
+}
+.graph-intro .thm {
+  margin: 18px 0 0;
+  padding: 14px 18px;
+  max-width: none;
+  font-size: 15px;
+  border: 0;
+  background: var(--surface);
+  border-radius: 14px;
+}
+.graph-page :is(.thm .ltr, .stat b, .badge b, .v, .card p, .card li, .def .box span, .qbox h3) {
+  color: var(--ink);
+}
+.graph-page button:not(.study-theme) {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  min-height: 42px;
+  border-radius: 12px;
+}
+.graph-page button:not(.study-theme):hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.graph-page button.active:not(.study-theme),
+.graph-page .steps .dot.on {
+  color: white;
+  background: var(--blue);
+  border-color: transparent;
+}
+.graph-page button.danger:not(.study-theme),
+.graph-page #clearBtn {
+  color: var(--bad);
+}
+.graph-page button.danger.active:not(.study-theme) {
+  color: white;
+  background: #b51e3b;
+}
+.graph-page button:is(.correct, .right):not(.study-theme),
+.graph-page .steps .dot.done {
+  color: white;
+  background: #047355;
+}
+.graph-page button.wrong:not(.study-theme) {
+  color: white;
+  background: #aa2e40;
+}
+.graph-page #tabs {
+  max-width: none;
+  width: var(--content);
+  padding: 0 0 14px;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+#tabs button {
+  padding: 9px 13px;
+}
+.graph-page :is(.wrap, .panel) {
+  max-width: none;
+  width: var(--content);
+  padding: 0 0 20px;
+  margin: 0 auto;
+  gap: 16px;
+}
+.workbench {
+  width: var(--content);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 310px minmax(0, 1fr);
+  gap: 18px;
+}
+.workbench .bar {
+  grid-area: 1/1;
+  padding: 15px;
+  background: var(--surface);
+  border-radius: 22px;
+  border: 1px solid var(--line);
+  align-content: start;
+  gap: 14px;
+}
+.workbench .bar .group {
+  width: 100%;
+  border: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 0;
+  gap: 6px;
+}
+.workbench .group h2 {
+  font-size: 15px;
+  margin: 0 0 3px;
+  grid-column: 1/-1;
+}
+.workbench .group button {
+  padding: 8px 2px;
+  font-size: 13px;
+  background: var(--faint);
+}
+.graph-page #scene,
+.graph-page #sceneWrap {
+  width: var(--content);
+  margin: 0 auto;
+  border-radius: 22px;
+  background: #05070f;
+  overflow: hidden;
+}
+.graph-page #scene {
+  height: clamp(340px, 48vh, 520px);
+}
+.graph-page #sceneWrap #scene,
+.graph-page .workbench #scene {
+  width: 100%;
+}
+.graph-page .workbench #scene {
+  height: 100%;
+  min-height: 420px;
+}
+.graph-page #hint {
+  max-width: 94%;
+  width: max-content;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.8;
+  color: #cad9f8;
+  background: #14223ad9;
+  border: 1px solid #334464;
+  border-radius: 12px;
+  bottom: 10px;
+  padding: 7px 15px;
+}
+.graph-page .card {
+  margin: 16px 0 0;
+  background: var(--surface);
+  padding: 21px 24px;
+  border-radius: 21px;
+  box-shadow: var(--shade);
+}
+.graph-page .card :is(h2, h3:first-child) {
+  color: var(--ink);
+  font-weight: 800;
+}
+.graph-page .card h3 {
+  font-size: 17px;
+}
+.graph-page :is(.stat, #log div) {
+  border-color: var(--line);
+}
+.graph-page :is(.def .box, .badge, .steps .dot, .status, .qbox, th, #quiz .q, .kbd) {
+  background: var(--faint);
+  border-color: var(--line);
+}
+.graph-page #info .def,
+.graph-page #stepBox {
+  background: var(--soft);
+  border-color: var(--accent);
+}
+.graph-page #stepBox {
+  border: 0;
+  padding: 20px;
+}
+.graph-page :is(.simple, .status.ok) {
+  background: var(--mint);
+  border-color: var(--ok);
+}
+.graph-page .status.bad,
+.graph-page .contra {
+  background: var(--rose);
+  color: var(--bad);
+}
+.graph-page .status.gold {
+  background: var(--warm);
+}
+.graph-page .assume {
+  color: var(--accent);
+  border-color: currentColor;
+  background: var(--soft);
+}
+.graph-page .card {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 900px) {
+  .graph-intro {
+    background-size: 235px auto;
+    padding: 18px;
+  }
+  .graph-intro h1,
+  .graph-intro p {
+    max-width: calc(100% - 215px);
+  }
+  .workbench {
+    grid-template-columns: 1fr;
+  }
+  .workbench .bar {
+    grid-area: auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .workbench .group:last-child {
+    grid-column: 1/-1;
+  }
+  .graph-page .workbench #scene {
+    min-height: 0;
+    height: 42svh;
+  }
+}
+@media (max-width: 680px) {
+  .graph-intro {
+    padding: 16px;
+    background-size: 118px auto;
+    margin: 14px auto;
+  }
+  .graph-intro h1 {
+    max-width: calc(100% - 96px);
+    font-size: 19px;
+  }
+  .graph-intro p {
+    max-width: 100%;
+    font-size: 13px;
+    margin-top: 10px;
+  }
+  .graph-intro .thm {
+    padding: 10px 12px;
+    font-size: 14px;
+  }
+  .graph-page #tabs {
+    flex-wrap: nowrap;
+    scrollbar-width: thin;
+  }
+  .graph-page #tabs button {
+    font-size: 13px;
+  }
+  .workbench .bar {
+    grid-template-columns: 1fr;
+  }
+  .graph-page #scene,
+  .graph-page .workbench #scene {
+    height: clamp(295px, 44svh, 420px);
+  }
+  .graph-page #hint {
+    font-size: 11px;
+    padding: 4px 7px;
+  }
+  .graph-page .card {
+    padding: 14px;
+  }
+  .graph-page .def {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .graph-page .panel {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .graph-page table {
+    display: block;
+    overflow-x: auto;
+  }
+}
+.camera-tools {
+  display: flex;
+  position: absolute;
+  top: 13px;
+  left: 13px;
+  direction: ltr;
+  background: #213551;
+  border: 1px solid #3d5371;
+  border-radius: 13px;
+}
+.graph-page .camera-tools button:not(.study-theme) {
+  padding: 0;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  min-height: 40px;
+  border: 0;
+  background: none;
+  color: #f2f6ff;
+}
+.graph-page .camera-tools button:not(.study-theme):hover {
+  background: #354d72;
+  color: white;
+}
+#scene canvas {
+  display: block;
+}
+@media (max-width: 600px) {
+  .camera-tools {
+    left: 9px;
+    top: 9px;
+  }
+  .graph-page .camera-tools button:not(.study-theme) {
+    width: 36px;
+    min-height: 36px;
+  }
+}
+.graph-page #scene canvas {
+  position: absolute;
+  inset: 0;
+}
+.graph-page #hint,
+.camera-tools {
+  z-index: 1;
+}
+.graph-page #sceneBanner {
+  z-index: 2;
+  pointer-events: none;
+}

@@ -1,36 +1,3 @@
-@font-face {
-  font-family: Vazir;
-  src: url(Vazirmatn.woff2) format('woff2');
-  font-weight: 100 900;
-  font-display: swap;
-}
-:root {
-  --bg: #f5f7fb;
-  --surface: #fff;
-  --ink: #182842;
-  --secondary: #63738c;
-  --faint: #f5f8fc;
-  --line: #e6ebf2;
-  --accent: #2462e9;
-  --blue: #2666ed;
-  --soft: #edf4ff;
-  --timer: #edf5ff;
-  --shade: 0 4px 15px #19366106;
-  --gap: 24px;
-  --radius: 24px;
-}
-.dark {
-  color-scheme: dark;
-  --bg: #101827;
-  --surface: #18243a;
-  --ink: #edf4ff;
-  --secondary: #a8bbd1;
-  --faint: #21314c;
-  --line: #2c3c55;
-  --accent: #89b6ff;
-  --soft: #273f68;
-  --timer: #233855;
-}
 * {
   box-sizing: border-box;
 }
@@ -574,14 +541,143 @@ small i {
 .source small {
   line-height: 1.6;
 }
+.libraryIntro {
+  border-radius: var(--radius);
+  background: #e5f4ff url(library.webp) left 58% / cover;
+  padding: 28px 4%;
+  min-height: clamp(220px, 20vw, 270px);
+  display: grid;
+  align-content: center;
+  gap: 14px;
+  margin-bottom: var(--gap);
+}
+.dark .libraryIntro {
+  background-image: linear-gradient(270deg, #17263f 8%, #17263ff5 37%, transparent 80%), url(library.webp);
+}
+.libraryIntro h1 {
+  font-size: clamp(28px, 3vw, 40px);
+  line-height: 1.5;
+}
+.libraryIntro label {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  width: min(40%, 380px);
+  border-radius: 14px;
+  color: var(--secondary);
+}
+.libraryIntro label:focus-within {
+  box-shadow: 0 0 0 3px var(--accent);
+}
+.libraryIntro input {
+  border: 0;
+  background: none;
+  padding-inline: 0;
+  outline: none;
+}
+.libraryIntro input::placeholder {
+  color: var(--secondary);
+}
 .libraryPage .books {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 45px;
+  gap: 0 42px;
+  padding: 8px 26px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: var(--radius);
 }
 .libraryPage .source {
-  padding: 24px 0;
-  border-top: 1px solid var(--line);
+  padding: 19px 0;
+  border: 0;
+  gap: 18px;
+}
+.libraryPage .source[hidden],
+.libraryPage .books:not(:has(.source:not([hidden]))) {
+  display: none;
+}
+.libraryPage .source .tile {
+  width: 52px;
+  height: 68px;
+  border-radius: 5px 10px 10px 5px;
+  color: #fff;
+  background:
+    linear-gradient(90deg, #0001 7%, #fff4 7% 9%, #0002 9% 10%, transparent 10%),
+    linear-gradient(155deg, transparent 58%, #fff2 58% 73%, transparent 73%), var(--cover, #316be1);
+  box-shadow:
+    0 2px 0 #c1cad9,
+    0 4px 7px #17243820;
+  transition: transform 0.16s;
+}
+.libraryPage .source:nth-child(2) {
+  --cover: #7861cd;
+}
+.libraryPage .source:nth-child(3) {
+  --cover: #c66328;
+}
+.libraryPage .source:nth-child(4) {
+  --cover: #018678;
+}
+.libraryPage .source:nth-child(5) {
+  --cover: #b54965;
+}
+.libraryPage .source:nth-child(6) {
+  --cover: #265ea3;
+}
+.libraryPage .source:nth-child(7) {
+  --cover: #41465d;
+}
+.libraryPage .source:hover .tile {
+  transform: rotate(4deg);
+}
+.libraryPage .source strong {
+  font-size: 17px;
+}
+.libraryPage .source small {
+  font-size: 14px;
+}
+.schedule .suggestion {
+  margin: 10px 0;
+}
+@container viewport (max-width:600px) {
+  .libraryIntro {
+    min-height: 165px;
+    background-position: 22% center;
+    padding: 16px;
+    gap: 10px;
+  }
+  .libraryIntro label {
+    width: 53%;
+    padding-inline: 9px;
+    gap: 6px;
+  }
+  .libraryIntro input {
+    padding-block: 7px;
+    font-size: 14px;
+  }
+  .libraryIntro h1 {
+    font-size: 23px;
+  }
+  .libraryPage .books {
+    padding: 7px 16px;
+  }
+  .libraryPage .source {
+    padding: 14px 0;
+    gap: 12px;
+  }
+  .libraryPage .source .tile {
+    width: 42px;
+    height: 56px;
+  }
+  .libraryPage .source strong {
+    font-size: 15px;
+  }
+  .libraryPage .source small {
+    font-size: 12px;
+  }
 }
 .empty {
   text-align: center;

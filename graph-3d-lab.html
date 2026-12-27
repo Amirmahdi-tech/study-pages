@@ -2,9 +2,8 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>آزمایشگاه سه‌بعدی گراف</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='20' cy='20' r='9' fill='%2322d3ee'/%3E%3Ccircle cx='46' cy='16' r='9' fill='%23a78bfa'/%3E%3Ccircle cx='32' cy='46' r='9' fill='%2334d399'/%3E%3Cpath d='M20 20l26-4M20 20l12 26M46 16l-14 30' stroke='%2393a1c4' stroke-width='4'/%3E%3C/svg%3E">
 <style>
   :root{
     --bg:#05070f; --panel:#0b1020; --line:#1e2a4a; --txt:#e8eefc;
@@ -56,24 +55,31 @@
     .bar .group{flex-wrap:wrap; justify-content:center}
   }
 </style>
+<link rel="icon" href="ui/book.svg">
+<link rel="stylesheet" href="ui/theme.css">
+<link rel="stylesheet" href="ui/lesson.css">
+<link rel="stylesheet" href="ui/graph.css">
+<script src="ui/graph-view.js"></script>
 </head>
-<body>
-<header>
+<body class="lesson graph-page">
+<script src="ui/lesson.js" data-source="1"></script>
+<header class="graph-intro">
   <h1>آزمایشگاه سه‌بعدی گراف</h1>
   <p>گراف را بچرخان، گره‌ها را بکش، یال بساز و پیمایش BFS را در سه بعد تماشا کن</p>
 </header>
 
+<main class="workbench">
 <div id="scene"><div id="hint">یک انگشت: چرخش · دو انگشت: زوم · حالت «کشیدن گره» را برای جابه‌جایی گره‌ها فعال کن</div></div>
 
 <div class="bar">
-  <div class="group" id="presets">
+  <div class="group" id="presets"><h2>انتخاب گراف</h2>
     <button data-p="cycle">چرخ C₈</button>
     <button data-p="complete">کامل K₆</button>
     <button data-p="petersen">پترسن</button>
     <button data-p="grid">شبکه ۴×۴</button>
     <button data-p="star">ستاره S₇</button>
   </div>
-  <div class="group" id="modes">
+  <div class="group" id="modes"><h2>ابزارها</h2>
     <button data-m="orbit" class="active">چرخش</button>
     <button data-m="drag">کشیدن گره</button>
     <button data-m="add">+ گره</button>
@@ -81,13 +87,14 @@
     <button data-m="bfs">شروع BFS</button>
     <button data-m="del" class="danger">حذف</button>
   </div>
-  <div class="group">
+  <div class="group"><h2>نمایش و حرکت</h2>
     <button id="physicsBtn" class="active">فیزیک فنری</button>
     <button id="spinBtn">چرخش خودکار</button>
     <button id="clearBtn">پاک‌سازی</button>
   </div>
 </div>
 
+</main>
 <div class="panel">
   <div class="card">
     <h3>آمار گراف</h3>
@@ -116,6 +123,7 @@
     var mainFixed = mainSrc
       .replace(/from\s+['"]three['"]/g, "from '" + tURL + "'")
       .replace(/from\s+['"]three\/[^'"]+['"]/g, "from '" + ocURL + "'");
+    mainFixed += "\nwindow.attachGraphView?.(scene, camera, controls, renderer);";
     var mainURL = URL.createObjectURL(new Blob([mainFixed], {type:'text/javascript'}));
     import(mainURL).catch(function(e){
       console.error(e);

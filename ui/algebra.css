@@ -1,0 +1,295 @@
+:root {
+  --card2: var(--surface);
+  --cyan: var(--accent);
+  --cyan-dim: var(--soft);
+  --gold-dim: var(--warm);
+  --green: var(--ok);
+  --red: var(--bad);
+  --faint: var(--secondary);
+}
+.algebra-page .wrap,
+.algebra-page .topnav .inner {
+  width: min(1060px, 92%);
+  max-width: none;
+  padding-inline: 0;
+}
+.algebra-page .topnav {
+  background: var(--surface);
+  border-color: var(--line);
+}
+.algebra-page .topnav .inner {
+  gap: 22px;
+  padding-block: 0;
+  min-height: 50px;
+}
+.algebra-page .chip {
+  padding: 9px 0;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--secondary);
+  border-radius: 0;
+  font-size: 14px;
+  font-weight: 650;
+}
+.algebra-page .chip:hover,
+.algebra-page .chip[aria-current] {
+  color: var(--accent);
+  border-color: currentColor;
+}
+.algebra-page .hero {
+  margin: 24px auto 0;
+  border-radius: 24px;
+  text-align: right;
+  padding: 30px 3.5% 30px 46%;
+  background: #fff4d9 url(algebra.webp) no-repeat left center/auto 100%;
+  min-height: clamp(265px, 27vw, 340px);
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  justify-content: center;
+}
+.algebra-page .hero h1 {
+  color: #1b2b43;
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  line-height: 1.6;
+  font-size: clamp(26px, 3vw, 41px);
+  margin: 6px 0;
+}
+.algebra-page .hero p.lead {
+  color: #364760;
+  font-size: 16px;
+  margin: 0;
+  line-height: 1.9;
+}
+.algebra-page .kicker {
+  background: none;
+  color: #87500c;
+  font-weight: 750;
+  font-size: 15px;
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+.algebra-page .formula-hero {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  font-size: 22px;
+  margin-top: 10px;
+}
+.algebra-page .hero .math,
+.algebra-page .hero .math span {
+  color: #1e395b;
+  background: none;
+  border: none;
+  padding: 0;
+}
+.dark .algebra-page .hero {
+  background-image: linear-gradient(270deg, #19273e 50%, transparent 85%), url(algebra.webp);
+  background-size:
+    100% 100%,
+    auto 100%;
+  background-color: #19273e;
+}
+.dark .algebra-page .hero :is(h1, p.lead, .math, .math span) {
+  color: var(--ink);
+}
+.dark .algebra-page .kicker {
+  color: var(--gold);
+}
+.algebra-page section {
+  max-width: 880px;
+  margin: 38px auto;
+  scroll-margin-top: 76px;
+}
+.sec-head .sec-num,
+.algebra-page .step::before {
+  color: var(--accent);
+  background: var(--soft);
+  box-shadow: none;
+}
+.algebra-page .sec-head h2 {
+  font-size: clamp(21px, 2.2vw, 26px);
+}
+.algebra-page :is(.card, .lab, .thm, .q, .app) {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shade);
+}
+.algebra-page :is(.card h3, .lab h3) {
+  color: var(--accent);
+}
+.algebra-page :is(.card p, .thm-body, .sumtable td, ul.tight li, .note, .stat .v) {
+  color: var(--ink);
+}
+.algebra-page .math {
+  font-family: Vazir, Arial, sans-serif;
+  color: var(--ink);
+  background: var(--soft);
+  border: 0;
+  max-width: 100%;
+  margin-inline: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  padding: 2px 8px;
+}
+.algebra-page .math.big {
+  padding: 14px 12px;
+  border-radius: 14px;
+}
+.algebra-page
+  :is(.kval, .el, .stat, .result, .verdict, .step, .numinput, .opt, .nchip, table.cayley td, .btn.ghost) {
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  box-shadow: none;
+}
+.algebra-page .btn:not(.ghost),
+.algebra-page .nchip.on {
+  background: var(--blue);
+  color: white;
+  box-shadow: none;
+}
+.algebra-page .opt.correct,
+.algebra-page .good,
+.algebra-page .el.gen {
+  background: var(--mint);
+  color: var(--ok);
+  border-color: var(--ok);
+}
+.algebra-page .el.hit,
+.algebra-page table.cayley td.hl {
+  background: var(--soft);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.algebra-page .step.good::before {
+  color: var(--ok);
+  background: var(--mint);
+}
+.algebra-page :is(.warn, .opt.wrong, .bad) {
+  background: var(--rose);
+  color: var(--bad);
+  border-color: var(--bad);
+}
+.algebra-page .thm-head,
+.algebra-page .sumtable th {
+  background: var(--warm);
+}
+.algebra-page :is(.sumtable, .cayley) {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 950px) {
+  .algebra-page .hero {
+    background-size: 95% auto;
+    background-color: #fff4dc;
+  }
+  .dark .algebra-page .hero {
+    background-size:
+      100% 100%,
+      95% auto;
+  }
+}
+@media (max-width: 800px) {
+  .algebra-page .hero,
+  .dark .algebra-page .hero {
+    background-size:
+      100% 100%,
+      auto 100%;
+    background-image: linear-gradient(to right, transparent 22%, #fff4dc 47%), url(algebra.webp);
+    background-position:
+      left center,
+      22% center;
+    padding: 20px 16px 20px 45%;
+    min-height: 230px;
+  }
+  .dark .algebra-page .hero {
+    background-image: linear-gradient(to right, transparent 10%, #19273e 47%), url(algebra.webp);
+  }
+  .algebra-page .hero p.lead {
+    font-size: 14px;
+  }
+  .algebra-page .hero h1 {
+    font-size: 24px;
+  }
+  .algebra-page .formula-hero {
+    font-size: 17px;
+  }
+}
+@media (max-width: 560px) {
+  .algebra-page .wrap,
+  .algebra-page .topnav .inner {
+    width: var(--content);
+  }
+  .algebra-page .hero,
+  .dark .algebra-page .hero {
+    padding: 153px 18px 18px;
+    background-size:
+      100% 185px,
+      auto 185px;
+    background-position:
+      top center,
+      15% top;
+    margin-top: 14px;
+    background-image: linear-gradient(to bottom, transparent 60%, #fff4dc 98%), url(algebra.webp);
+  }
+  .dark .algebra-page .hero {
+    background-image: linear-gradient(to bottom, transparent 52%, #19273e 98%), url(algebra.webp);
+  }
+  .algebra-page .hero h1 {
+    font-size: 22px;
+  }
+  .algebra-page .hero .kicker {
+    font-size: 13px;
+  }
+  .algebra-page .formula-hero {
+    margin-top: 3px;
+  }
+  .algebra-page section {
+    margin: 26px auto;
+  }
+  .algebra-page .math.big {
+    font-size: 17px;
+  }
+  .algebra-page .card,
+  .algebra-page .lab,
+  .algebra-page .q {
+    padding: 16px;
+  }
+}
+#lab .controls {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  direction: ltr;
+  gap: 12px;
+  align-items: end;
+}
+#lab .controls label {
+  font:
+    650 17px Arial,
+    sans-serif;
+  display: grid;
+  gap: 7px;
+  color: var(--ink);
+}
+#lab .numinput {
+  width: 100%;
+  min-width: 0;
+  height: 48px;
+  padding: 4px;
+}
+#lab .result {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 640px) {
+  #lab .controls {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  #btnSolve {
+    grid-column: 1/-1;
+  }
+}

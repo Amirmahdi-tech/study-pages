@@ -1,0 +1,208 @@
+:root {
+  color-scheme: light;
+  --muted: var(--secondary);
+  --card: var(--surface);
+  --txt: var(--ink);
+  --text: var(--ink);
+  --ok: #057757;
+  --bad: #b51e3b;
+  --gold: #995512;
+  --warm: #fff5e0;
+  --mint: #e8faf3;
+  --rose: #fff0f1;
+  --content: min(1180px, 92%);
+}
+:root.dark {
+  color-scheme: dark;
+  --ok: #77e1b4;
+  --bad: #ff9aa2;
+  --gold: #ffc86e;
+  --warm: #393024;
+  --mint: #153b38;
+  --rose: #442734;
+}
+body.lesson {
+  background: var(--bg);
+  font-family: Vazir, Tahoma, Arial, sans-serif;
+  color: var(--ink);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.lesson button,
+.lesson input,
+.lesson select {
+  font-family: inherit;
+}
+.lesson :focus-visible {
+  outline: 3px solid #e79510;
+  outline-offset: 3px;
+}
+.study-bar {
+  width: 100%;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  padding-top: max(
+    env(safe-area-inset-top),
+    calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px))
+  );
+}
+.study-tools {
+  width: var(--content);
+  margin: auto;
+  display: flex;
+  align-items: center;
+  gap: 25px;
+  height: 74px;
+}
+.study-tools a,
+.study-tools button,
+.break-return a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: center;
+  text-decoration: none;
+  white-space: nowrap;
+  color: var(--ink);
+  font:
+    650 15px/1.6 Vazir,
+    Arial,
+    sans-serif;
+  min-height: 40px;
+}
+.study-tools .study-logo {
+  font-size: 23px;
+  font-weight: 900;
+  letter-spacing: -0.8px;
+  border-left: 1px solid var(--line);
+  padding-left: 24px;
+}
+.study-tools .study-theme {
+  margin-right: auto;
+  min-width: 40px;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  padding: 0;
+}
+.study-tools a:hover,
+.study-tools button:hover {
+  color: var(--accent);
+}
+.study-tools .study-add,
+.study-tools .study-add:hover {
+  background: var(--blue);
+  color: white;
+  padding-inline: 16px;
+  border-radius: 13px;
+}
+.study-focus span {
+  direction: ltr;
+  font-variant-numeric: tabular-nums;
+}
+.break-return {
+  display: none;
+}
+body:has(#root .font-display.tracking-widest) .break-return {
+  display: block;
+  position: fixed;
+  right: 4.5%;
+  top: max(76px, 10dvh);
+  z-index: 50;
+}
+.break-return a {
+  background: #142039de;
+  padding: 4px 14px;
+  color: white;
+  border: 1px solid #ffffff50;
+  border-radius: 14px;
+}
+body:has(.break-return) #root {
+  font-family: Vazir, Tahoma, sans-serif;
+}
+body:has(.break-return) #root main:has(.font-display.tracking-widest) button {
+  font-family: Vazir, Tahoma, sans-serif;
+  background: var(--blue);
+  border-radius: 15px;
+  box-shadow: 0 3px 16px #06162970;
+}
+@media (max-width: 740px) {
+  :root {
+    --content: calc(100% - 28px);
+  }
+  .study-tools {
+    gap: 10px;
+    height: 62px;
+  }
+  .study-tools a {
+    font-size: 13px;
+    gap: 5px;
+  }
+  .study-tools .study-logo {
+    padding-left: 8px;
+  }
+  .study-logo span,
+  .study-tools .study-add span {
+    display: none;
+  }
+  .study-tools .study-add {
+    padding: 0;
+    min-width: 40px;
+  }
+  .study-tools .study-add::after {
+    content: 'برنامه';
+    padding-left: 9px;
+  }
+  .study-tools .study-add svg {
+    margin-right: 9px;
+  }
+}
+@media (max-width: 375px) {
+  .study-tools {
+    gap: 6px;
+  }
+  .study-tools .study-add::after {
+    display: none;
+  }
+  .study-tools .study-add svg {
+    margin: 0;
+  }
+  .study-tools .study-logo {
+    border: 0;
+    padding: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:root {
+    scroll-behavior: auto;
+  }
+  .lesson * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+/* Keep the title's Latin SVG text inside the RTL game's viewBox. */
+body:has(.break-return) #root svg[viewBox='0 0 540 165'] {
+  direction: ltr;
+}
+@media (max-height: 500px) {
+  body:has(#root .font-display.tracking-widest) .break-return {
+    top: 6px;
+    right: 50%;
+    transform: translateX(50%);
+  }
+}
+.study-reminder {
+  position: fixed;
+  inset-inline-start: 50%;
+  transform: translateX(50%);
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  background: var(--ink);
+  color: var(--surface);
+  width: max-content;
+  max-width: 90%;
+  border-radius: 14px;
+  padding: 12px 20px;
+  font-size: 15px;
+  text-decoration: none;
+  z-index: 60;
+}

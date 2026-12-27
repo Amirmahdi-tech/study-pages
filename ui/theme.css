@@ -1,0 +1,33 @@
+@font-face {
+  font-family: Vazir;
+  src: url(Vazirmatn.woff2) format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+:root {
+  --bg: #f5f7fb;
+  --surface: #fff;
+  --ink: #182842;
+  --secondary: #546681;
+  --faint: #f5f8fc;
+  --line: #e6ebf2;
+  --accent: #2462e9;
+  --blue: #2666ed;
+  --soft: #edf4ff;
+  --timer: #edf5ff;
+  --shade: 0 4px 15px #19366106;
+  --gap: 24px;
+  --radius: 24px;
+}
+.dark {
+  color-scheme: dark;
+  --bg: #101827;
+  --surface: #18243a;
+  --ink: #edf4ff;
+  --secondary: #a8bbd1;
+  --faint: #21314c;
+  --line: #2c3c55;
+  --accent: #89b6ff;
+  --soft: #273f68;
+  --timer: #233855;
+}

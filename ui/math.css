@@ -1,0 +1,314 @@
+:root {
+  --teal: var(--accent);
+  --teal2: var(--soft);
+  --paper: var(--bg);
+  --navy: var(--ink);
+  --shadow: var(--shade);
+  --focus: #f1a000;
+  --sand: var(--warm);
+}
+.math-page .topbar {
+  background: var(--surface);
+  border-color: var(--line);
+}
+.topinner,
+.math-page .container {
+  width: var(--content);
+  max-width: none;
+  padding-inline: 0;
+}
+.math-page .brandmark,
+.math-page .track > i,
+.math-page .lesson-link.done .num {
+  background: var(--blue);
+  color: white;
+}
+.math-page .topinner {
+  padding-block: 8px;
+}
+.math-page .brand small,
+.math-page .course-note .badge {
+  display: none;
+}
+.topnav a,
+.math-page .course-pill,
+.math-page .hero-note,
+.math-page .lesson-link,
+.course-label,
+.lesson-count,
+.chapter-head p,
+.section-intro p,
+.math-page .review p,
+.review-progress,
+.review-explain,
+.feedback {
+  color: var(--secondary);
+}
+.math-page .hero {
+  width: var(--content);
+  max-width: none;
+  border-radius: 24px;
+  overflow: hidden;
+  isolation: isolate;
+  position: relative;
+  display: grid;
+  background: var(--soft);
+  padding: 28px 36px;
+  grid-template-columns: 1.3fr 1fr;
+  margin: 24px auto;
+  gap: 24px;
+}
+.math-page .hero h1 {
+  font-size: clamp(26px, 3vw, 44px);
+  line-height: 1.5;
+  letter-spacing: -0.5px;
+  margin: 2px 0 12px;
+}
+.math-page .hero p {
+  color: var(--ink);
+  font-size: 16px;
+  max-width: 56ch;
+}
+.math-page .hero-cta {
+  gap: 12px;
+  margin-top: 18px;
+}
+.math-page .hero-note {
+  width: 100%;
+  font-size: 13px;
+}
+.math-page .hero-art {
+  background: none;
+  min-height: 0;
+  overflow: visible;
+  border: 0;
+}
+.math-page .hero-art:before,
+.math-page .hero-art:after {
+  border-color: #81afe9;
+}
+.hero-art svg {
+  max-height: 290px;
+}
+.hero-art svg text:last-of-type {
+  font:
+    600 14px Vazir,
+    sans-serif;
+  fill: var(--ink);
+}
+.hero-art svg circle:first-of-type {
+  stroke: #aac5ff;
+  fill: white;
+}
+.hero-art svg circle:nth-of-type(2) {
+  fill: #2865e7;
+}
+.hero-art svg circle:nth-of-type(3) {
+  fill: #ec8821;
+}
+.art-tag {
+  font:
+    600 14px Vazir,
+    sans-serif;
+  color: var(--ink);
+  background: var(--surface);
+  border-radius: 11px;
+}
+.math-page .course-note {
+  grid-template-columns: 1fr;
+  font-size: 14px;
+  color: var(--secondary);
+  background: none;
+  border: 0;
+  padding: 0;
+  margin-bottom: 26px;
+}
+.course-note b {
+  color: var(--ink);
+}
+.math-page .btn,
+.math-page button.tool-btn {
+  background: var(--blue);
+  color: white;
+  border-radius: 12px;
+  padding: 9px 17px;
+  font-size: 14px;
+  border-color: transparent;
+}
+.math-page .btn:hover,
+.math-page button.tool-btn:hover {
+  background: #144ec6;
+  color: white;
+}
+.math-page .btn.secondary,
+.math-page .btn.soft {
+  background: var(--surface);
+  color: var(--accent);
+  border: 1px solid var(--line);
+}
+.math-page
+  :is(
+    .searchbox input,
+    .lesson-link.active,
+    .lesson-link:hover,
+    .chapter-number,
+    .formula,
+    .toolbox,
+    .track
+  ) {
+  background: var(--soft);
+  color: var(--accent);
+  border-color: var(--line);
+}
+.math-page
+  :is(
+    .searchbox input,
+    .math,
+    .chapter-body p,
+    .chapter-body > p,
+    .review h2,
+    .review-question,
+    .toolbox label,
+    .toolbox h4
+  ) {
+  color: var(--ink);
+}
+.math-page .chapter,
+#group-bridge {
+  box-shadow: var(--shade);
+}
+.math-page .chapter-head {
+  background: var(--surface);
+  border-color: var(--line);
+}
+.math-page .concept-unit {
+  padding: 0;
+  margin: 24px 0;
+  border: 0;
+  background: none;
+}
+.concept-unit > .concept-title {
+  font-size: 18px;
+  color: var(--ink);
+}
+.math-page .learning-part {
+  padding: 4px 0;
+  border: 0;
+  background: none;
+}
+.math-page .learning-part p,
+.math-page .chapter-body .toolbox p,
+.math-page .toolbox .result,
+.math-page .toolbox label {
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.95;
+}
+.learning-part > p strong,
+.toolbox .result strong,
+.math-page .lesson-link.active {
+  color: var(--accent);
+}
+.math-page .concept-unit .worked,
+.math-page #group-bridge .bridge-note,
+.math-page #spacedReviewFeedback {
+  background: var(--warm);
+  color: var(--ink);
+  font-size: 14px;
+  border-color: var(--gold);
+}
+.math-page #learningStorageNotice {
+  color: var(--gold);
+}
+.math-page .concept-unit .pitfall {
+  background: var(--rose);
+  color: var(--ink);
+  border-color: transparent;
+  font-size: 14px;
+}
+.math-page .toolbox :is(input[type='number'], input[type='text'], select, .result),
+.math-page :is(.answer, .review-option) {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line);
+  font-size: 14px;
+  min-height: 42px;
+}
+.math-page .toolbox .muted {
+  color: var(--secondary);
+}
+.math-page :is(.answer, .review-option):hover {
+  border-color: var(--accent);
+}
+.math-page :is(.answer.correct, .review-option.correct) {
+  background: var(--mint);
+  border-color: var(--ok);
+  color: var(--ok);
+}
+.math-page :is(.answer.wrong, .review-option.incorrect) {
+  background: var(--rose);
+  border-color: var(--bad);
+  color: var(--bad);
+}
+.math-page .feedback {
+  font-size: 14px;
+}
+.math-page .bridge-visual,
+.math-page .footer,
+.math-page .toast {
+  background: #142541;
+  color: white;
+}
+.math-page .bridge-visual {
+  border-color: var(--line);
+}
+@media (max-width: 860px) {
+  .math-page .hero {
+    grid-template-columns: 1fr;
+    padding: 22px;
+    gap: 8px;
+    margin: 14px auto;
+  }
+  .math-page .hero-art svg {
+    max-height: 198px;
+  }
+  .math-page .hero-art:before,
+  .math-page .hero-art:after {
+    display: none;
+  }
+  .math-page .hero-cta .btn,
+  .math-page .topinner .btn {
+    font-size: 13px;
+    padding: 9px 12px;
+  }
+  .math-page .hero-cta {
+    gap: 8px;
+  }
+  .math-page .art-tag {
+    font-size: 12px;
+    padding: 5px;
+  }
+  .math-page .art-tag.one {
+    right: 0;
+  }
+  .math-page .art-tag.two {
+    left: 0;
+  }
+  .math-page .toolbox {
+    padding: 12px;
+  }
+  .math-page .hero p {
+    font-size: 14px;
+  }
+}
+.math-page .tool-head span {
+  color: var(--secondary);
+  font-size: 13px;
+}
+.math-page .toolbox label.set-pick {
+  color: white;
+}
+.math-page .worked b,
+.math-page .pitfall b {
+  color: var(--ink);
+}

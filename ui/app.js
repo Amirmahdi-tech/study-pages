@@ -132,15 +132,47 @@ let state = {
     { id: 3, title: 'مطالعهٔ گروه‌های دوری', source: 2, min: 40 },
   ].map((t) => ({ ...t, day: today, suggested: true })),
 }
+// If storage is unavailable or malformed, keep this session usable without overwriting it.
+function readSaved(raw) {
+  try {
+    const value = JSON.parse(raw)
+    if (
+      !Array.isArray(value?.tasks) ||
+      !value.tasks.every(
+        (t) =>
+          Number.isSafeInteger(t?.id) &&
+          typeof t.title === 'string' &&
+          /^\d{4}-\d{2}-\d{2}$/.test(t.day) &&
+          Number.isInteger(t.min),
+      ) ||
+      !value.log ||
+      typeof value.log !== 'object' ||
+      typeof value.name !== 'string' ||
+      !Number.isInteger(value.focus) ||
+      !Number.isInteger(value.rest)
+    )
+      return null
+    return value
+  } catch {
+    return null
+  }
+}
 let temporary = false
 try {
   const saved = localStorage.getItem(storageKey)
-  if (saved) state = JSON.parse(saved)
-  else localStorage.setItem(storageKey, JSON.stringify(state))
+  if (saved) {
+    const data = readSaved(saved)
+    if (data) state = data
+    else temporary = true
+  } else {
+    state.dark = localStorage.getItem('darsbarg-theme') === 'dark'
+    localStorage.setItem(storageKey, JSON.stringify(state))
+  }
 } catch {
   temporary = true
 }
 function save() {
+  if (temporary) return
   try {
     localStorage.setItem(storageKey, JSON.stringify(state))
   } catch {
@@ -219,20 +251,39 @@ function schedule() {
       )
       .join('')}</div>
     ${selected !== today ? '<button class="link" data-act="today">بازگشت به امروز</button>' : ''}
+    ${route() === 'plan' && list.some((t) => t.suggested) ? '<small class="suggestion">جلسه‌های پیشنهادی با شروع یا ویرایش به برنامه‌ات اضافه می‌شن.</small>' : ''}
     ${list.length ? list.map(taskRow).join('') : `<p class="empty">برای این روز هنوز برنامه‌ای نداری.</p>`}
     <button class="addRow" data-act="add">${icon('plus', 19)}افزودن برنامه</button>
   </section>`
 }
-function sourceRow(s, i) {
-  return `<a class="source" href="${s[2]}">${tile(i)}<span class="description"><strong>${s[0]}</strong><small>${s[1]}</small></span>${icon('next', 18)}</a>`
+function lessonURL(path) {
+  return mini ? path + '?mini' : path
 }
-function shelf(full = false) {
+function sourceRow(s, i) {
+  return `<a class="source" href="${lessonURL(s[2])}">${tile(i)}<span class="description"><strong>${s[0]}</strong><small>${s[1]}</small></span>${icon('next', 18)}</a>`
+}
+const normalize = (s) => s.replaceAll('ي', 'ی').replaceAll('ك', 'ک').replace(/[\s‌]/g, '').toLowerCase()
+function library() {
+  return `<section class="libraryIntro">
+    <h1>کتابخانهٔ من</h1>
+    <label>${icon('search')}<input type="search" id="bookQuery" aria-label="جستجو در کتابخانه" placeholder="جستجو…"></label>
+  </section>
+  <section class="books" aria-label="درس‌ها و زنگ تفریح">${sources.map(sourceRow).join('')}</section>
+  <p class="empty" role="status" hidden>درسی با این عبارت پیدا نشد.</p>`
+}
+main.addEventListener('input', (e) => {
+  if (e.target.id !== 'bookQuery') return
+  const query = normalize(e.target.value)
+  const books = main.querySelectorAll('.books .source')
+  books.forEach((el) => {
+    el.hidden = !normalize(el.textContent).includes(query)
+  })
+  $('.libraryPage .empty').hidden = !!$('.books .source:not([hidden])')
+})
+function shelf() {
   return `<section class="panel shelf"><div class="sectionHead">${heading('کتابخانه', 'library')}
-  ${full ? '' : `<a href="#library" class="link">مشاهده همه ${icon('next', 15)}</a>`}</div>
-  <div class="books">${sources
-    .slice(0, full ? sources.length : 3)
-    .map(sourceRow)
-    .join('')}</div></section>`
+  <a href="#library" class="link">مشاهده همه ${icon('next', 15)}</a></div>
+  <div class="books">${sources.slice(0, 3).map(sourceRow).join('')}</div></section>`
 }
 
 // Use an absolute deadline so suspended WebViews and page reloads keep time.
@@ -257,7 +308,7 @@ function timerPanel() {
   return `<section class="panel timer">
     <div class="sectionHead">${heading(title, 'timer')}
     <div>${control('settings', 'تنظیم زمان', 'settings')}${route() !== 'timer' ? `<a href="#timer" aria-label="نمای تمرکز">${icon('expand', 19)}</a>` : ''}</div></div>
-    ${task ? `<div class="activeTask">${safe(task.title)} ${sources[task.source] ? `<a class="link" href="${sources[task.source][2]}" target="_blank" rel="noopener">باز کردن درس</a>` : ''}</div>` : ''}
+    ${task ? `<div class="activeTask">${safe(task.title)} ${sources[task.source] ? `<a class="link" href="${lessonURL(sources[task.source][2])}">باز کردن درس</a>` : ''}</div>` : ''}
     <div class="clockFace">
       <div class="clock"><time dir="ltr">${clock()}</time>
         <div class="timerControls"><button class="primary" data-act="run">
@@ -305,14 +356,16 @@ function report() {
     <div class="sectionHead">${heading('آمار مطالعه', 'stats')}
     <div class="stepper">${control('prev', 'هفتهٔ قبل', 'prev')} ${range[0]} تا ${range[6]} ${control('next', 'هفتهٔ بعد', 'next')}</div></div>
     <h3>${duration(total)} تمرکز</h3>
-    <p>مجموع زمان‌سنج‌های تمرکز کامل‌شده در این هفته</p>
+    <p>زمان تمرکز هر روز به دقیقه، بر اساس نوبت‌های کامل‌شده</p>
     <div class="chart">${days.map((d, i) => `<div><b>${fa(values[i])}</b><span style="height:${(values[i] / max) * 130 + 3}px"></span>${weekdays[i]}</div>`).join('')}</div>
     <h3>${fa(done.length)} برنامهٔ انجام‌شده</h3>${done.map(taskRow).join('')}
+    ${!total && !done.length && days.includes(today) ? '<a class="link" href="#plan">رفتن به برنامه‌ریزی</a>' : ''}
   </section>`
 }
 function render() {
   const page = route()
   const active = document.activeElement
+  const bookFilter = $('#bookQuery')?.value
   const restore = active?.closest('main') && active.dataset.act
   document.documentElement.classList.toggle('dark', state.dark)
   $('meta[name="theme-color"]').content = state.dark ? '#101827' : '#f6f8fc'
@@ -329,13 +382,18 @@ function render() {
   const pages = {
     home: () =>
       `${hero()}${mini ? miniClock() : ''}<div class="columns">${schedule()}<aside>${mini ? '' : timerPanel()}${shelf()}</aside></div>`,
-    library: () => shelf(true),
+    library,
     plan: () => `<div class="columns">${schedule()}<aside>${timerPanel()}${summary()}</aside></div>`,
     stats: report,
     timer: timerPanel,
   }
   main.className = `wrap ${page}Page`
   main.innerHTML = (temporary ? '<p>حافظهٔ مرورگر در دسترس نیست. تغییرها موقت‌اند.</p>' : '') + pages[page]()
+  if (page === 'library' && bookFilter) {
+    $('#bookQuery').value = bookFilter
+    $('#bookQuery').dispatchEvent(new Event('input', { bubbles: true }))
+    if (active.id === 'bookQuery') $('#bookQuery').focus({ preventScroll: true })
+  }
   if (!mini && state.timer && page !== 'timer')
     main.insertAdjacentHTML(
       'beforeend',
@@ -429,7 +487,6 @@ function search() {
   )
   const input = $('dialog input')
   input.oninput = () => {
-    const normalize = (s) => s.replaceAll('ي', 'ی').replaceAll('ك', 'ک').replace(/[\s‌]/g, '').toLowerCase()
     const query = normalize(input.value)
     $('.results').innerHTML =
       state.tasks
@@ -599,7 +656,9 @@ window.addEventListener('pageshow', () => {
   try {
     const saved = localStorage.getItem(storageKey)
     if (saved && saved !== JSON.stringify(state)) {
-      state = JSON.parse(saved)
+      const data = readSaved(saved)
+      if (data) state = data
+      else temporary = true
       render()
     }
   } catch {
@@ -609,11 +668,26 @@ window.addEventListener('pageshow', () => {
 })
 window.addEventListener('storage', (e) => {
   if (e.key === storageKey && e.newValue) {
-    state = JSON.parse(e.newValue)
-    dialog.close()
+    const next = readSaved(e.newValue)
+    if (!next) {
+      temporary = true
+      render()
+      return
+    }
+    // Keep an unsaved edit when another tab only toggles the theme or finishes a timer.
+    if (JSON.stringify(next.tasks) !== JSON.stringify(state.tasks)) dialog.close()
+    else next.tasks = state.tasks
+    state = next
     render()
   }
 })
 render()
 updateClock()
 setInterval(updateClock, 500)
+
+const lessonRequest = new URLSearchParams(location.search).get('lesson')
+if (route() === 'plan' && /^[0-5]$/.test(lessonRequest)) {
+  const source = Number(lessonRequest)
+  history.replaceState(null, '', location.pathname + '#plan')
+  editor({ day: selected, source, title: sources[source][0] })
+}
