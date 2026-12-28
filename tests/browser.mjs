@@ -1,0 +1,194 @@
+import { chromium } from 'playwright-core'
+import assert from 'node:assert/strict'
+const base = 'http://127.0.0.1:3000/'
+// Synthetic inputs only. The bot origin is intercepted before navigation.
+const uni = {
+  meta: { app: 'uni-schedule', version: 2, termNo: 1 },
+  data: {
+    classes: [
+      {
+        id: 9,
+        name: 'سیستم‌های عامل',
+        start: '09:00',
+        end: '10:30',
+        day: 0,
+        type: 'normal',
+        classNo: '۳۲',
+        prof: 'استاد نمونه',
+      },
+    ],
+    exams: [{ id: 7, classId: 9, title: 'میان‌ترم سیستم‌عامل', time: '12:00', date: '2026-03-21' }],
+    notes: [{ id: 3, text: 'تمرین اول', alertDate: '2026-03-23' }],
+    settings: { profileClassStartDate: '2026-03-21' },
+  },
+}
+const fum = {
+  format: 'fum-planner-1',
+  anchor: '2026-03-21',
+  updatedAt: Date.now(),
+  parity: 'odd',
+  classes: [
+    {
+      id: '1',
+      pooyaKey: '45',
+      courseName: 'ریاضیات گسسته',
+      dayOfWeek: 0,
+      weekType: 'odd',
+      startTime: '14:00',
+      endTime: '15:30',
+      teacher: 'استاد نمونه',
+      room: '22',
+    },
+  ],
+  deadlines: [
+    {
+      cmid: '1',
+      courseTitle: 'هوش مصنوعی',
+      title: 'پروژهٔ اول',
+      dueAt: Date.parse('2026-03-22T16:00Z'),
+      moduleType: 'assignment',
+    },
+  ],
+}
+;(async () => {
+  const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/usr/bin/chromium' })
+  try {
+    for (const w of [390, 1280]) {
+      const p = await b.newPage({ viewport: { width: w, height: 900 }, hasTouch: w < 500 })
+      const errs = []
+      p.on('pageerror', (err) => {
+        console.log(err)
+        errs.push(err)
+      })
+      p.setDefaultTimeout(10000)
+      await p.clock.install({ time: new Date('2026-03-21T03:10:00Z') })
+      let doc
+      await p.route('https://bot.invalid/api/planner**', async (r) => {
+        const req = r.request()
+        assert(req.headers()['authorization'].startsWith('Bearer '))
+        if (req.method() === 'PUT') doc = req.postDataJSON()
+        await r.fulfill({ json: req.url().endsWith('backup') ? { revision: doc ? 1 : 0, data: doc } : fum })
+      })
+      const click = (s) => p.locator(s).first().click()
+      const act = (s) => click('[data-act="' + s + '"]')
+      const submit = () => click('dialog form button.primary')
+      const nav = (s) => click('nav a[href="#' + s + '"]')
+      const state = () => p.evaluate(() => JSON.parse(localStorage.getItem('darsbarg-v1')))
+      const shot = async (label) => {
+        if (!process.env.SHOTS) return
+        await p.waitForTimeout(400)
+        await p.screenshot({ path: process.env.SHOTS + '/' + label + w + '.png' })
+      }
+      await p.goto(base + (w === 390 ? 'telegram.html' : '') + '#campus')
+      const file = async () => {
+        const event = p.waitForEvent('filechooser')
+        await act('u-file')
+        await (
+          await event
+        ).setFiles({
+          name: 'term.json',
+          mimeType: 'application/json',
+          buffer: Buffer.from(JSON.stringify(uni)),
+        })
+        await submit()
+      }
+      await file()
+      assert.equal((await state()).campus.items.length, 3)
+      await act('u-info')
+      await click('dialog [data-act=u-edit]')
+      await p.fill('[name=place]', 'سالن شرقی')
+      await submit()
+      await file()
+      assert.equal((await state()).campus.items.length, 3)
+      assert.match(await p.locator('.term').innerText(), /سالن شرقی/)
+      await act('u-link')
+      await p.fill('[name=code]', 'https://bot.invalid ' + 'e'.repeat(64))
+      await submit()
+      await p.waitForSelector('.previewEntries')
+      await submit()
+      assert.equal((await state()).campus.items.length, 5)
+      await shot('campus')
+      await act('u-prefs')
+      await shot('prefs')
+      await submit()
+      await nav('home')
+      await act('addToday')
+      await p.fill('[name=title]', 'مرور گسسته')
+      await p.fill('input[name=start]', '09:15')
+      await submit()
+      assert.match(await p.locator('dialog .error').innerText(), /تداخل/)
+      await p.fill('input[name=start]', '')
+      await submit()
+      await act('u-arrange')
+      await shot('arrange')
+      await submit()
+      assert.equal((await state()).tasks[0].start, '08:00')
+      await shot('home')
+      await act('u-week')
+      await shot('week')
+      assert.equal(await p.locator('.weekAgenda').count(), 7)
+      await click('.weekAgenda')
+      await click('.eventRow.exam')
+      await act('u-prep')
+      await shot('prep')
+      await submit()
+      await p.waitForSelector('.planPage')
+      const rows = (await state()).tasks
+      assert.equal(rows.length, 2)
+      assert.deepEqual(
+        rows.map((t) => t.start),
+        ['08:00', '10:40'].slice(0, rows.length),
+      )
+      await shot('slots')
+      await click('.dayRibbon')
+      await click('.freeSlot')
+      const slot = await p.inputValue('[name=start]')
+      assert.equal(slot, '08:40')
+      assert.equal(await p.inputValue('[name=min]'), '10')
+      await p.keyboard.press('Escape')
+      await nav('timer')
+      await click('[data-act=preset][data-id="15"]')
+      await act('run')
+      await p.clock.fastForward('00:07:30')
+      await act('run')
+      const fraction = Number(await p.locator('.sweep').getAttribute('stroke-dashoffset'))
+      assert.ok(fraction > 0.47 && fraction < 0.53)
+      await act('theme')
+      await shot('focus')
+      await p.reload()
+      assert.equal(Number(await p.locator('.sweep').getAttribute('stroke-dashoffset')), fraction)
+      await act('run')
+      await p.clock.fastForward('00:07:31')
+      await nav('stats')
+      await act('goal')
+      await p.fill('[name=goal]', '15')
+      await submit()
+      assert.equal(await p.locator('.chart .bloomed').count(), 1)
+      assert.equal(await p.locator('.garden .sprout').count(), 7)
+      assert.equal((await state()).goal, 15)
+      await shot('garden')
+      await act('inspect')
+      await act('seeDay')
+      await p.waitForSelector('.planPage')
+      await act('profile')
+      await p.check('[name=quiet]')
+      await submit()
+      await nav('home')
+      await p.reload()
+      await p.waitForSelector('html.quiet')
+      assert.equal(await p.evaluate(() => document.getAnimations().length), 0)
+      await nav('campus')
+      await act('u-data')
+      await act('u-backup')
+      await submit()
+      await p.waitForFunction(() => document.querySelector('.syncStatus').textContent.includes('ذخیره شد'))
+      assert.equal(doc.plan.timer, null)
+      assert.equal(JSON.stringify(doc).includes('e'.repeat(64)), false)
+      assert.deepEqual(errs, [])
+      console.log('Timetable, planner, focus, goals, motion and backup passed at', w)
+      await p.close()
+    }
+  } finally {
+    await b.close()
+  }
+})()

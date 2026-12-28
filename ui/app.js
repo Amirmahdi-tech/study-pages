@@ -1,6 +1,20 @@
-'use strict'
+import { atmosphere, celebrate, landscape, dial, drawTime, garden } from './scenes.js'
+import { createUniversity } from './university.js'
+import {
+  defaults,
+  atTehran,
+  minutes,
+  clock as hm,
+  validCampus,
+  events,
+  blockers,
+  parseDateKey,
+} from './campus.js'
+import { toPersianDigits } from './uni/jalali.js'
 const $ = (selector) => document.querySelector(selector)
 const paths = {
+  campus: 'M2 9L12 4L22 9L12 14ZM6 11V17Q12 22 18 17V11M22 9V15',
+  sync: 'M3 10A9 9 0 0 1 19 6L21 9M21 4V9H16M21 14A9 9 0 0 1 5 18L3 15M3 20V15H8',
   home: 'M3 10 12 3 21 10V19Q21 21 19 21H15V14H9V21H5Q3 21 3 19Z',
   plan: 'M6 5H18Q21 5 21 8V18Q21 21 18 21H6Q3 21 3 18V8Q3 5 6 5ZM8 3V7M16 3V7M3 10H21M8 15L11 18L16 13',
   library: 'M4 4V20M8 4V20M12 7V20M16 4L21 19',
@@ -43,7 +57,14 @@ const sources = [
   ['یال پل و دور', 'برهان خلف و آزمون نظریهٔ گراف', 'bridge-theorem.html', 'graph'],
   ['LEONIDA VI', 'بازی سه‌بعدی برای زنگ تفریح', 'leonida-vi/', 'coffee'],
 ]
-const tabs = { home: 'خانه', plan: 'برنامه‌ریزی', timer: 'تمرکز', library: 'کتابخانه', stats: 'آمار مطالعه' }
+const tabs = {
+  home: 'خانه',
+  plan: 'برنامه‌ریزی',
+  campus: 'دانشگاه',
+  timer: 'تمرکز',
+  library: 'کتابخانه',
+  stats: 'آمار مطالعه',
+}
 const storageKey = 'darsbarg-v1'
 const fa = (n) => Number(n).toLocaleString('fa-IR', { useGrouping: false })
 function dateText(d, options) {
@@ -77,7 +98,7 @@ function calendar(day) {
       '" aria-label="' +
       dateText(d) +
       '" class="' +
-      (tasksOn(d).length ? 'hasPlan' : '') +
+      (tasksOn(d).length || events(state.campus, d).length ? 'hasPlan' : '') +
       '">' +
       fa(n + 1) +
       '</button>'
@@ -91,16 +112,12 @@ function calendar(day) {
 }
 // Store local calendar dates as sortable keys. Format them in the Persian calendar.
 function dayKey(date = new Date()) {
-  return [
-    date.getFullYear(),
-    String(date.getMonth() + 1).padStart(2, '0'),
-    String(date.getDate()).padStart(2, '0'),
-  ].join('-')
+  return atTehran(date).day
 }
 function shift(d, n) {
-  const date = new Date(d + 'T12:00')
-  date.setDate(date.getDate() + n)
-  return dayKey(date)
+  const date = new Date(d + 'T12:00Z')
+  date.setUTCDate(date.getUTCDate() + n)
+  return date.toISOString().slice(0, 10)
 }
 function week(d) {
   const start = shift(d, -((new Date(d + 'T12:00').getDay() + 1) % 7))
@@ -120,8 +137,11 @@ let today = dayKey(),
   selected = today,
   reportDay = today
 let state = {
+  campus: defaults(),
   name: 'امیرمهدی',
   dark: false,
+  quiet: false,
+  goal: 60,
   focus: 25,
   rest: 5,
   log: {},
@@ -136,20 +156,39 @@ let state = {
 function readSaved(raw) {
   try {
     const value = JSON.parse(raw)
+    value.campus ??= defaults()
+    value.goal ??= 60
+    if (!Number.isInteger(value.goal) || value.goal < 1 || value.goal > 720) return null
+    if (!validCampus(value.campus)) return null
     if (
       !Array.isArray(value?.tasks) ||
       !value.tasks.every(
         (t) =>
           Number.isSafeInteger(t?.id) &&
+          !t.kind &&
+          !t.key &&
+          (t.source == null || Number.isInteger(t.source)) &&
           typeof t.title === 'string' &&
           /^\d{4}-\d{2}-\d{2}$/.test(t.day) &&
-          Number.isInteger(t.min),
+          !!parseDateKey(t.day) &&
+          (t.start == null ||
+            t.start === '' ||
+            (/^\d{2}:\d{2}$/.test(t.start) && minutes(t.start) + t.min <= 1440)) &&
+          Number.isInteger(t.min) &&
+          t.min > 0 &&
+          t.min <= 720,
       ) ||
       !value.log ||
       typeof value.log !== 'object' ||
+      Array.isArray(value.log) ||
+      !Object.values(value.log).every((n) => Number.isSafeInteger(n) && n >= 0) ||
       typeof value.name !== 'string' ||
       !Number.isInteger(value.focus) ||
-      !Number.isInteger(value.rest)
+      !Number.isInteger(value.rest) ||
+      value.focus < 1 ||
+      value.focus > 120 ||
+      value.rest < 1 ||
+      value.rest > 60
     )
       return null
     return value
@@ -198,6 +237,7 @@ function heading(title, symbol) {
   return `<h2>${icon(symbol, 24)}${title}</h2>`
 }
 function hero() {
+  const next = university.nextUp()
   const list = tasksOn(today)
   const remaining = list.filter((t) => !t.done)
   const line = !list.length
@@ -210,7 +250,7 @@ function hero() {
   return `<section class="hero">
     <p class="date">${icon('plan', 18)}${dateText(today)}</p>
     <h1>سلام، ${safe(state.name)}!<svg viewBox="0 0 56 54" aria-hidden="true"><g stroke="#ffae14" stroke-width="3.5" stroke-linecap="round"><path d="M28 3v6M10 9l5 5M3 27l6 1M10 46l5-5M28 51v-6M47 45l-5-4M53 27l-6 1M46 9l-4 5"/><circle cx="28" cy="27" r="12" fill="#ffcb42"/></g></svg></h1>
-    <p>${line}</p>
+    <p class="upNext" data-base="${safe(line)}">${next ? safe(next) : line}</p>
     <button class="primary" data-act="addToday">${icon('plus')}افزودن برنامه</button>
   </section>`
 }
@@ -219,12 +259,13 @@ function tile(index) {
   return `<span class="tile ${symbol}">${icon(symbol, 25)}</span>`
 }
 function taskRow(t) {
+  const conflict = t.start && blockers(t.day, state, t).length
   return `<div class="task${t.done ? ' done' : ''}">
     <button data-act="toggle" data-id="${t.id}" role="checkbox" aria-checked="${!!t.done}" aria-label="انجام ${safe(t.title)}"><span>${t.done ? icon('check', 16) : ''}</span></button>
     <button class="taskBody" data-act="details" data-id="${t.id}">
       ${tile(t.source)}
       <span class="description"><strong>${safe(t.title)}</strong>
-      <small>${sources[t.source]?.[0] || 'مطالعهٔ شخصی'}<i></i>${icon('clock', 14)}${duration(t.min)}</small></span>
+      <small>${t.start ? '<bdi dir="ltr">' + toPersianDigits(t.start) + ' – ' + toPersianDigits(minutes(t.start) + t.min === 1440 ? '24:00' : hm(minutes(t.start) + t.min)) + '</bdi>' : sources[t.source]?.[0] || 'مطالعهٔ شخصی'}<i></i>${icon('clock', 14)}${duration(t.min)}${conflict ? '<em class="warn">تداخل</em>' : ''}${t.priority ? ' · مهم' : ''}</small></span>
     </button>
     ${control('startTask', 'تمرکز روی ' + t.title, 'play', 15, t.id)}
     ${control('edit', 'ویرایش ' + t.title, 'more', 22, t.id)}
@@ -246,13 +287,13 @@ function schedule() {
         (
           d,
           i,
-        ) => `<button data-act="select" data-id="${d}" aria-pressed="${d === selected}" aria-label="${dateText(d)}" class="${tasksOn(d).length ? 'hasPlan' : ''}">
+        ) => `<button data-act="select" data-id="${d}" aria-pressed="${d === selected}" aria-label="${dateText(d)}" class="${tasksOn(d).length || events(state.campus, d).length ? 'hasPlan' : ''}">
       <span>${weekdays[i]}</span><b>${dateText(d, { day: 'numeric' })}</b></button>`,
       )
       .join('')}</div>
     ${selected !== today ? '<button class="link" data-act="today">بازگشت به امروز</button>' : ''}
     ${route() === 'plan' && list.some((t) => t.suggested) ? '<small class="suggestion">جلسه‌های پیشنهادی با شروع یا ویرایش به برنامه‌ات اضافه می‌شن.</small>' : ''}
-    ${list.length ? list.map(taskRow).join('') : `<p class="empty">برای این روز هنوز برنامه‌ای نداری.</p>`}
+    ${university.agenda(selected, list)}
     <button class="addRow" data-act="add">${icon('plus', 19)}افزودن برنامه</button>
   </section>`
 }
@@ -287,11 +328,12 @@ function shelf() {
 }
 
 // Use an absolute deadline so suspended WebViews and page reloads keep time.
-function clock() {
+function secondsLeft() {
   const t = state.timer
-  const seconds = t?.end
-    ? Math.max(0, Math.ceil((t.end - Date.now()) / 1000))
-    : (t?.remaining ?? state.focus * 60)
+  return t?.end ? Math.max(0, Math.ceil((t.end - Date.now()) / 1000)) : (t?.remaining ?? state.focus * 60)
+}
+function clock() {
+  const seconds = secondsLeft()
   return [Math.floor(seconds / 60), seconds % 60].map((x) => String(x).padStart(2, '0')).join(':')
 }
 function miniClock() {
@@ -301,23 +343,65 @@ function miniClock() {
     <time dir="ltr">${clock()}</time></a>
     <button class="primary" data-act="run">${icon(running ? 'pause' : 'play', 14)}${running ? 'مکث' : state.timer?.remaining ? 'ادامه' : 'شروع'}</button></section>`
 }
+function clockPaint() {
+  const total = (state.timer?.break ? state.rest : state.focus) * 60
+  drawTime(secondsLeft(), total)
+}
 function timerPanel() {
   const t = state.timer
   const task = findTask(t?.id)
+  const full = route() === 'timer'
   const title = t?.break ? 'زمان استراحت' : 'زمان تمرکز'
-  return `<section class="panel timer">
+  const controls = `<div class="timerControls"><button class="primary" data-act="run">
+          ${icon(t?.end ? 'pause' : 'play', 15)}${t?.end ? 'مکث' : t?.remaining ? 'ادامه' : 'شروع'}
+        </button>${control('reset', 'از نو', 'reset', 19)}</div>`
+  const cat = '<img src="ui/cat.webp" alt="">'
+  const endTime = t?.end
+    ? 'پایان در ساعت ' + toPersianDigits(atTehran(new Date(t.end)).time)
+    : t?.remaining
+      ? 'در حال مکث'
+      : fa(t?.break ? state.rest : state.focus) + ' دقیقه'
+  const presets = t?.break ? [5, 10, 15] : [15, 25, 50]
+  const length = t?.break ? state.rest : state.focus
+  if (!presets.includes(length)) presets[0] = length
+  const done = state.log[today] || 0
+  return `<section class="panel timer ${t?.break ? 'onBreak' : ''} ${t?.end ? 'ticking' : ''}">
+    ${full ? landscape() : ''}
     <div class="sectionHead">${heading(title, 'timer')}
-    <div>${control('settings', 'تنظیم زمان', 'settings')}${route() !== 'timer' ? `<a href="#timer" aria-label="نمای تمرکز">${icon('expand', 19)}</a>` : ''}</div></div>
+    <div>${control('settings', 'تنظیم زمان', 'settings')}${!full ? `<a href="#timer" aria-label="نمای تمرکز">${icon('expand', 19)}</a>` : ''}</div></div>
     ${task ? `<div class="activeTask">${safe(task.title)} ${sources[task.source] ? `<a class="link" href="${lessonURL(sources[task.source][2])}">باز کردن درس</a>` : ''}</div>` : ''}
     <div class="clockFace">
-      <div class="clock"><time dir="ltr">${clock()}</time>
-        <div class="timerControls"><button class="primary" data-act="run">
-          ${icon(t?.end ? 'pause' : 'play', 15)}${t?.end ? 'مکث' : t?.remaining ? 'ادامه' : 'شروع'}
-        </button>${control('reset', 'از نو', 'reset', 19)}</div>
+      <div class="clock">
+      ${
+        full
+          ? `<div class="watch">${dial()}
+         <small>${t?.end || t?.remaining ? 'زمان باقی‌مانده' : 'مدت نوبت'}</small>
+         <time dir="ltr">${clock()}</time>
+         <span>${endTime}</span></div>${controls}
+         <button class="link" data-act="mode">${t?.break ? 'بازگشت به تمرکز' : 'استراحت کوتاه'} · ${fa(t?.break ? state.focus : state.rest)} دقیقه</button>`
+          : `<time dir="ltr">${clock()}</time>${controls}`
+      }
       </div>
-      <img src="ui/cat.webp" alt="">
+      ${full ? `<div class="mascot">${cat}</div>` : cat}
     </div>
-    ${route() === 'timer' ? `<button class="link" data-act="mode">${t?.break ? 'بازگشت به تمرکز' : 'استراحت کوتاه'} · ${fa(t?.break ? state.focus : state.rest)} دقیقه</button>` : ''}
+    ${
+      full
+        ? `<div class="focusFooter">
+     ${
+       !t?.end && !t?.remaining
+         ? `<div class="presets" role="group" aria-label="مدت نوبت">${presets
+             .sort((a, b) => a - b)
+             .map(
+               (m) =>
+                 `<button data-act="preset" data-id="${m}" aria-pressed="${length === m}">${fa(m)} دقیقه</button>`,
+             )
+             .join('')}</div>`
+         : ''
+     }
+     <a href="#stats">${icon('stats', 18)} تمرکز امروز · ${fa(done)} از ${fa(state.goal)} دقیقه ${icon('next', 14)}</a></div>`
+        : `<a class="goalLine" href="#stats">${icon('stats', 17)}هدف امروز<span><i style="width:${Math.min(100, (done * 100) / state.goal)}%"></i></span>${fa(done)} از ${fa(state.goal)} دقیقه</a>`
+    }
+    ${!full && t ? '<div class="timerProgress"></div>' : ''}
   </section>`
 }
 function updateClock() {
@@ -339,6 +423,7 @@ function updateClock() {
     notify(t.break ? 'استراحت تموم شد.' : 'زمان تمرکز تموم شد. وقت استراحته!')
   }
   const value = clock()
+  if (state.timer?.end) clockPaint()
   document.querySelectorAll('time').forEach((el) => {
     if (el.textContent !== value) el.textContent = value
   })
@@ -352,22 +437,70 @@ function report() {
   const total = values.reduce((a, b) => a + b, 0)
   const max = Math.max(...values, 1)
   const range = days.map((d) => dateText(d, { day: 'numeric', month: 'long' }))
+  const hits = values.filter((v) => v >= state.goal).length
+  const index = days.indexOf(reportDay)
+  const count = values[index]
+  const targetReached = count >= state.goal
+  const current = days.includes(today)
   return `<section class="panel report">
     <div class="sectionHead">${heading('آمار مطالعه', 'stats')}
     <div class="stepper">${control('prev', 'هفتهٔ قبل', 'prev')} ${range[0]} تا ${range[6]} ${control('next', 'هفتهٔ بعد', 'next')}</div></div>
-    <h3>${duration(total)} تمرکز</h3>
-    <p>زمان تمرکز هر روز به دقیقه، بر اساس نوبت‌های کامل‌شده</p>
-    <div class="chart">${days.map((d, i) => `<div><b>${fa(values[i])}</b><span style="height:${(values[i] / max) * 130 + 3}px"></span>${weekdays[i]}</div>`).join('')}</div>
-    <h3>${fa(done.length)} برنامهٔ انجام‌شده</h3>${done.map(taskRow).join('')}
-    ${!total && !done.length && days.includes(today) ? '<a class="link" href="#plan">رفتن به برنامه‌ریزی</a>' : ''}
+    <div class="meadow">
+      <div><h3>${duration(total)} تمرکز</h3>
+      <p>${hits ? fa(hits) + ' روز به هدفت رسیدی.' : 'هر روز که به هدفت برسی، یک گل باز می‌شه.'}</p>
+      <button data-act="goal">${icon('settings', 17)}هدف روزانه · ${fa(state.goal)} دقیقه</button></div>
+      ${garden(values, state.goal)}
+    </div>
+    <div class="reportLine"><strong>نوبت‌های کامل تمرکز به دقیقه</strong>
+    ${!current ? '<button class="link" data-act="thisWeek">این هفته</button>' : ''}</div>
+    <div class="chart">${days.map((d, i) => `<button data-act="inspect" data-id="${d}" aria-pressed="${d === reportDay}" aria-label="${dateText(d)}، ${fa(values[i])} دقیقه"><b>${fa(values[i])}</b><span class="${values[i] >= state.goal ? 'bloomed' : ''}" style="height:${(values[i] / max) * 94 + 4}px"></span>${weekdays[i]}</button>`).join('')}</div>
+    <div class="reportLine dayInsight"><div aria-live="polite"><strong>${range[index]} · ${duration(count)}</strong>
+    <small>${targetReached ? 'به هدف رسیدی' : reportDay === today ? duration(state.goal - count) + ' تا هدف امروز' : fa(done.filter((t) => t.day === reportDay).length) + ' کار انجام‌شده'}</small></div>
+    <button class="link" data-act="seeDay">برنامهٔ روز ${icon('next', 16)}</button></div>
+    <h3>${fa(done.length)} برنامهٔ انجام‌شده در هفته</h3>${done.map(taskRow).join('')}
+    ${!total && !done.length && current ? '<a class="link" href="#timer">شروع اولین نوبت تمرکز</a>' : ''}
   </section>`
 }
+const university = createUniversity({
+  $,
+  safe,
+  icon,
+  render,
+  save,
+  modal,
+  notify,
+  weekdays,
+  fa,
+  shift,
+  duration,
+  dateText,
+  taskRow,
+  readSaved,
+  editTask: editor,
+  get state() {
+    return state
+  },
+  get selected() {
+    return selected
+  },
+  get today() {
+    return today
+  },
+  select(day) {
+    selected = day
+  },
+  restore(plan) {
+    state = plan
+    selected = today
+  },
+})
 function render() {
   const page = route()
   const active = document.activeElement
   const bookFilter = $('#bookQuery')?.value
   const restore = active?.closest('main') && active.dataset.act
   document.documentElement.classList.toggle('dark', state.dark)
+  document.documentElement.classList.toggle('quiet', !!state.quiet)
   $('meta[name="theme-color"]').content = state.dark ? '#101827' : '#f6f8fc'
   $('nav').innerHTML = Object.entries(tabs)
     .map(
@@ -381,14 +514,18 @@ function render() {
     $('[data-act="profile"]').insertAdjacentHTML('beforeend', icon('down', 16))
   const pages = {
     home: () =>
-      `${hero()}${mini ? miniClock() : ''}<div class="columns">${schedule()}<aside>${mini ? '' : timerPanel()}${shelf()}</aside></div>`,
+      `${hero()}${mini ? miniClock() : ''}<div class="columns">${schedule()}<aside>${mini ? '' : timerPanel()}${university.tools()}${shelf()}</aside></div>`,
     library,
-    plan: () => `<div class="columns">${schedule()}<aside>${timerPanel()}${summary()}</aside></div>`,
+    campus: university.board,
+    plan: () =>
+      `<div class="columns">${schedule()}<aside>${timerPanel()}${university.tools()}${summary()}</aside></div>`,
     stats: report,
     timer: timerPanel,
   }
   main.className = `wrap ${page}Page`
   main.innerHTML = (temporary ? '<p>حافظهٔ مرورگر در دسترس نیست. تغییرها موقت‌اند.</p>' : '') + pages[page]()
+  atmosphere($('.hero,.campusIntro,.libraryIntro'))
+  clockPaint()
   if (page === 'library' && bookFilter) {
     $('#bookQuery').value = bookFilter
     $('#bookQuery').dispatchEvent(new Event('input', { bubbles: true }))
@@ -399,6 +536,7 @@ function render() {
       'beforeend',
       `<a class="floating" href="#timer">${icon('timer', 17)}<time dir="ltr">${clock()}</time></a>`,
     )
+  if (active?.closest('nav')) $('nav [aria-current]')?.focus({ preventScroll: true })
   if (restore)
     main
       .querySelector(`[data-act="${restore}"]${active.dataset.id ? `[data-id="${active.dataset.id}"]` : ''}`)
@@ -437,12 +575,25 @@ function editor(t) {
       .map(([title], i) => `<option value="${i}" ${i === t.source ? 'selected' : ''}>${title}</option>`)
       .join('')}</select></label>
     <label>مدت مطالعه (دقیقه)<input type="number" min="1" max="720" required name="min" value="${t.min || 30}"></label>
+    <div class="duo"><label>شروع اختیاری<input name="start" type="time" value="${safe(t.start || '')}"></label>
+    <label>اولویت<select name="priority"><option value="0">عادی</option><option value="1" ${t.priority ? 'selected' : ''}>مهم</option></select></label></div>
+    <small>برای زمان‌بندی با «چیدن روز»، شروع رو خالی بذار.${t.before ? ' پایان قبل از ' + safe(t.before) : ''}</small>
     <fieldset><legend>تاریخ مطالعه</legend><div class="stepper">${control('before', 'روز قبل', 'prev')}<output data-date="${date}">${dateText(date)}</output>${control('after', 'روز بعد', 'next')}</div></fieldset>
     ${t.id ? `<button type="button" class="danger" data-act="remove" data-id="${t.id}">حذف برنامه</button>` : ''}`,
     (data) => {
       const day = $('output').dataset.date
+      if (data.start && minutes(data.start) + Number(data.min) > 1440)
+        return university.invalid('پایان مطالعه باید در همین روز باشه.')
+      const clash = data.start && blockers(day, state, { ...t, start: data.start, min: +data.min })
+      if (clash.length)
+        return university.invalid(
+          'تداخل با ' + clash[0].title + ' در ساعت ' + clash[0].start + '؛ ساعت رو تغییر بده یا خالی بذار.',
+        )
       const updated = {
         ...t,
+        start: data.start,
+        priority: Number(data.priority),
+        before: day === t.day ? t.before : undefined,
         id: t.id || Date.now(),
         title: data.title.trim(),
         source: +data.source,
@@ -532,6 +683,7 @@ function timerAction(action, t) {
   } else state.timer = rest ? { break: true } : null
 }
 function handle(action, id) {
+  if (action.startsWith('u-')) return university.handle(action.slice(2), id)
   const t = findTask(id)
   const step = action === 'prev' ? -7 : 7
   switch (action) {
@@ -540,13 +692,40 @@ function handle(action, id) {
     case 'profile':
       return modal(
         'تنظیمات شخصی',
-        `<label>نام نمایشی<input name="name" autofocus required maxlength="18" pattern=".*\\S.*" value="${safe(state.name)}"></label><p>برنامه‌ها و آمار فقط در همین مرورگر ذخیره می‌شن.</p><a class="link" href="${mini ? 'index.html' : 'telegram.html'}">${mini ? 'نسخهٔ وب' : 'نسخهٔ مینی‌اپ تلگرام'}</a>`,
-        (data) => (state.name = data.name.trim()),
+        `<label>نام نمایشی<input name="name" autofocus required maxlength="18" pattern=".*\\S.*" value="${safe(state.name)}"></label><label class="checkline"><input name="quiet" type="checkbox" ${state.quiet ? 'checked' : ''}>خاموش کردن پویانمایی‌ها</label><p>ذخیره روی این دستگاه انجام می‌شه. پشتیبان ابری در بخش دانشگاه اختیاریه.</p><a class="link" href="${mini ? 'index.html' : 'telegram.html'}">${mini ? 'نسخهٔ وب' : 'نسخهٔ مینی‌اپ تلگرام'}</a>`,
+        (data) => {
+          state.name = data.name.trim()
+          state.quiet = !!data.quiet
+        },
       )
     case 'search':
       return search()
     case 'theme':
       state.dark = !state.dark
+      break
+    case 'inspect':
+      reportDay = id
+      break
+    case 'seeDay':
+      selected = reportDay
+      location.hash = 'plan'
+      return
+    case 'thisWeek':
+      reportDay = today
+      break
+    case 'goal':
+      return modal(
+        'هدف تمرکز روزانه',
+        `<label>دقیقه در روز<input name="goal" type="number" autofocus min="1" max="720" value="${state.goal}" required></label>
+        <p>برای هر روز هفته یک گیاه داری. با اولین نوبت کامل غنچه می‌ده و با رسیدن به هدفت گل می‌ده. تغییر هدف، همهٔ هفته‌ها رو با معیار تازه نشون می‌ده.</p>`,
+        (data) => {
+          state.goal = Number(data.goal)
+        },
+      )
+    case 'preset':
+      if (state.timer?.end || state.timer?.remaining) return
+      if (state.timer?.break) state.rest = +id
+      else state.focus = +id
       break
     case 'settings':
       return settings()
@@ -616,6 +795,7 @@ function handle(action, id) {
   dialog.close()
   save()
   render()
+  if (action === 'toggle' && t.done) celebrate($(`[data-act="toggle"][data-id="${id}"]`))
 }
 document.addEventListener('click', (e) => {
   const button = e.target.closest('[data-act]')
@@ -648,6 +828,14 @@ main.addEventListener(
 window.addEventListener('hashchange', () => {
   dialog.close()
   render()
+  if (!state.quiet && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+    main.animate(
+      [
+        { opacity: 0.65, transform: 'translateY(6px)' },
+        { opacity: 1, transform: 'none' },
+      ],
+      { duration: 215, easing: 'ease-out' },
+    )
   main.focus({ preventScroll: true })
   window.scrollTo(0, 0)
 })
@@ -675,8 +863,15 @@ window.addEventListener('storage', (e) => {
       return
     }
     // Keep an unsaved edit when another tab only toggles the theme or finishes a timer.
-    if (JSON.stringify(next.tasks) !== JSON.stringify(state.tasks)) dialog.close()
-    else next.tasks = state.tasks
+    if (
+      JSON.stringify(next.tasks) !== JSON.stringify(state.tasks) ||
+      JSON.stringify(next.campus) !== JSON.stringify(state.campus)
+    )
+      dialog.close()
+    else {
+      next.tasks = state.tasks
+      next.campus = state.campus
+    }
     state = next
     render()
   }
@@ -684,6 +879,25 @@ window.addEventListener('storage', (e) => {
 render()
 updateClock()
 setInterval(updateClock, 500)
+university.refresh()
+university.reminders()
+setInterval(() => {
+  if (!document.hidden) university.refresh()
+}, 90000)
+setInterval(() => {
+  university.reminders()
+  const ribbon = $('.dayRibbon')
+  if (ribbon) ribbon.innerHTML = university.dayRibbon(selected)
+  const line = $('.upNext')
+  if (line) line.textContent = university.nextUp() || line.dataset.base
+}, 30000)
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) {
+    updateClock()
+    university.refresh()
+    university.reminders()
+  }
+})
 
 const lessonRequest = new URLSearchParams(location.search).get('lesson')
 if (route() === 'plan' && /^[0-5]$/.test(lessonRequest)) {
