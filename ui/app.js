@@ -1,6 +1,7 @@
 import { createPersonal, readPersonal, logFocus } from './personal.js'
 import { createWeek } from './week.js'
-import { atmosphere, celebrate, landscape, dial, drawTime, garden } from './scenes.js'
+import { instrument, drawTime, miniature } from './instruments.js'
+import { atmosphere, celebrate, landscape, garden } from './scenes.js'
 import { createUniversity } from './university.js'
 import {
   defaults,
@@ -261,6 +262,7 @@ function hero() {
       : remaining.every((t) => t.suggested)
         ? `برای امروز ${fa(remaining.length)} پیشنهاد مطالعه داری.`
         : `امروز ${fa(remaining.length)} جلسهٔ دیگه برای مطالعه داری.`
+  if (state.islands !== false) return personal.map(next, line)
   return `<div class="morning"><section class="hero place${state.place}">
     ${control('place', 'تغییر منظره', 'photo')}
     <svg class="airmail" viewBox="0 0 300 120" aria-hidden="true">
@@ -351,81 +353,95 @@ function secondsLeft() {
   const t = state.timer
   return t?.end ? Math.max(0, Math.ceil((t.end - Date.now()) / 1000)) : (t?.remaining ?? state.focus * 60)
 }
-function clock() {
-  const seconds = secondsLeft()
+function clock(seconds = secondsLeft()) {
   return [Math.floor(seconds / 60), seconds % 60].map((x) => String(x).padStart(2, '0')).join(':')
-}
-function miniClock() {
-  const running = state.timer?.end
-  return `<section class="quick"><a href="#timer">
-    <img src="ui/cat.webp" alt=""><b>${state.timer?.break ? 'استراحت' : 'تمرکز'}</b>
-    <time dir="ltr">${clock()}</time></a>
-    <button class="primary" data-act="run">${icon(running ? 'pause' : 'play', 14)}${running ? 'مکث' : state.timer?.remaining ? 'ادامه' : 'شروع'}</button></section>`
 }
 function clockPaint() {
   const total = (state.timer?.break ? state.rest : state.focus) * 60
-  drawTime(secondsLeft(), total)
+  const seconds = secondsLeft()
+  drawTime(clock(seconds), seconds, total)
 }
 let immersive = false
 function timerPanel() {
   const t = state.timer
   const task = findTask(t?.id)
-  const full = route() === 'timer'
-  const cabin = full && state.room !== 2
   const title = t?.break ? 'زمان استراحت' : 'زمان تمرکز'
-  const controls = `<div class="timerControls"><button class="primary" data-act="run">
-          ${icon(t?.end ? 'pause' : 'play', 15)}${t?.end ? 'مکث' : t?.remaining ? 'ادامه' : 'شروع'}
-        </button>${control('reset', 'از نو', 'reset', 19)}</div>`
-  const cat = '<img src="ui/cat.webp" alt="">'
-  const endTime = t?.end
+  const run = `<button class="primary" data-act="run">${icon(t?.end ? 'pause' : 'play', 15)}${t?.end ? 'مکث' : t?.remaining ? 'ادامه' : 'شروع'}</button>`
+  const activeTask = task
+    ? `<div class="activeTask">${safe(task.title)} ${sources[task.source] ? `<a class="link" href="${lessonURL(sources[task.source][2])}">باز کردن درس</a>` : ''}</div>`
+    : ''
+  const device = instrument(clock(), t?.break)
+  const done = state.log[today] || 0
+  const status = t?.end
     ? 'پایان در ساعت ' + toPersianDigits(atTehran(new Date(t.end)).time)
     : t?.remaining
       ? 'در حال مکث'
-      : fa(t?.break ? state.rest : state.focus) + ' دقیقه'
+      : title
   const presets = t?.break ? [5, 10, 15] : [15, 25, 50]
   const length = t?.break ? state.rest : state.focus
-  if (!presets.includes(length)) presets[0] = length
-  const done = state.log[today] || 0
-  return `<section class="panel timer ${cabin ? 'cabin room' + state.room : ''} ${t?.break ? 'onBreak' : ''} ${t?.end ? 'ticking' : ''}">
-    ${cabin ? `<div class="windowView ${state.rain ? 'rain' : ''}" aria-hidden="true">${Array.from({ length: 18 }, (_, i) => `<i style="left:${(13 * i) % 56}%;bottom:${(7 * i) % 62}%;animation-delay:-${i * 1.7}s"></i>`).join('')}</div>` : full ? landscape() : ''}
-    <div class="sectionHead">${heading(title, 'timer')}
-    <div>${full ? control('immerse', immersive ? 'بازگشت' : 'نمای خلوت', immersive ? 'shrink' : 'expand') + control('room', 'فضای تمرکز', 'photo') : ''}${control('settings', 'تنظیم زمان', 'settings')}${!full ? `<a href="#timer" aria-label="نمای تمرکز">${icon('expand', 19)}</a>` : ''}</div></div>
-    ${task ? `<div class="activeTask">${safe(task.title)} ${sources[task.source] ? `<a class="link" href="${lessonURL(sources[task.source][2])}">باز کردن درس</a>` : ''}</div>` : ''}
-    <div class="clockFace">
-      <div class="clock">
-      ${
-        full
-          ? `<div class="watch">${dial()}
-         <small>${t?.end || t?.remaining ? 'زمان باقی‌مانده' : 'مدت نوبت'}</small>
-         <time dir="ltr">${clock()}</time>
-         <span>${endTime}</span></div>${controls}
-         <button class="link" data-act="mode">${t?.break ? 'بازگشت به تمرکز' : 'استراحت کوتاه'} · ${fa(t?.break ? state.focus : state.rest)} دقیقه</button>`
-          : `<time dir="ltr">${clock()}</time>${controls}`
-      }
+
+  const tools = control('settings', 'تنظیم زمان', 'settings')
+  const reset = control('reset', 'از نو', 'reset', 19)
+  const goal = `<a class="dailyAim" href="#stats">${icon('stats', 16)} تمرکز امروز · ${fa(done)} از ${fa(state.goal)} دقیقه ${icon('next', 14)}</a>`
+  const classes = `room${state.room} ${t?.break ? 'onBreak' : ''} ${t?.end ? 'ticking' : ''}`
+  if (route() !== 'timer')
+    return `<section class="deskClock ${classes}">
+   <div class="compactScene">
+     <a href="#timer" class="openRoom" title="اتاق تمرکز">${device}</a>
+     <div class="compactButtons"><a href="#timer">${title}${icon('expand', 16)}</a><div>${run}${reset}</div></div>
+   </div>${activeTask}<div class="deskFoot">${goal}${tools}</div>
+   </section>`
+  const view =
+    state.room === 2
+      ? landscape() + '<img class="hillCat" src="ui/cat.webp" alt="">'
+      : `<div class="windowView ${state.rain ? 'rain' : ''}" aria-hidden="true">${Array.from({ length: 18 }, (_, i) => `<i style="left:${(13 * i) % 56}%;bottom:${(7 * i) % 62}%;animation-delay:-${i * 1.7}s"></i>`).join('')}</div>`
+  const controls = `<div class="deskButtons">${run}${reset}</div>`
+  return `<section class="focusDesk ${classes}">
+   <div class="interior">
+     ${view}
+     <div class="deskHead"><h1>${icon(t?.break ? 'coffee' : 'timer', 21)}${title}</h1>
+     <div>${control('immerse', immersive ? 'بازگشت' : 'نمای خلوت', immersive ? 'shrink' : 'expand')}${control('room', 'فضای تمرکز', 'photo')}${tools}</div></div>
+     <div class="desktop">${device}</div>
+   </div>
+   <div class="dashboard">
+     <div class="nowPlaying">
+      <div class="reading">${activeTask || (!t?.break && !t?.end && !t?.remaining ? `<button data-act="pick">${icon('book', 18)}انتخاب مطالعه${icon('down', 15)}</button>` : `<b>${title}</b>`)}
+       <small>${status === title ? fa(length) + ' دقیقه' : status}</small>
       </div>
-      ${cabin ? '' : full ? `<div class="mascot">${cat}</div>` : cat}
-    </div>
-    ${
-      full
-        ? `<div class="focusFooter">
-     ${!t?.break && !t?.end && !t?.remaining ? `<button class="pick" data-act="pick">${icon('book', 18)}انتخاب مطالعه${icon('down', 15)}</button>` : ''}
-     ${
-       !t?.end && !t?.remaining
-         ? `<div class="presets" role="group" aria-label="مدت نوبت">${presets
-             .sort((a, b) => a - b)
-             .map(
-               (m) =>
-                 `<button data-act="preset" data-id="${m}" aria-pressed="${length === m}">${fa(m)} دقیقه</button>`,
-             )
-             .join('')}</div>`
-         : ''
-     }
-     <a href="#stats">${icon('stats', 18)} تمرکز امروز · ${fa(done)} از ${fa(state.goal)} دقیقه ${icon('next', 14)}</a></div>`
-        : `<a class="goalLine" href="#stats">${icon('stats', 17)}هدف امروز<span><i style="width:${Math.min(100, (done * 100) / state.goal)}%"></i></span>${fa(done)} از ${fa(state.goal)} دقیقه</a>`
-    }
-    ${!full && t ? '<div class="timerProgress"></div>' : ''}
+      ${controls}
+      <button data-act="mode">${icon(t?.break ? 'timer' : 'coffee', 20)}${t?.break ? 'بازگشت به تمرکز' : 'استراحت کوتاه'} · ${fa(t?.break ? state.focus : state.rest)} دقیقه</button>
+     </div>
+     ${miniature(!t?.end && !t?.remaining, length, t?.break ? 60 : 120, fa)}
+     <div class="deskFoot">
+      ${
+        !t?.end && !t?.remaining
+          ? `<div class="lengths" role="group" aria-label="مدت نوبت">${presets
+              .sort((a, b) => a - b)
+              .map(
+                (m) =>
+                  `<button data-act="preset" data-id="${m}" aria-pressed="${length === m}">${fa(m)} دقیقه</button>`,
+              )
+              .join('')}</div>`
+          : ''
+      }
+      ${goal}
+     </div>
+   </div>
   </section>`
 }
+// Preview while scrubbing, then commit once when released or adjusted by keyboard.
+main.addEventListener('input', ({ target }) => {
+  if (target.dataset.act !== 'distance') return
+  const seconds = target.valueAsNumber * 60
+  const label = fa(target.valueAsNumber) + ' دقیقه'
+  target.setAttribute('aria-valuetext', label)
+  $('.reading small').textContent = label
+  $('.instrument time').textContent = clock(seconds)
+  drawTime(clock(seconds), seconds, seconds)
+})
+main.addEventListener('change', ({ target }) => {
+  if (target.dataset.act === 'distance') handle('preset', target.value)
+})
 let displayMinute
 function updateClock() {
   const minute = Math.floor(Date.now() / 60000)
@@ -449,8 +465,8 @@ function updateClock() {
     render()
     notify(t.break ? 'استراحت تموم شد.' : 'زمان تمرکز تموم شد. وقت استراحته!')
   }
-  const value = clock()
-  if (state.timer?.end) clockPaint()
+  const value = clock($('[data-act="distance"]')?.valueAsNumber * 60 || secondsLeft())
+  if (state.timer?.end && $('.instrument time')?.textContent !== value) clockPaint()
   document.querySelectorAll('time').forEach((el) => {
     if (el.textContent !== value) el.textContent = value
   })
@@ -553,7 +569,7 @@ function render() {
   else profileButton.removeAttribute('aria-current')
   const pages = {
     home: () =>
-      `${hero()}${mini ? miniClock() : ''}<div class="columns">${schedule()}<aside>${mini ? '' : timerPanel()}${university.tools()}${shelf()}</aside></div>`,
+      `${hero()}${mini ? timerPanel() : ''}<div class="columns">${schedule()}<aside>${mini ? '' : timerPanel()}${university.tools()}${shelf()}</aside></div>`,
     library,
     campus: university.board,
     week: weekly.view,
@@ -962,10 +978,12 @@ setInterval(() => {
   if (line) line.textContent = university.nextUp() || line.dataset.base
 }, 30000)
 function refreshOutlook() {
+  const local = $('.portClock')
+  if (local) local.textContent = toPersianDigits(atTehran().time)
   const strip = $('.outlook')
   if (!strip) return
   const act = strip.contains(document.activeElement) ? document.activeElement : null
-  strip.innerHTML = personal.outlook()
+  strip.innerHTML = strip.classList.contains('opportunity') ? personal.opportunity() : personal.outlook()
   if (act) strip.querySelector(act.tagName)?.focus({ preventScroll: true })
 }
 document.addEventListener('visibilitychange', () => {

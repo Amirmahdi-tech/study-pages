@@ -42,47 +42,8 @@
     font-size: 23px;
   }
 }
-.timer {
-  position: relative;
-}
-.timerProgress {
-  position: absolute;
-  inset: auto 0 0;
-  height: 4px;
-  background: var(--accent);
-  transform-origin: right;
-  transform: scaleX(0);
-}
-.goalLine {
-  width: 100%;
-  margin-top: 13px;
-  color: var(--secondary);
-  font-size: 13px;
-  font-weight: 620;
-  gap: 9px;
-}
-.goalLine:hover {
-  color: var(--accent);
-}
-.goalLine svg,
-.focusFooter svg {
-  color: var(--accent);
-}
-.goalLine span {
-  background: var(--line);
-  border-radius: 7px;
-  height: 7px;
-  flex: 1;
-}
-.goalLine i {
-  display: block;
-  height: 100%;
-  border-radius: 7px;
-  background: #1db789;
-}
-
 /* Focus room */
-.timerPage .timer {
+.timerPage .focusDesk {
   --skyTop: #94d7ff;
   --horizon: #ffefcd;
   --peak: #a2c7dd;
@@ -92,12 +53,10 @@
   --trees: #478887;
   --pines: #225b64;
   --lawn: #8fbf67;
-  --rim: #d8e6fc;
   position: relative;
   isolation: isolate;
   background: var(--surface);
-  max-width: 1050px;
-  margin: clamp(0px, 3vh, 40px) auto;
+
   padding: 0;
 }
 .timerPage .onBreak {
@@ -109,9 +68,8 @@
   --trees: #658285;
   --pines: #445672;
   --lawn: #a9bd6d;
-  --rim: #cbeee1;
 }
-.dark .timerPage .timer {
+.dark .timerPage .focusDesk {
   --skyTop: #192651;
   --horizon: #53699e;
   --peak: #496197;
@@ -121,7 +79,6 @@
   --trees: #1f3a61;
   --pines: #122441;
   --lawn: #315371;
-  --rim: #304971;
 }
 .dark .timerPage .onBreak {
   --skyTop: #392952;
@@ -136,235 +93,6 @@
 .dark .nightStars {
   display: block;
 }
-.valley {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 100%;
-  height: calc(100% - 82px);
-  z-index: -2;
-}
-.timerPage .timer::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 0 auto;
-  width: 64%;
-  background: linear-gradient(
-    270deg,
-    var(--timer) 0%,
-    color-mix(in srgb, var(--timer) 96%, transparent) 45%,
-    transparent
-  );
-  z-index: -1;
-}
-.timerPage .sectionHead {
-  margin: 20px 3% 0;
-}
-.timerPage [data-act='settings'] {
-  background: var(--surface);
-  min-width: 42px;
-  min-height: 42px;
-}
-.timerPage .clockFace {
-  display: block;
-  margin: 0;
-  min-height: 425px;
-}
-.timerPage .clock {
-  width: 46%;
-  margin: 0 2% 0 auto;
-  gap: 0;
-  padding: 12px 0 24px;
-}
-.timerPage .mascot {
-  pointer-events: none;
-  position: absolute;
-  bottom: calc(82px + 7%);
-  left: 12%;
-  width: 29%;
-  filter: drop-shadow(0 11px 7px #112b3b33);
-}
-.timerPage .mascot img {
-  width: 100%;
-  margin: 0;
-}
-.timerPage .activeTask {
-  margin: 6px 5% 3px auto;
-  width: 40%;
-  font-size: 16px;
-  font-weight: 700;
-}
-.timerPage .activeTask a {
-  margin: 0 5px;
-}
-.watch {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  width: min(30cqw, 320px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: var(--surface);
-  box-shadow:
-    0 12px 28px #1f43721c,
-    0 2px 3px #252e540a;
-}
-.dial {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  color: var(--accent);
-  inset: 0;
-  pointer-events: none;
-}
-.onBreak .dial {
-  color: #11a780;
-}
-.timerPage .watch time {
-  font-size: clamp(46px, 6.7cqw, 72px);
-  line-height: 1.34;
-}
-.watch small,
-.watch span {
-  color: var(--secondary);
-  font-size: 15px;
-  font-weight: 650;
-}
-.timerPage .timerControls {
-  margin-top: 24px;
-  gap: 12px;
-}
-.timerPage .timerControls button {
-  min-height: 48px;
-}
-.timerPage .timerControls .primary {
-  min-width: 138px;
-  font-size: 17px;
-}
-.timerPage .timerControls [data-act='reset'] {
-  width: 48px;
-}
-.timerPage .clock .link {
-  margin-top: 9px;
-  color: var(--ink);
-}
-.focusFooter {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  background: var(--surface);
-  height: 82px;
-  padding: 10px 3%;
-}
-.focusFooter a {
-  color: var(--secondary);
-  font-size: 15px;
-  font-weight: 650;
-}
-.presets {
-  display: flex;
-  gap: 6px;
-  background: var(--faint);
-  padding: 4px;
-  border-radius: 15px;
-}
-.presets button {
-  font-size: 14px;
-  padding: 4px 16px;
-  color: var(--secondary);
-  font-weight: 650;
-}
-.presets [aria-pressed='true'] {
-  color: var(--accent);
-  box-shadow: 0 2px 6px #19387116;
-  background: var(--surface);
-}
-@container viewport (max-width:800px) {
-  .timerPage .timer {
-    max-width: 550px;
-    margin: 0 auto;
-    background: linear-gradient(var(--timer), var(--surface));
-  }
-  .timerPage .timer:before {
-    display: none;
-  }
-  .timerPage .valley {
-    height: 210px;
-    width: 100%;
-  }
-  .timerPage .sectionHead {
-    margin: 10px 15px;
-  }
-  .timerPage .sectionHead h2 {
-    font-size: 17px;
-  }
-  .timerPage [data-act='settings'] {
-    min-width: 38px;
-    min-height: 38px;
-  }
-  .timerPage .mascot {
-    top: 99px;
-    bottom: auto;
-    left: 4%;
-    width: 105px;
-  }
-  .timerPage .clockFace {
-    min-height: 0;
-    margin-top: 119px;
-  }
-  .timerPage .clock {
-    width: 100%;
-    padding: 0 0 6px;
-  }
-  .timerPage .activeTask {
-    position: relative;
-    margin: 139px 12px 10px;
-    width: auto;
-    padding: 6px 15px;
-    background: var(--surface);
-    border-radius: 14px;
-    font-size: 14px;
-  }
-  .timerPage .activeTask + .clockFace {
-    margin-top: 10px;
-  }
-  .watch {
-    width: clamp(202px, 59cqw, 265px);
-  }
-  .timerPage .watch time {
-    font-size: clamp(44px, 13cqw, 58px);
-  }
-  .watch small,
-  .watch span {
-    font-size: 13px;
-  }
-  .timerPage .timerControls {
-    margin-top: 15px;
-  }
-  .timerPage .timerControls button {
-    min-height: 44px;
-  }
-  .timerPage .clock .link {
-    margin-top: 2px;
-  }
-  .focusFooter {
-    flex-direction: column;
-    height: auto;
-    background: transparent;
-    padding: 0 5px 18px;
-  }
-  .focusFooter a {
-    font-size: 13px;
-  }
-  .presets button {
-    padding: 3px 11px;
-    font-size: 13px;
-  }
-}
-
 /* Weekly garden and daily drill-down */
 .report .meadow {
   display: flex;
@@ -558,9 +286,7 @@
   .celebrate i {
     animation: sparks 0.6s cubic-bezier(0.12, 0.66, 0.26, 1);
   }
-  .timerProgress {
-    transition: transform 0.55s linear;
-  }
+
   .libraryPage .source .tile {
     transform-origin: right;
     transition:

@@ -96,7 +96,6 @@ h2 svg {
 nav,
 .sectionHead > div,
 .actions,
-.timerControls,
 .stepper,
 .task,
 .source {
@@ -431,76 +430,6 @@ small i {
   font-size: 14px;
   gap: 3px;
 }
-/* Focus timer */
-.timer {
-  background: linear-gradient(110deg, var(--timer), var(--surface) 90%);
-  overflow: hidden;
-}
-.timer .sectionHead a {
-  width: 34px;
-  height: 36px;
-  border-radius: 10px;
-}
-.clockFace {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px;
-  margin-top: 14px;
-}
-.clock {
-  flex: none;
-  display: grid;
-  justify-items: center;
-  gap: 13px;
-}
-.clock time {
-  font:
-    700 clamp(49px, 4.4vw, 62px)/1.1 Arial,
-    sans-serif;
-  letter-spacing: -2px;
-  font-variant-numeric: tabular-nums;
-}
-.clockFace img {
-  width: 54%;
-  margin-left: -12px;
-  min-width: 0;
-}
-.timerControls {
-  gap: 10px;
-}
-.timerControls .primary {
-  border-radius: 12px;
-  min-height: 42px;
-  min-width: 104px;
-  font-size: 15px;
-  padding: 0 14px;
-}
-.timerControls [data-act='reset'] {
-  width: 42px;
-  height: 42px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  color: var(--secondary);
-}
-.timerPage .timer {
-  max-width: 570px;
-  margin: 4vh auto;
-  text-align: center;
-}
-.timerPage .clockFace {
-  flex-direction: column-reverse;
-}
-.timerPage .clockFace img {
-  width: 60%;
-  margin: 10px auto;
-}
-.timerPage .clock time {
-  font-size: clamp(68px, 12vw, 90px);
-}
-.timerPage .link {
-  margin-top: 18px;
-}
 .activeTask {
   margin-top: 10px;
   overflow-wrap: anywhere;
@@ -798,8 +727,7 @@ dialog strong {
   .taskBody:hover strong {
     color: var(--accent);
   }
-  button:not(.taskBody, .primary, [aria-pressed='true'], [data-act='profile']):hover,
-  .timer .sectionHead a:hover {
+  button:not(.taskBody, .primary, [aria-pressed='true'], [data-act='profile']):hover {
     background: var(--soft);
     color: var(--accent);
   }
@@ -944,15 +872,6 @@ body.mini {
   }
   .hero::before {
     background: linear-gradient(270deg, #def1ffeb 0%, #e1f2ffbd 32%, transparent 62%);
-  }
-  .clockFace {
-    justify-content: space-evenly;
-  }
-  .clockFace img {
-    max-width: 230px;
-  }
-  .clock time {
-    font-size: 60px;
   }
   .floating {
     display: none;
@@ -1104,18 +1023,6 @@ body.mini {
     min-height: 42px;
     font-size: 14px;
   }
-  .clock time {
-    font-size: 49px;
-  }
-  .clockFace img {
-    margin-left: -6px;
-  }
-  .timerControls {
-    gap: 7px;
-  }
-  .timerControls .primary {
-    min-width: 90px;
-  }
   .report .sectionHead {
     flex-direction: column;
     align-items: start;
@@ -1148,9 +1055,6 @@ body.mini {
   .week span {
     font-size: 9px;
   }
-  .clock time {
-    font-size: 42px;
-  }
   nav a {
     font-size: 11px;
   }
@@ -1182,33 +1086,6 @@ body.mini {
 }
 dialog .stepper {
   justify-content: space-between;
-}
-.quick {
-  margin: 0 0 var(--gap);
-  display: flex;
-  background: var(--timer);
-  border: 1px solid var(--line);
-  padding: 8px 13px;
-  align-items: center;
-  justify-content: space-between;
-  border-radius: 18px;
-}
-.quick img {
-  width: 74px;
-}
-.quick time {
-  font:
-    700 24px Arial,
-    sans-serif;
-  letter-spacing: -0.5px;
-}
-.quick a {
-  gap: 12px;
-}
-.quick .primary {
-  min-height: 40px;
-  padding-inline: 15px;
-  font-size: 14px;
 }
 .mini dialog {
   width: min(540px, 100%);
@@ -1247,23 +1124,6 @@ nav time {
     bold 14px Arial,
     sans-serif;
   color: var(--accent);
-}
-@container viewport (max-width:365px) {
-  .quick a {
-    gap: 6px;
-  }
-  .quick img {
-    width: 56px;
-  }
-  .quick .primary {
-    padding-inline: 11px;
-  }
-  .quick time {
-    font-size: 21px;
-  }
-  .quick {
-    padding: 9px;
-  }
 }
 @media (prefers-reduced-motion: no-preference) {
   .mini dialog[open] {

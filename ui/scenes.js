@@ -1,32 +1,6 @@
 // Lightweight illustrations. All timers, counts and labels live in the HTML.
 const skyPuff = '<path d="M1 26Q0 19 12 19Q15 7 29 10C39-8 63-1 65 14Q79 9 84 20Q95 20 96 26Z"/>'
 const star = '<path d="M0 -7 Q1 -1 6 0 Q1 1 0 7 Q-1 1 -6 0 Q-1 -1 0 -7Z"/>'
-const ray = (i) =>
-  `<path transform="rotate(${6 * i} 150 150)" d="M150 26v${i % 5 ? 4 : 9}" stroke-width="${i % 5 ? 1.4 : 2.5}"/>`
-
-export function dial() {
-  return `<svg class="dial" viewBox="0 0 300 300" fill="none" aria-hidden="true">
-    <circle cx="150" cy="150" r="139" stroke="var(--rim)" stroke-width="6"/>
-    <g stroke="currentColor" opacity=".5" stroke-linecap="round">${Array.from({ length: 60 }, (_, i) => ray(i)).join('')}</g>
-    <circle class="sweep" cx="150" cy="150" r="139" stroke="currentColor" pathLength="1" transform="rotate(-90 150 150)" stroke-linecap="round" stroke-width="7" stroke-dasharray="1" stroke-dashoffset="1"/>
-    <g class="needle">
-      <circle cx="150" cy="11" r="10" fill="currentColor" stroke="var(--surface)" stroke-width="2.5"/>
-      <circle cx="150" cy="11" r="3.5" fill="var(--surface)"/>
-    </g>
-  </svg>`
-}
-
-export function drawTime(seconds, total) {
-  const progress = Math.min(1, Math.max(0, 1 - seconds / total))
-  const ring = document.querySelector('.sweep')
-  const bar = document.querySelector('.timerProgress')
-  if (ring) {
-    ring.setAttribute('stroke-dashoffset', 1 - progress)
-    document.querySelector('.needle').setAttribute('transform', `rotate(${360 * progress} 150 150)`)
-  }
-  if (bar) bar.style.transform = 'scaleX(' + progress + ')'
-}
-
 const forest = (n, x, y, spacing) =>
   Array.from({ length: n }, (_, i) => {
     const h = 0.6 + 0.35 * Math.sin(3 * i + 2) + 0.23 * Math.cos(i)

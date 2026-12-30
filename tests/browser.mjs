@@ -112,6 +112,16 @@ const fum = {
       await shot('prefs')
       await submit()
       await nav('home')
+      await p.waitForSelector('.skyPort')
+      for (const [pin, route] of [
+        ['libraryPin', 'library'],
+        ['campusPin', 'campus'],
+        ['timerPin', 'timer'],
+      ]) {
+        await click('.' + pin)
+        await p.waitForSelector('.' + route + 'Page')
+        await nav('home')
+      }
       await act('openWindow')
       assert.equal(await p.inputValue('[name=start]'), '08:00')
       assert.equal(await p.inputValue('[name=min]'), '25')
@@ -181,6 +191,24 @@ const fum = {
       assert.equal(await p.inputValue('[name=min]'), '10')
       await p.keyboard.press('Escape')
       await nav('timer')
+      const slider = p.locator('.miniature input')
+      await slider.press('End')
+      assert.equal((await state()).focus, 120)
+      assert.equal(await p.locator('.cathode').count(), 5)
+      const train = await p.locator('.rails').boundingBox()
+      const track = await slider.boundingBox()
+      const y = train.y + train.height / 2
+      await p.mouse.move(train.x + train.width / 2, y)
+      await p.mouse.down()
+      await p.mouse.move(track.x + track.width / 2, y, { steps: 6 })
+      await p.mouse.up()
+      assert.ok(Math.abs((await state()).focus - 60) <= 1)
+      assert.equal(await p.locator('.cathode').count(), 4)
+      await act('mode')
+      await slider.press('End')
+      assert.equal((await state()).rest, 60)
+      await click('[data-act=preset][data-id="5"]')
+      await act('mode')
       await click('[data-act=preset][data-id="15"]')
       await act('room')
       await p.check('[name=room][value="1"]')
@@ -195,6 +223,12 @@ const fum = {
       const subject = (await state()).tasks.find((t) => t.id === rows[0].id).title
       await p.clock.fastForward('00:07:30')
       await act('run')
+      assert.equal(await slider.count(), 0)
+      const value = await p.locator('.instrument time').textContent()
+      assert.equal(
+        await p.locator('.cathode').evaluateAll((nodes) => nodes.map((n) => n.dataset.digit).join('')),
+        value.replace(':', ''),
+      )
       const fraction = Number(await p.locator('.sweep').getAttribute('stroke-dashoffset'))
       assert.ok(fraction > 0.47 && fraction < 0.53)
       await act('theme')

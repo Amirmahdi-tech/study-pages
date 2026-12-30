@@ -500,28 +500,6 @@
 .swatch.room2 {
   background-image: url(valley-day.webp);
 }
-.timerPage .timer {
-  max-width: 1180px;
-  margin: 0 auto;
-}
-.timerPage .cabin {
-  background: #0d2138;
-  color: #fff;
-  --rim: #ffffff26;
-  --gold: #ffda8d;
-  --hand: #ffd078;
-}
-.cabin.onBreak {
-  --hand: #80ead1;
-}
-.windowView {
-  position: absolute;
-  z-index: -2;
-  inset: 0 0 82px;
-  background-position: 8% center;
-  background-size: cover;
-  overflow: hidden;
-}
 .windowView i {
   position: absolute;
   width: 3px;
@@ -530,105 +508,6 @@
   background: #fff9ca;
   box-shadow: 0 0 7px 1px #ffe178;
   border-radius: 50%;
-}
-.timerPage .cabin:before {
-  inset: 0 0 82px;
-  width: 100%;
-  background: linear-gradient(270deg, #051328cf, #07193080 34%, transparent 56%);
-}
-.timerPage .timer .sectionHead button {
-  width: 42px;
-  height: 42px;
-  background: var(--surface);
-  color: var(--ink);
-}
-.timerPage .cabin .sectionHead button,
-.cabin .sectionHead h2 {
-  color: white;
-  background: #06172bba;
-  backdrop-filter: blur(10px);
-  border: 1px solid #ffffff42;
-}
-.timerPage .timer .sectionHead > div {
-  gap: 7px;
-}
-.cabin .sectionHead h2 {
-  padding: 5px 13px;
-  border-radius: 13px;
-  font-size: 17px;
-}
-.cabin .sectionHead h2 svg,
-.cabin .activeTask a {
-  color: var(--gold);
-}
-.timerPage .cabin .clock {
-  padding-top: 5px;
-}
-.timerPage .cabin .watch {
-  width: min(29cqw, 310px);
-  background: radial-gradient(circle at 35% 15%, #334e64, #11283d 53%, #09192e 76%);
-  border: 3px solid #59432d;
-  box-shadow:
-    0 3px 2px #07152c,
-    0 14px 35px #0311258a,
-    inset 0 4px 15px #081830;
-  margin: 10px 0 6px;
-}
-.cabin .watch:before {
-  content: '';
-  inset: -11px;
-  position: absolute;
-  border-radius: 50%;
-  padding: 9px;
-  background: conic-gradient(
-    #ae733f,
-    #ffedb3,
-    #845234,
-    #ffd17f,
-    #a06638,
-    #fff2b9,
-    #925529,
-    #efbb69,
-    #fff3be,
-    #ae733f
-  );
-  mask:
-    linear-gradient(#fff 0 0) content-box,
-    linear-gradient(#fff 0 0);
-  mask-composite: exclude;
-  pointer-events: none;
-}
-.cabin .dial {
-  color: var(--hand);
-  --surface: #152940;
-}
-.cabin .watch small,
-.cabin .watch span {
-  color: #ffdfa0;
-}
-.cabin .watch time {
-  text-shadow: 0 2px 5px #031228;
-  font-weight: 600;
-}
-.timerPage .cabin .timerControls .primary {
-  background: #ffdb8c;
-  color: #352419;
-  box-shadow:
-    inset 0 2px #fff3c8,
-    0 3px #b47736,
-    0 7px 14px #060f21a8;
-}
-.timerPage .cabin .timerControls [data-act='reset'] {
-  background: #102439;
-  color: #ffde97;
-  border-color: #ebba69;
-}
-.timerPage .cabin .clock .link {
-  color: #fff;
-  text-shadow: 0 1px 5px #000;
-}
-.focusFooter {
-  color: var(--ink);
 }
 .pickList {
   display: grid;
@@ -671,9 +550,10 @@
   margin-bottom: 12px;
 }
 .immersive .top,
-.immersive .focusFooter,
+.immersive .deskFoot,
+.immersive .miniature,
 .immersive .sessions,
-.immersive .sectionHead :is([data-act='room'], [data-act='settings']) {
+.immersive .deskHead :is([data-act='room'], [data-act='settings']) {
   display: none;
 }
 .immersive .timerPage {
@@ -683,102 +563,7 @@
   padding: 12px 0;
   width: 96%;
 }
-.immersive .timer {
-  width: 100%;
-}
-.immersive .valley {
-  height: 100%;
-}
-.immersive .windowView,
-.immersive .timer.cabin:before {
-  bottom: 0;
-}
-@container viewport (max-width:975px) {
-  .focusFooter a {
-    font-size: 13px;
-  }
-  .presets button {
-    padding: 4px 10px;
-    font-size: 13px;
-  }
-  .pick {
-    font-size: 13px;
-    padding: 6px 10px;
-  }
-}
 @container viewport (max-width:800px) {
-  .windowView {
-    height: clamp(202px, 56cqw, 310px);
-    background-position: left center;
-    inset: 0 0 auto;
-  }
-  .timerPage .cabin .sectionHead {
-    margin: 10px;
-    min-height: 39px;
-  }
-  .timerPage .cabin .sectionHead h2 {
-    font-size: 14px;
-    padding: 6px 9px;
-    gap: 6px;
-  }
-  .cabin .sectionHead h2 svg {
-    width: 18px;
-  }
-  .timerPage .timer .sectionHead button {
-    min-width: 36px;
-    min-height: 36px;
-    height: 36px;
-    width: 36px;
-  }
-  .timerPage .timer .clock {
-    margin-inline: 0;
-  }
-  .timerPage .cabin .clockFace {
-    margin: calc(clamp(202px, 56cqw, 310px) - 78px) 0 0;
-  }
-  .timerPage .cabin .watch {
-    width: clamp(205px, 56cqw, 266px);
-  }
-  .timerPage .cabin .activeTask {
-    margin: calc(clamp(202px, 56cqw, 310px) - 51px) auto 0;
-    background: none;
-    padding: 0 16px;
-  }
-  .timerPage .cabin .activeTask + .clockFace {
-    margin-top: 6px;
-  }
-  .timerPage .cabin .timerControls {
-    margin-top: 18px;
-  }
-  .timerPage .cabin .clock .link {
-    margin-top: 7px;
-  }
-  .cabin .focusFooter {
-    background: #0d2138;
-    color: white;
-  }
-  .cabin .focusFooter a,
-  .cabin .presets button,
-  .cabin .pick {
-    color: #fff4df;
-  }
-  .cabin .pick,
-  .cabin .presets {
-    background: #ffffff12;
-  }
-  .cabin .presets button[aria-pressed='true'] {
-    background: #ffdb8c;
-    color: #162941;
-  }
-  .focusFooter {
-    gap: 8px;
-  }
-  .focusFooter .pick {
-    order: 1;
-  }
-  .focusFooter a {
-    order: 2;
-  }
   .sessions {
     max-width: 550px;
   }
@@ -788,9 +573,6 @@
   .sessions p {
     font-size: 13px;
     gap: 10px;
-  }
-  .immersive .valley {
-    height: 210px;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -949,11 +731,5 @@
     to {
       mask-position: -80px 460px;
     }
-  }
-}
-@container viewport (max-width:365px) {
-  aside .clockFace img {
-    width: min(44%, calc(100% - 142px));
-    margin-left: 0;
   }
 }

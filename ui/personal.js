@@ -2,7 +2,7 @@ import { atTehran, fit, clock, parseDateKey } from './campus.js'
 import { toPersianDigits } from './uni/jalali.js'
 
 const faces = ['دانشجو', 'گربه', 'دختر دانشجو', 'پسر دانشجو', 'جغد']
-const places = ['کنار دریا', 'دانشگاه', 'دریاچه']
+const places = ['کنار دریا', 'دانشگاه', 'دریاچه', 'جزیره‌ها']
 const rooms = ['کوپهٔ قطار', 'شب مهتابی', 'کوهستان']
 
 // Old plans predate these optional fields. Never interpolate arbitrary image URLs.
@@ -75,13 +75,18 @@ export function createPersonal(api, mini) {
     const key = room ? 'room' : 'place'
     modal(
       room ? 'فضای تمرکز' : 'منظرهٔ خانه و پروفایل',
-      choices(key, room ? rooms : places, api.state[key]) +
+      choices(key, room ? rooms : places, !room && api.state.islands !== false ? 3 : api.state[key]) +
         (room
           ? `<label class="checkline"><input name="rain" type="checkbox" ${api.state.rain ? 'checked' : ''}>باران روی شیشهٔ کوپه</label>`
           : ''),
       (d) => {
-        api.state[key] = +d[key]
-        if (room) api.state.rain = !!d.rain
+        if (room) {
+          api.state.room = +d.room
+          api.state.rain = !!d.rain
+        } else {
+          api.state.islands = +d.place === 3
+          if (!api.state.islands) api.state.place = +d.place
+        }
       },
       'انتخاب',
     )
@@ -123,7 +128,7 @@ export function createPersonal(api, mini) {
     const setting = (act, symbol, title, text) =>
       `<button data-act="${act}">${icon(symbol)}<span>${title}<small>${text}</small></span>${icon('next', 17)}</button>`
     return `<section class="panel passport">
-  <div class="cover place${s.place}">${control('place', 'تغییر منظره', 'photo')}</div>
+  <div class="cover place${s.islands !== false ? 3 : s.place}">${control('place', 'تغییر منظره', 'photo')}</div>
   <div class="identity">${face(s.face)}
    <div><h1>${safe(s.name)}</h1><p>${safe(s.major) || 'پروفایل من'}</p></div>
    <button data-act="editProfile">${icon('pen', 18)}ویرایش</button>
@@ -150,10 +155,56 @@ export function createPersonal(api, mini) {
     ${setting('goal', 'flag', 'هدف روزانه', duration(s.goal))}
     ${setting('settings', 'timer', 'تمرکز و استراحت', fa(s.focus) + ' و ' + fa(s.rest) + ' دقیقه')}
     ${setting('u-prefs', 'plan', 'ساعت مطالعه', toPersianDigits(s.campus.start) + ' تا ' + toPersianDigits(s.campus.end))}
-    ${setting('place', 'photo', 'منظرهٔ خانه', places[s.place])}
+    ${setting('place', 'photo', 'منظرهٔ خانه', places[s.islands !== false ? 3 : s.place])}
     ${setting('u-data', 'sync', 'پشتیبان و بازیابی', 'روی دستگاه یا ربات')}
     <a class="link" href="${mini ? 'index.html' : 'telegram.html'}#profile">${mini ? 'نسخهٔ وب' : 'نسخهٔ مینی‌اپ تلگرام'}${icon('next', 15)}</a>
    </aside></div>`
+  }
+  function opportunity() {
+    const slot = studyWindow(api.state, api.today)
+    return `<button data-act="openWindow">${icon('open', 19)}${slot ? 'فرصت مطالعه' : 'پایان ساعت مطالعه'} <strong>${slot ? `<bdi dir="ltr">${toPersianDigits(clock(slot[0]) + ' – ' + clock(slot[1]))}</bdi>` : 'چیدن فردا'}</strong>${icon('next', 16)}</button>`
+  }
+  function map(next, line) {
+    const pin = (key, label) =>
+      `<a class="pin ${key}Pin" href="#${key}"><span>${icon(key, 17)}${label}</span></a>`
+    return `<section class="skyPort">
+       <div class="atlas">
+        <svg class="streams" viewBox="0 0 1774 887" aria-hidden="true">
+         ${[
+           [216, 471],
+           [1292, 372],
+         ]
+           .map(
+             ([x, y]) =>
+               `<g transform="translate(${x} ${y})">${Array.from({ length: 13 }, (_, i) => `<path d="M${i * 3 - 17} 4q${(i % 4) - 1} 45 ${i - 8} ${130 + (i % 3) * 21}" stroke-width="${1 + (i % 4)}" stroke-dasharray="16 55" stroke-dashoffset="${13 * i}"/>`).join('')}</g>`,
+           )
+           .join('')}
+        </svg>
+        <a class="shipLink" href="#stats" aria-label="تمرکز امروز، ${fa(api.state.log[api.today] || 0)} از ${fa(api.state.goal)} دقیقه"><svg class="airship" viewBox="0 0 144 86" aria-hidden="true">
+         <defs><linearGradient id="silk" x2="0" y2="1"><stop stop-color="#fffbce"/><stop offset=".44" stop-color="#fff1b9"/><stop offset=".68" stop-color="#e7b66d"/><stop offset="1" stop-color="#994931"/></linearGradient></defs>
+         <g stroke="#693b28" stroke-width="1.4" stroke-linejoin="round">
+          <path d="M49 42l13 27h25l12-27M66 46v22m16-22v22" fill="none"/>
+          <path d="M48 64h45l-7 11H57Z" fill="#ab5736"/>
+          <path d="M49 65h44l-6 5H53Z" fill="#fbc049"/>
+          <path fill="#b33b25" d="M94 23l31-16-6 20v13l6 19-31-14Z"/>
+          <path fill="url(#silk)" d="M5 31Q13 2 60 3q30 0 65 26v7Q94 59 56 59 15 58 5 31Z"/>
+          <path d="M5 31Q45 5 125 29Q45 19 5 31M5 31Q52 55 125 36Q47 67 5 31" fill="#dc4327" stroke="none"/>
+          <path d="M25 10Q6 30 25 52M59 4Q37 32 59 58M90 10Q74 30 91 53M111 20Q105 30 111 44" opacity=".6" fill="none"/>
+          <path d="M113 31h21l-6 6h-16Z" fill="#e85232"/>
+          <path d="M74 69h10M57 69h10" stroke-width="3" stroke="#223751"/>
+         </g>
+        </svg><span>${fa(Math.min(100, Math.floor((100 * (api.state.log[api.today] || 0)) / api.state.goal)))}٪</span></a>
+        ${pin('timer', 'تمرکز')}${pin('campus', 'دانشگاه')}${pin('library', 'کتابخانه')}
+        ${control('place', 'تغییر منظره', 'photo')}
+       </div>
+       <div class="boarding">
+        <div class="travelDate">${icon('plan', 17)}${dateText(api.today)} <b title="ساعت تهران" class="portClock" dir="ltr">${toPersianDigits(atTehran().time)}</b></div>
+        <h1>سلام، ${safe(api.state.name)}!</h1>
+        <p class="upNext" data-base="${safe(line)}">${safe(next || line)}</p>
+        <div class="flightActions"><button class="primary" data-act="addToday">${icon('plus', 18)}افزودن برنامه</button>
+        <a href="#week">${icon('ticket', 19)}جدول هفته</a></div>
+        <div class="outlook opportunity">${opportunity()}</div>
+       </div></section>`
   }
   function outlook() {
     const s = api.state
@@ -200,5 +251,5 @@ export function createPersonal(api, mini) {
     return `<section class="${report ? '' : 'panel '}sessions"><div class="sectionHead"><h2>${icon('check')}${day === api.today ? 'نوبت‌های امروز' : 'نوبت‌های ' + dateText(day, { month: 'long', day: 'numeric' })}</h2>${report ? '' : '<a class="link" href="#stats">آمار مطالعه</a>'}</div>
    ${list.map((s) => `<p><b>${safe(s.title)}</b><span>${duration(s.min)}</span><small>پایان ${toPersianDigits(atTehran(new Date(s.end)).time)}</small></p>`).join('')}</section>`
   }
-  return { edit, stamp, profile, scenery, outlook, openWindow, face, sessions }
+  return { edit, stamp, profile, scenery, outlook, map, opportunity, openWindow, face, sessions }
 }
