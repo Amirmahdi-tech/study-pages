@@ -1,0 +1,1558 @@
+/* Weekly timetable */
+.planTools .tableLink {
+  background: var(--soft);
+  color: var(--accent);
+  font-weight: 750;
+}
+.weekPage {
+  --axis: 61px;
+  --hour: 66px;
+  --mint: #0a8565;
+  --leaf: #e3f8ed;
+}
+.dark .weekPage {
+  --mint: #7ee9bc;
+  --leaf: #153e3b;
+}
+.weekPage [hidden] {
+  display: none !important;
+}
+.weekHeading,
+.weekRange,
+.wkModes,
+.weekBar,
+.wkLegend,
+.wkLegend span,
+.wkActions,
+.selectedTools,
+.weekPanel footer,
+.railView,
+.wkEmpty {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.weekHeading {
+  margin-bottom: 19px;
+  gap: 18px;
+}
+.weekHeading h1 {
+  font-size: clamp(23px, 2.15cqw, 31px);
+  font-weight: 890;
+  letter-spacing: -0.75px;
+}
+.weekHeading .primary {
+  min-height: 43px;
+  padding: 0 19px;
+  border-radius: 13px;
+}
+.weekRange {
+  gap: 2px;
+  color: var(--secondary);
+  font-size: 15px;
+}
+.weekRange button[data-act='date'] {
+  padding-inline: 6px;
+  font-weight: 700;
+}
+.wkToday {
+  color: var(--accent);
+  background: var(--soft);
+  padding: 0 13px;
+  margin-right: 6px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.wkModes {
+  margin-inline-start: auto;
+  gap: 5px;
+  padding: 4px;
+  background: var(--line);
+  border-radius: 14px;
+}
+.wkModes button {
+  min-height: 35px;
+  padding: 4px 15px;
+  font-size: 14px;
+  color: var(--secondary);
+  font-weight: 700;
+}
+.wkModes [aria-pressed='true'] {
+  color: var(--accent);
+  background: var(--surface);
+  box-shadow: 0 2px 5px #15244210;
+}
+.weekPanel {
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--surface);
+  box-shadow:
+    0 0 0 1px var(--line),
+    var(--shade);
+}
+.trainScene {
+  position: relative;
+  isolation: isolate;
+  background: #6f99ac url(valley-day.webp) center 46% / cover;
+  height: clamp(173px, 22cqw, 286px);
+  overflow: hidden;
+}
+.dark .trainScene {
+  background-image: url(valley-night.webp);
+}
+.railMount {
+  position: absolute;
+  inset: 0;
+  background: url(rail-day.webp) center / cover no-repeat;
+}
+.dark .railMount {
+  background-image: url(rail-night.webp);
+}
+.railMount.ready,
+.dark .railMount.ready {
+  background: none;
+}
+.railMount canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.railView {
+  position: absolute;
+  top: 13px;
+  left: 13px;
+  gap: 6px;
+  direction: ltr;
+}
+.railView button {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--surface) 93%, transparent);
+  box-shadow: 0 3px 9px #15385726;
+  width: 37px;
+  height: 37px;
+}
+.railView button[aria-pressed='true'] {
+  background: var(--blue);
+  color: white;
+}
+.trainScene.closeup {
+  height: clamp(270px, 35cqw, 425px);
+}
+.closeup canvas {
+  cursor: grab;
+  touch-action: none;
+}
+.closeup canvas:active {
+  cursor: grabbing;
+}
+.dragHint {
+  display: none;
+}
+.closeup .dragHint {
+  display: block;
+  position: absolute;
+  bottom: 8px;
+  right: 10px;
+  background: var(--surface);
+  padding: 3px 9px;
+  border-radius: 9px;
+  font-size: 12px;
+  pointer-events: none;
+}
+.weekBar,
+.weekPanel footer,
+.wkEmpty {
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 20px;
+  flex-wrap: wrap;
+}
+.weekBar,
+.wkEmpty {
+  border-bottom: 1px solid var(--line);
+}
+.weekPanel footer {
+  border-top: 1px solid var(--line);
+  color: var(--secondary);
+  font-size: 14px;
+}
+.wkLegend {
+  gap: 21px;
+  font-size: 14px;
+  font-weight: 630;
+  color: var(--secondary);
+}
+.wkLegend span {
+  gap: 7px;
+}
+.wkLegend i {
+  height: 10px;
+  width: 10px;
+  background: var(--dot);
+  border-radius: 4px;
+}
+.wk-study {
+  --dot: #0da77f;
+  --wash: #e2f8ef;
+  --type: #08624d;
+}
+.wk-class {
+  --dot: #367bff;
+  --wash: #e6f0ff;
+  --type: #184995;
+}
+.wk-exam {
+  --dot: #e54b69;
+  --wash: #ffe9ee;
+  --type: #a22042;
+}
+.wk-due {
+  --dot: #ea8d24;
+  --wash: #fff1d7;
+  --type: #854405;
+}
+.wk-note {
+  --dot: #9360df;
+  --wash: #f1e8ff;
+  --type: #6736a3;
+}
+.dark .wk-study {
+  --wash: #18403f;
+  --type: #9bf8d8;
+}
+.dark .wk-class {
+  --wash: #213f70;
+  --type: #bddbff;
+}
+.dark .wk-exam {
+  --wash: #582e48;
+  --type: #ffc7d6;
+}
+.dark .wk-due {
+  --wash: #523a27;
+  --type: #ffdb9d;
+}
+.dark .wk-note {
+  --wash: #3e3260;
+  --type: #e2cbff;
+}
+.wkActions,
+.selectedTools {
+  font-size: 14px;
+  font-weight: 650;
+  gap: 6px;
+}
+.wkActions button {
+  padding: 2px 10px;
+  color: var(--secondary);
+}
+.wkActions button[aria-pressed='true'] {
+  background: var(--leaf);
+  color: var(--mint);
+}
+.selectedTools {
+  flex-direction: row-reverse;
+}
+.selectedTools a {
+  padding-inline: 9px;
+}
+.selectedTools button {
+  background: var(--soft);
+  color: var(--accent);
+}
+.wkEmpty {
+  font-size: 14px;
+  color: var(--secondary);
+  background: var(--faint);
+}
+.wkEmpty a {
+  color: var(--accent);
+  font-weight: 700;
+}
+.wkWide,
+.mobileRail {
+  display: none;
+}
+.railDays:not(.mobileRail) {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  border-bottom: 1px solid var(--line);
+}
+.railDay {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 4px;
+  min-height: 68px;
+  border-radius: 0;
+  font-weight: 740;
+  font-size: 15px;
+}
+.railDay span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.railDay b {
+  font-weight: 800;
+  line-height: 1;
+  min-width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+}
+.railDay small {
+  display: block;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--secondary);
+  font-size: 12px;
+  font-weight: 550;
+}
+.railDay.isHoliday small {
+  color: var(--dot, #b0374c);
+}
+.dark .railDay.isHoliday small {
+  color: #ff9eaf;
+}
+.railDay.isToday b {
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+  color: var(--accent);
+}
+.railDay[aria-pressed='true'] {
+  color: var(--accent);
+  background: var(--soft);
+}
+.railDay[aria-pressed='true'] b {
+  background: var(--blue);
+  color: white;
+  box-shadow: 0 3px 7px #1e68ff29;
+}
+.railDay[aria-pressed='true']::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  width: 65%;
+  height: 3px;
+  border-radius: 0 0 15px 15px;
+  background: var(--accent);
+}
+.wkScroller {
+  overflow: auto;
+  max-height: clamp(440px, 75dvh, 930px);
+  scroll-padding-top: 86px;
+  scroll-padding-inline-start: var(--axis);
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+.weekTable {
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  width: 100%;
+  line-height: 1.35;
+}
+.weekTable .clockCol {
+  width: var(--axis);
+}
+.weekTable :is(td, th) {
+  padding: 0;
+  vertical-align: middle;
+  background: var(--surface);
+  border-inline-end: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.weekTable tr > *:last-child {
+  border-inline-end: none;
+}
+.weekTable thead th {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+}
+.weekTable thead th:first-child {
+  right: 0;
+  z-index: 5;
+  color: var(--secondary);
+}
+.weekTable thead th:first-child svg {
+  margin: auto;
+}
+.weekTable tbody th {
+  position: sticky;
+  right: 0;
+  z-index: 3;
+  color: var(--secondary);
+  background: var(--faint);
+}
+.weekTable .loose th {
+  font-size: 12px;
+  line-height: 1.4;
+}
+.loose td {
+  text-align: center;
+  height: 46px;
+}
+.loose button {
+  color: var(--mint);
+  font-size: 13px;
+  border-radius: 10px;
+  background: var(--leaf);
+  min-width: 27px;
+  max-width: 96%;
+  min-height: 32px;
+  padding: 4px 7px;
+  gap: 4px;
+}
+.wkAxis div {
+  height: var(--hour);
+  font-size: 12px;
+  padding-top: 6px;
+  box-shadow: inset 0 -1px var(--line);
+  font-weight: 570;
+}
+.weekTable .picked {
+  background: color-mix(in srgb, var(--soft) 52%, var(--surface));
+}
+.dayLane {
+  position: relative;
+  isolation: isolate;
+  font-size: var(--hour);
+  background: linear-gradient(to top, var(--line) 1px, transparent 1px) 0 0/100% 1em;
+}
+.dayLane::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, var(--line) 2px, transparent 2px) 0 0/7px 100%;
+  mask: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(0.5em - 0.5px),
+    black calc(0.5em - 0.5px),
+    black calc(0.5em + 0.5px),
+    transparent calc(0.5em + 0.5px),
+    transparent 1em
+  );
+}
+.dayLane button {
+  min-height: 0;
+  min-width: 0;
+  position: absolute;
+  width: calc(100% - 8px);
+  right: 4px;
+  font-size: 1em;
+  border-radius: 11px;
+  overflow: hidden;
+  justify-content: start;
+  gap: 0;
+  display: block;
+  text-align: right;
+  box-shadow:
+    inset 0 -2px var(--surface),
+    inset 0 2px var(--surface);
+}
+.timeBlock {
+  background: var(--wash);
+  color: var(--type);
+  border-right: 4px solid var(--dot);
+  z-index: 1;
+}
+.timeBlock.grouped {
+  border-right-style: double;
+  border-right-width: 6px;
+}
+.timeBlock.pastMark {
+  text-decoration: line-through;
+  opacity: 0.72;
+}
+.blockBody {
+  display: flex;
+  flex-direction: column;
+  padding: 5px 9px;
+  justify-content: center;
+  font-size: 14px;
+  line-height: 1.62;
+}
+.blockBody strong,
+.blockBody small {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: 770;
+}
+.blockBody small {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+}
+.blockBody strong span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.short .blockBody small,
+.tinyBlock {
+  display: none;
+}
+.openTime {
+  padding: 0;
+  background: transparent;
+  border: 1px dashed transparent;
+  color: transparent;
+}
+.dayLane .openTime {
+  box-shadow: none;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 5px;
+}
+.dayLane .openTime > span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: sticky;
+  top: 96px;
+  font-size: 12px;
+  gap: 4px;
+}
+.dayLane .openTime:focus-visible,
+.highlightFree .openTime,
+.weekPage .weekTable button.openTime:hover {
+  background: repeating-linear-gradient(
+    135deg,
+    transparent 0,
+    transparent 5px,
+    color-mix(in srgb, var(--mint) 6%, transparent) 5px,
+    color-mix(in srgb, var(--mint) 6%, transparent) 7px
+  );
+  color: var(--mint);
+  border-color: var(--mint);
+}
+.weekPage .weekTable .timeBlock:hover,
+.weekPage .weekList .listItem:hover {
+  background: var(--wash);
+  box-shadow: inset 0 0 0 1.5px var(--dot);
+}
+.weekTable button:focus-visible,
+.wkScroller:focus-visible {
+  outline-offset: -3px;
+}
+.timePin {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: #f04a56;
+  z-index: 2;
+  pointer-events: none;
+}
+.timePin::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  border-radius: 50%;
+  background: inherit;
+  width: 9px;
+  height: 9px;
+  top: -3.5px;
+}
+.weekList section {
+  padding: 11px 20px;
+  display: grid;
+  grid-template-columns: minmax(160px, 1fr) 4fr;
+  align-items: center;
+  gap: 16px;
+}
+.weekList section + section {
+  border-top: 1px solid var(--line);
+}
+.weekList .weekAgenda {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 2px 10px;
+  padding: 6px;
+  min-height: 55px;
+  text-align: right;
+  font-size: 15px;
+  border-radius: 12px;
+}
+.weekList .weekAgenda svg {
+  grid-row: 1/3;
+  grid-column: 2;
+  color: var(--accent);
+}
+.weekAgenda small {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--secondary);
+}
+.weekList section > div {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.listItem {
+  flex-wrap: wrap;
+  font-size: 13px;
+  padding: 8px 12px;
+  background: var(--wash);
+  color: var(--type);
+  min-width: 0;
+  max-width: 100%;
+}
+.listItem b,
+.choiceRow span {
+  overflow-wrap: anywhere;
+}
+.choiceRow {
+  width: 100%;
+  padding: 9px 6px;
+  justify-content: start;
+  text-align: right;
+  margin: 7px auto;
+  font-size: 14px;
+  gap: 10px;
+}
+.choiceRow svg {
+  color: var(--dot);
+}
+.choiceRow bdi {
+  flex: none;
+  margin-inline-start: auto;
+  font-size: 13px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .railDay[aria-pressed='true'] b {
+    animation: arrive 0.32s ease-out;
+  }
+  @keyframes arrive {
+    0% {
+      transform: translateY(-3px);
+    }
+    65% {
+      transform: translateY(2px);
+    }
+  }
+}
+
+@container viewport (max-width:1030px) {
+  .weekHeading {
+    gap: 9px;
+  }
+  .weekHeading .primary,
+  .wkModes button {
+    padding-inline: 11px;
+    font-size: 14px;
+  }
+  .wkLegend {
+    gap: 10px;
+    font-size: 13px;
+  }
+  .weekRange {
+    font-size: 14px;
+  }
+  .weekBar {
+    padding-inline: 12px;
+  }
+  .blockBody {
+    font-size: 13px;
+    padding-inline: 5px;
+  }
+  .blockBody small {
+    font-size: 11px;
+  }
+  .weekPage {
+    --axis: 49px;
+  }
+  .railDay {
+    font-size: 13px;
+  }
+  .railDay span {
+    gap: 3px;
+  }
+  .railDay small {
+    font-size: 11px;
+  }
+}
+@container viewport (max-width:875px) {
+  .weekHeading {
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+    gap: 6px;
+  }
+  .weekHeading h1 {
+    font-size: 22px;
+  }
+  .weekRange {
+    order: 4;
+    flex-basis: 100%;
+  }
+  .wkToday {
+    margin-inline-start: auto;
+  }
+  .wkWide {
+    display: flex;
+  }
+  .weekPage {
+    --axis: 43px;
+    --hour: 60px;
+  }
+  .wkScroller.wide table {
+    min-width: 945px;
+  }
+  .wide .clockCol {
+    width: 52px;
+  }
+  .wkScroller:not(.wide) .blockBody,
+  .wkScroller:not(.wide) .openTime bdi {
+    display: none;
+  }
+  .wkScroller:not(.wide) .tinyBlock {
+    display: grid;
+    justify-items: center;
+    font-size: 14px;
+    gap: 5px;
+  }
+  .tinyBlock small {
+    font-size: 11px;
+  }
+  .short .tinyBlock small {
+    display: none;
+  }
+  .wkScroller:not(.wide) .railDay span {
+    flex-direction: column;
+  }
+  .wkScroller:not(.wide) .railDay small {
+    display: none;
+  }
+  .wkScroller:not(.wide) .loose button span {
+    display: none;
+  }
+  .wkScroller:not(.wide) .dayLane button {
+    border-radius: 8px;
+    right: 2px;
+    width: calc(100% - 4px);
+  }
+  .wkScroller:not(.wide) .timeBlock {
+    border-right-width: 2px;
+  }
+  .weekBar {
+    justify-content: center;
+    gap: 8px;
+  }
+  .wkActions {
+    margin-inline-start: auto;
+  }
+  .wkLegend {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .wkActions,
+  .selectedTools {
+    font-size: 13px;
+    flex-wrap: wrap;
+  }
+  .wkActions button {
+    padding-inline: 7px;
+  }
+  .weekPanel:has(.wide) .mobileRail {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+  .railDays .railDay span {
+    flex-direction: column;
+  }
+  .weekList section {
+    display: block;
+    padding: 9px 12px;
+  }
+  .weekList .weekAgenda {
+    display: flex;
+    justify-content: space-between;
+    min-height: 39px;
+    padding: 4px;
+  }
+  .weekList .weekAgenda small {
+    margin-inline-start: auto;
+  }
+}
+@container viewport (max-width:600px) {
+  .weekHeading h1 {
+    font-size: 18px;
+  }
+  .wkModes {
+    gap: 0;
+    padding: 3px;
+  }
+  .wkModes button {
+    font-size: 13px;
+    min-height: 33px;
+    padding: 4px 9px;
+  }
+  .wkModes svg,
+  .weekHeading > .primary svg {
+    display: none;
+  }
+  .weekHeading .primary {
+    min-height: 38px;
+    font-size: 13px;
+    padding: 0 12px;
+  }
+  .weekPage {
+    --axis: 38px;
+    --hour: 54px;
+  }
+  .weekRange,
+  .weekRange .wkToday {
+    font-size: 13px;
+  }
+  .weekRange button[data-act='date'] {
+    padding-inline: 1px;
+  }
+  .weekRange button:not(.wkToday, [data-act='date']) {
+    min-width: 29px;
+  }
+  .weekRange .wkToday {
+    padding-inline: 9px;
+  }
+  .trainScene {
+    height: clamp(130px, 38cqw, 166px);
+  }
+  .trainScene.closeup {
+    height: clamp(230px, 68cqw, 310px);
+  }
+  .railView {
+    left: 7px;
+    top: 7px;
+    gap: 4px;
+  }
+  .railView button {
+    width: 33px;
+    min-width: 33px;
+    min-height: 33px;
+    height: 33px;
+  }
+  .weekBar {
+    padding: 10px 9px 6px;
+  }
+  .wkLegend {
+    font-size: 11px;
+    gap: 4px;
+  }
+  .wkLegend span {
+    gap: 5px;
+  }
+  .wkLegend i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+  }
+  .wkActions,
+  .selectedTools {
+    gap: 2px;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    font-size: 12px;
+  }
+  .wkActions {
+    width: 100%;
+  }
+  .wkActions button,
+  .selectedTools a {
+    gap: 4px;
+    padding: 0 6px;
+    white-space: nowrap;
+    font-size: 12px;
+  }
+  .wkActions button:has(svg:only-child) {
+    min-width: 30px;
+  }
+  .wkActions:has([data-act='w-fold']) .selectedTools svg {
+    display: none;
+  }
+  .wkEmpty {
+    font-size: 12px;
+    gap: 1px 5px;
+    padding: 9px 12px;
+  }
+  .weekPanel footer {
+    font-size: 12px;
+    padding: 6px 11px;
+    gap: 0 8px;
+  }
+  .weekPanel footer button {
+    font-size: 12px;
+  }
+  .wkAxis div,
+  .weekTable .loose th {
+    font-size: 10px;
+  }
+  .wkScroller:not(.wide) .railDay,
+  .railDays .railDay {
+    font-size: clamp(9px, 2.6cqw, 12px);
+    min-height: 55px;
+    padding: 6px 0;
+  }
+  .railDay b {
+    line-height: 1.7;
+    font-size: 14px;
+    min-width: 23px;
+    height: 23px;
+  }
+  .tinyBlock small {
+    font-size: 9px;
+  }
+  .dayLane button.timeBlock {
+    min-height: 26px;
+  }
+  .weekList .weekAgenda {
+    font-size: 14px;
+  }
+  .weekList .weekAgenda small {
+    font-size: 11px;
+  }
+  .listItem {
+    font-size: 12px;
+    padding: 7px;
+  }
+}
+@container viewport (max-width:395px) {
+  .wkActions button svg:not(:only-child),
+  .selectedTools svg {
+    display: none;
+  }
+  .planTools .tableLink svg {
+    display: none;
+  }
+}
+@container viewport (max-width:365px) {
+  .wkModes button,
+  .weekHeading .primary {
+    padding-inline: 7px;
+    font-size: 12px;
+  }
+  .weekHeading h1 {
+    font-size: 16px;
+  }
+  .weekRange {
+    font-size: 12px;
+  }
+  .wkLegend {
+    font-size: 10px;
+  }
+  .wkActions button,
+  .selectedTools a {
+    font-size: 11px;
+    padding: 0 4px;
+  }
+  .tinyBlock small {
+    display: none;
+  }
+  .trainScene.closeup {
+    height: 215px;
+  }
+}
+
+/* A departure board with split-flap dates and illustrated, perforated day tickets. */
+.mode-passes {
+  --case: #1a2e42;
+  --desk: #e5ebef;
+  --paper: #fffdf7;
+  --print: #26354a;
+  --muted: #5a6978;
+  --seam: #ccd0cd;
+}
+.dark .mode-passes {
+  --desk: #101c2d;
+  --case: #0d1625;
+  --paper: #223047;
+  --print: #f1f5ff;
+  --muted: #b2c6dc;
+  --seam: #536074;
+}
+.mode-passes .railDays {
+  display: none;
+}
+.mode-passes {
+  display: flex;
+  flex-direction: column;
+}
+.mode-passes .weekBar {
+  order: -1;
+}
+.mode-passes .weekBar,
+.mode-passes footer {
+  background: var(--surface);
+}
+.routeScroll {
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--secondary) var(--desk);
+  background: var(--desk);
+  scroll-padding-inline: 8px;
+}
+.ticketTable {
+  border-spacing: 0;
+  table-layout: fixed;
+  width: 100%;
+  min-width: 970px;
+}
+.ticketTable th {
+  padding: 0;
+  background: linear-gradient(#1b2a3c 0%, #26394e 49%, #1b293d 51%, var(--case) 100%);
+  box-shadow:
+    inset 0 1px #ffffff35,
+    inset 0 -2px #071427;
+}
+.ticketTable .flap {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  gap: 14px;
+  color: #f6faff;
+  background: none;
+  min-height: 61px;
+  position: relative;
+}
+.ticketTable .flap .wName {
+  font-size: 15px;
+  font-weight: 690;
+}
+.ticketTable .flap b {
+  position: relative;
+  background: linear-gradient(#162235, #304057 49%, #1b283e 51%, #1f334c);
+  border-radius: 5px;
+  color: #fff;
+  min-width: 35px;
+  height: 34px;
+  font-size: 22px;
+  line-height: 1.5;
+  box-shadow:
+    0 1px 1px #ffffff33,
+    0 -2px 2px #030b19,
+    inset 0 -1px 1px #0c1727;
+  font-weight: 750;
+}
+.ticketTable .flap b:after {
+  content: '';
+  position: absolute;
+  inset: 50% 0 auto;
+  border-top: 1px solid #050e1c91;
+  box-shadow: 0 1px #fff2;
+}
+.ticketTable .flap:after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 16px;
+  bottom: 16px;
+  border-left: 1px solid #0d1e32;
+  box-shadow: -1px 0 #ffffff1e;
+}
+.ticketTable th:last-child .flap:after {
+  display: none;
+}
+.ticketTable .flap[aria-pressed='true'] {
+  color: #ffd480;
+  background: linear-gradient(#e8ad4219, #f69a1007);
+}
+.ticketTable .flap[aria-pressed='true'] b {
+  background: linear-gradient(#ffdb83, #f9c36b 49%, #ebaa4b 51%, #ffd785);
+  color: #1b2938;
+}
+.ticketTable .flap[aria-pressed='true']::before {
+  width: 53%;
+  height: 3px;
+  top: auto;
+  bottom: 1px;
+  background: #ffbf55;
+  border-radius: 4px 4px 0 0;
+}
+.ticketTable .flap:hover {
+  background-color: #ffffff09 !important;
+}
+.passCell {
+  vertical-align: top;
+  padding: 15px 6px 20px;
+}
+.passCell:first-child {
+  padding-right: 12px;
+}
+.passCell:last-child {
+  padding-left: 12px;
+}
+.passSheet {
+  position: relative;
+  color: var(--print);
+  background: var(--paper);
+  border-radius: 11px 11px 6px 6px;
+  box-shadow:
+    0 1px 2px #07152a1f,
+    0 4px 10px #233b5214;
+  isolation: isolate;
+}
+.passSheet:after {
+  content: '';
+  position: absolute;
+  bottom: -3px;
+  width: 100%;
+  inset-inline-start: 0;
+  height: 5px;
+  z-index: -1;
+  background: radial-gradient(circle at 50% 100%, transparent 3px, var(--paper) 3.4px) 0 0/10px 100%;
+}
+.passCell.picked .passSheet {
+  box-shadow:
+    0 0 0 2px #efae48,
+    0 6px 16px #77500425;
+}
+.stamp {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 6px;
+  border-radius: 11px 11px 0 0;
+  overflow: hidden;
+}
+.stamp .postArt {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2/1;
+  overflow: hidden;
+  border-radius: 7px 7px 3px 3px;
+  background-image: url(postcards.webp);
+  background-repeat: no-repeat;
+  background-size: 204% 408%;
+  background-position: var(--cx) var(--cy);
+  box-shadow: inset 0 0 0 1px #14284722;
+}
+.stubInfo {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 6px 5px 10px;
+  line-height: 1.4;
+  font-size: 13px;
+  font-weight: 750;
+  color: var(--muted);
+}
+.stubInfo small {
+  font-weight: 500;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.punch {
+  position: relative;
+  height: 1px;
+  background: repeating-linear-gradient(90deg, var(--seam) 0 5px, transparent 5px 8px);
+}
+.punch:before,
+.punch:after {
+  content: '';
+  position: absolute;
+  top: -6px;
+  width: 7px;
+  height: 13px;
+  background: var(--desk);
+  border-radius: 6px 0 0 6px;
+  right: -1px;
+  box-shadow: inset 1px 0 1px #25355236;
+}
+.punch:after {
+  left: -1px;
+  right: auto;
+  transform: rotate(180deg);
+}
+.routeLine {
+  padding: 9px 7px 5px;
+  position: relative;
+}
+.passStop {
+  position: relative;
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+  padding: 8px 20px 9px 3px;
+  line-height: 1.54;
+  font-size: 14px;
+  text-align: start;
+  border-radius: 8px;
+}
+.passStop .stopMeta {
+  display: flex;
+  align-items: center;
+  color: var(--type);
+  font-size: 12px;
+  font-weight: 700;
+  gap: 5px;
+}
+.passStop small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.passStop::after,
+.passStop::before {
+  content: '';
+  position: absolute;
+  right: 7px;
+  top: 14px;
+}
+.passStop::after {
+  width: 8px;
+  height: 8px;
+  right: 4px;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 3px var(--paper),
+    0 0 0 4px var(--dot);
+  background: var(--dot);
+}
+.passStop::before {
+  height: 100%;
+  width: 2px;
+  background: var(--seam);
+}
+.passStop:last-child::before {
+  display: none;
+}
+.passStop.checkedStop strong {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+.passStop strong {
+  font-weight: 770;
+  font-size: 14px;
+}
+button.passStop:hover {
+  background-color: var(--wash) !important;
+}
+.ticketEnd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  border-radius: 0;
+  color: var(--muted);
+  padding: 11px 13px 13px;
+  border-top: 1px dashed var(--seam);
+}
+.codeLines {
+  height: 16px;
+  opacity: 0.58;
+  width: 75%;
+  background: repeating-linear-gradient(
+    90deg,
+    currentColor 0 2px,
+    transparent 2px 4px,
+    currentColor 4px 5px,
+    transparent 5px 9px,
+    currentColor 9px 12px,
+    transparent 12px 13px,
+    currentColor 13px 15px,
+    transparent 15px 19px,
+    currentColor 19px 20px,
+    transparent 20px 23px
+  );
+}
+.passCell:nth-child(odd) .codeLines {
+  background-position: 7px;
+  height: 17px;
+}
+.unscripted {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  font-size: 13px;
+  color: var(--secondary);
+  min-height: 70px;
+  gap: 3px;
+}
+.unscripted svg {
+  display: block;
+  color: var(--accent);
+  width: 29px;
+  height: 29px;
+  padding: 5px;
+  border: 1px dashed currentColor;
+  border-radius: 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .passSheet {
+    transition:
+      transform 0.3s cubic-bezier(0.16, 0.8, 0.3, 1),
+      box-shadow 0.3s;
+    transform-origin: top;
+  }
+  .passCell.picked .passSheet {
+    transform: translateY(-4px);
+  }
+  .ticketTable .flap[aria-pressed='true'] b {
+    animation: turnFlap 0.34s cubic-bezier(0.2, 0.74, 0.4, 1);
+  }
+  @keyframes turnFlap {
+    from {
+      transform: perspective(160px) rotateX(-79deg);
+    }
+  }
+  @media (hover: hover) {
+    .passSheet:hover {
+      transform: perspective(800px) translateY(-5px) rotateX(2deg);
+      box-shadow:
+        0 0 0 1px #eca049,
+        0 13px 12px #00183318;
+    }
+  }
+}
+@container viewport (max-width:1030px) {
+  .ticketTable {
+    min-width: 1040px;
+  }
+  .routeScroll {
+    scroll-snap-type: x proximity;
+  }
+  .passCell {
+    scroll-snap-align: center;
+  }
+  .mode-passes .railDays {
+    display: grid;
+    order: 0;
+  }
+  .mode-passes .railDay:not(.flap) {
+    flex-flow: column;
+    font-size: 12px;
+  }
+  .ticketTable .flap {
+    min-height: 46px;
+  }
+  .ticketTable .flap b {
+    min-width: 30px;
+    height: 29px;
+    font-size: 18px;
+  }
+}
+@container viewport (max-width:600px) {
+  .mode-passes .railDays {
+    display: grid;
+  }
+  .weekHeading .wkModes {
+    gap: 1px;
+  }
+  .wkModes button {
+    font-size: 12px;
+    padding: 4px 7px;
+  }
+  .weekHeading .primary {
+    padding-inline: 8px;
+  }
+  .mode-passes .railDay:not(.flap) {
+    font-size: clamp(9px, 2.5cqw, 11px);
+  }
+  .mode-passes .wkActions {
+    justify-content: flex-end;
+  }
+  .mode-passes .selectedTools {
+    gap: 10px;
+  }
+  .ticketTable {
+    min-width: calc(7 * clamp(144px, 41cqw, 170px));
+  }
+  .passCell {
+    padding: 11px 5px 18px;
+  }
+  .ticketTable .flap .wName {
+    font-size: 14px;
+  }
+  .weekHeading h1 {
+    font-size: 17px;
+  }
+}
+@container viewport (max-width:365px) {
+  .weekHeading h1 {
+    font-size: 15px;
+  }
+  .weekHeading .primary {
+    font-size: 0;
+    gap: 0;
+    min-width: 35px;
+  }
+  .weekHeading > .primary svg {
+    display: block;
+  }
+  .wkModes button {
+    padding-inline: 6px;
+  }
+}
+
+.railMount .exhaust {
+  pointer-events: none;
+}
+.mode-passes .stubInfo {
+  font-size: 12px;
+}
+@container viewport (max-width:1030px) {
+  .mode-passes .railDays {
+    background: var(--case);
+    border: 0;
+    border-bottom: 1px solid #ffffff24;
+  }
+  .mode-passes .railDays .railDay {
+    border-radius: 0;
+    min-height: 32px;
+    font-size: 12px;
+    padding: 7px 0;
+    color: #d5e2ef;
+  }
+  .mode-passes .railDays b {
+    display: none;
+  }
+  .mode-passes .railDays [aria-pressed='true'] {
+    background: #324256;
+    color: #ffd789;
+  }
+  .mode-passes .railDays [aria-pressed='true']:before {
+    background: #ffc05b;
+  }
+  .mode-passes .railDays .railDay:hover {
+    background: #2b435d;
+  }
+}
+@container viewport (max-width:600px) {
+  .mode-passes .railDays .railDay {
+    font-size: clamp(10px, 2.7cqw, 12px);
+  }
+  .mode-passes .weekBar {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 5px;
+    padding: 8px 12px;
+  }
+  .mode-passes .wkLegend {
+    grid-column: 1/-1;
+  }
+  .mode-passes .wkActions {
+    grid-column: 1/-1;
+    justify-content: space-between;
+  }
+  .mode-passes .selectedTools {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
+/* Carry the departure board through the hour-by-hour view. */
+.weekTable thead th {
+  background: linear-gradient(180deg, #26394e, #1b2c41);
+  border-color: #142537;
+  color: #bfcee0;
+}
+.weekTable thead th:first-child {
+  color: #d3e2f5;
+}
+.weekTable .railDay {
+  color: #f4f7ff;
+}
+.weekTable .railDay small {
+  color: #c3d5e6;
+}
+.weekTable .isHoliday small {
+  color: #ffbfc6;
+}
+.weekTable .railDay b {
+  color: #fff;
+  background: linear-gradient(#1d3046 48%, #132338 49%, #132338 52%, #223549 53%);
+  border-radius: 5px;
+  box-shadow:
+    0 1px 1px #ffffff33,
+    0 -1px 2px #060e1e;
+}
+.weekTable .railDay.isToday b {
+  box-shadow: 0 0 0 1.5px #f5bb5c;
+}
+.weekTable .railDay[aria-pressed='true'] {
+  color: #ffd082;
+  background: #ffffff0b;
+}
+.weekTable .railDay[aria-pressed='true'] b {
+  color: #182a3e;
+  background: linear-gradient(#ffda7a 49%, #d2974c 49%, #d2974c 52%, #fbc365 52%);
+}
+.weekTable .railDay[aria-pressed='true']::before {
+  background: #ffc35f;
+  bottom: 0;
+  top: auto;
+}
+.weekTable .railDay:hover {
+  background: #34495f !important;
+}
+.dayLane .timeBlock {
+  background-image: linear-gradient(90deg, transparent 70%, color-mix(in srgb, var(--dot) 8%, transparent));
+  box-shadow:
+    inset 0 2px var(--surface),
+    inset 0 -3px color-mix(in srgb, var(--dot) 25%, var(--surface)),
+    inset 0 -1px var(--surface);
+}
+.dayLane button.timeBlock:hover {
+  color: var(--type);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .ticketEnd:hover .codeLines {
+    animation: scanner 1.3s ease-in-out infinite;
+  }
+  @keyframes scanner {
+    50% {
+      color: var(--accent);
+      opacity: 1;
+    }
+  }
+  .dayLane .timeBlock:hover {
+    transform: translateY(-2px);
+  }
+}
+@container viewport (min-width:876px) {
+  .mode-grid {
+    display: flex;
+    flex-direction: column;
+  }
+  .mode-grid .weekBar {
+    order: -1;
+  }
+  .weekTable .timeBlock:not(.short)::after {
+    content: '';
+    position: absolute;
+    width: 11px;
+    height: 11px;
+    background: var(--surface);
+    top: calc(50% - 5px);
+    left: -6px;
+    border-radius: 50%;
+  }
+}
+@container viewport (max-width:370px) {
+  .planTools button.tableLink {
+    padding-inline: 5px;
+  }
+}

@@ -260,31 +260,12 @@ export function createUniversity(api) {
     const fixed = events(campus(), day)
     const rows = [...fixed, ...list].sort((a, b) => (a.start || '99').localeCompare(b.start || '99'))
     const holiday = getHolidayInfo(day)
-    return `<div class="planTools">${button('arrange', icon('clock', 17) + 'چیدن روز')}${button('new', 'کلاس و آزمون ' + icon('plus', 16))}${button('week', 'هفته')}${button('prefs', icon('settings', 18), '', 'prefButton')}</div>
+    return `<div class="planTools">${button('arrange', icon('clock', 17) + 'چیدن روز')}${button('new', 'کلاس و آزمون ' + icon('plus', 16))}${button('week', icon('grid', 16) + 'جدول هفته', '', 'tableLink')}${button('prefs', icon('settings', 18), '', 'prefButton')}</div>
  ${location.hash === '#plan' && day >= api.today ? button('arrange', dayRibbon(day), '', 'dayRibbon') : ''}
  ${holiday.holiday ? `<small class="holiday">${safe(holiday.name)}${holiday.approximate ? ' (تقریبی)' : ''}</small>` : ''}
  ${rows.map((e) => (e.kind ? eventRow(e, day) : taskRow(e))).join('') || '<p class="empty">برای این روز هنوز برنامه‌ای نداری.</p>'}`
   }
 
-  function weekly() {
-    const start = shift(api.selected, -weekday(api.selected))
-    const days = Array.from({ length: 7 }, (_, i) => shift(start, i))
-    modal(
-      `برنامهٔ ${types[parity(campus(), start)]}`,
-      days
-        .map((day, i) => {
-          const rows = [
-            ...events(campus(), day).filter((e) => e.mark !== 'cancel'),
-            ...api.state.tasks.filter((t) => t.day === day && !t.suggested),
-          ].sort((a, b) => (a.start || '99').localeCompare(b.start || '99'))
-          const free = fit(api.state, day).free.reduce((sum, [a, b]) => sum + b - a, 0)
-          return `<button class="weekAgenda" data-act="u-go" data-id="${day}">
-   <span><b>${weekdays[i]}، ${formatJalali(day, 'monthDay')}</b>${day < api.today ? '' : `<small>${duration(free)} آزاد</small>`}</span>
-   ${rows.map((t) => `<span>${safe(t.title)} <bdi>${toPersianDigits(t.start || 'بدون ساعت')}</bdi></span>`).join('') || '<small>برنامه‌ای ثبت نشده</small>'}</button>`
-        })
-        .join(''),
-    )
-  }
   function prepare(item) {
     let displayed
     modal(
@@ -439,7 +420,7 @@ export function createUniversity(api) {
  <section class="panel termPrefs"><h2>${icon('settings')}برنامهٔ من</h2>
  <p>مطالعه از ${hours({ start: c.start, min: minutes(c.end) - minutes(c.start) })} به وقت تهران</p><small>فاصلهٔ بین کارها ${fa(c.gap)} دقیقه</small>
  ${!c.anchor || c.parityUnknown ? '<small class="warn">نوع هفته تخمینیه. تاریخ مرجع رو بررسی کن.</small>' : ''}
- ${button('prefs', 'تنظیم ساعت و تقویم ترم')}<br><a class="link" href="#plan">رفتن به برنامهٔ روزانه ${icon('next', 16)}</a></section></aside></div>`
+ ${button('prefs', 'تنظیم ساعت و تقویم ترم')}<br><a class="link" href="#week">${icon('grid', 17)}جدول هفته</a><br><a class="link" href="#plan">رفتن به برنامهٔ روزانه ${icon('next', 16)}</a></section></aside></div>`
   }
   function tools() {
     const deadlines = all()
@@ -457,10 +438,8 @@ export function createUniversity(api) {
     const item = raw && effective(c, raw)
     switch (action) {
       case 'week':
-        return weekly()
-      case 'go':
-        api.select(value)
-        break
+        location.hash = 'week'
+        return
       case 'filter':
         filter = value
         render()

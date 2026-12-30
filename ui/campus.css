@@ -395,33 +395,6 @@
     white-space: nowrap;
   }
 }
-.weekAgenda {
-  display: grid;
-  justify-content: stretch;
-  gap: 4px;
-  width: 100%;
-  text-align: right;
-  border-radius: 0;
-  padding: 10px 0;
-}
-.weekAgenda + .weekAgenda {
-  border-top: 1px solid var(--line);
-}
-.weekAgenda span {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  overflow-wrap: anywhere;
-  font-size: 14px;
-}
-.weekAgenda bdi {
-  flex: none;
-  color: var(--accent);
-}
-.weekAgenda small {
-  font-size: 12px;
-}
 .blocks {
   display: grid;
   gap: 10px;

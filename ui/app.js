@@ -1,3 +1,4 @@
+import { createWeek } from './week.js'
 import { atmosphere, celebrate, landscape, dial, drawTime, garden } from './scenes.js'
 import { createUniversity } from './university.js'
 import {
@@ -13,6 +14,9 @@ import {
 import { toPersianDigits } from './uni/jalali.js'
 const $ = (selector) => document.querySelector(selector)
 const paths = {
+  ticket: 'M3 5H21V10A2 2 0 0 0 21 14V19H3V14A2 2 0 0 0 3 10ZM14 5V7M14 11V13M14 17V19',
+  grid: 'M4 3H20Q21 3 21 5V19Q21 21 19 21H5Q3 21 3 19V5Q3 3 4 3M3 9H21M3 15H21M9 3V21M15 3V21',
+  open: 'M12 4A8 8 0 1 0 20 12M12 8V12L15 14M18 2V8M15 5H21',
   campus: 'M2 9L12 4L22 9L12 14ZM6 11V17Q12 22 18 17V11M22 9V15',
   sync: 'M3 10A9 9 0 0 1 19 6L21 9M21 4V9H16M21 14A9 9 0 0 1 5 18L3 15M3 20V15H8',
   home: 'M3 10 12 3 21 10V19Q21 21 19 21H15V14H9V21H5Q3 21 3 19Z',
@@ -65,6 +69,7 @@ const tabs = {
   library: 'کتابخانه',
   stats: 'آمار مطالعه',
 }
+const titles = { ...tabs, week: 'برنامهٔ هفتگی' }
 const storageKey = 'darsbarg-v1'
 const fa = (n) => Number(n).toLocaleString('fa-IR', { useGrouping: false })
 function dateText(d, options) {
@@ -223,7 +228,7 @@ const dialog = $('dialog')
 const main = $('main')
 const tasksOn = (d) => state.tasks.filter((t) => t.day === d)
 const findTask = (id) => state.tasks.find((t) => t.id === Number(id))
-const route = () => (Object.hasOwn(tabs, location.hash.slice(1)) ? location.hash.slice(1) : 'home')
+const route = () => (Object.hasOwn(titles, location.hash.slice(1)) ? location.hash.slice(1) : 'home')
 let timeout
 function notify(text) {
   $('#notice').textContent = text
@@ -427,7 +432,7 @@ function updateClock() {
   document.querySelectorAll('time').forEach((el) => {
     if (el.textContent !== value) el.textContent = value
   })
-  const title = (state.timer?.end ? value + ' | ' : '') + tabs[route()] + ' | درس‌برگ'
+  const title = (state.timer?.end ? value + ' | ' : '') + titles[route()] + ' | درس‌برگ'
   if (document.title !== title) document.title = title
 }
 function report() {
@@ -461,7 +466,10 @@ function report() {
     ${!total && !done.length && current ? '<a class="link" href="#timer">شروع اولین نوبت تمرکز</a>' : ''}
   </section>`
 }
-const university = createUniversity({
+const app = {
+  week,
+  control,
+  handle,
   $,
   safe,
   icon,
@@ -493,8 +501,11 @@ const university = createUniversity({
     state = plan
     selected = today
   },
-})
+}
+const university = createUniversity(app)
+const weekly = createWeek(app)
 function render() {
+  weekly.beforeRender()
   const page = route()
   const active = document.activeElement
   const bookFilter = $('#bookQuery')?.value
@@ -505,7 +516,7 @@ function render() {
   $('nav').innerHTML = Object.entries(tabs)
     .map(
       ([key, label]) =>
-        `<a href="#${key}" ${page === key ? 'aria-current="page"' : ''}>${icon(key)}${key === 'timer' && state.timer ? '<time dir="ltr">' + clock() + '</time>' : label}</a>`,
+        `<a href="#${key}" ${(page === 'week' ? 'plan' : page) === key ? 'aria-current="page"' : ''}>${icon(key)}${key === 'timer' && state.timer ? '<time dir="ltr">' + clock() + '</time>' : label}</a>`,
     )
     .join('')
   $('[data-act="theme"]').innerHTML = icon(state.dark ? 'sun' : 'moon')
@@ -517,6 +528,7 @@ function render() {
       `${hero()}${mini ? miniClock() : ''}<div class="columns">${schedule()}<aside>${mini ? '' : timerPanel()}${university.tools()}${shelf()}</aside></div>`,
     library,
     campus: university.board,
+    week: weekly.view,
     plan: () =>
       `<div class="columns">${schedule()}<aside>${timerPanel()}${university.tools()}${summary()}</aside></div>`,
     stats: report,
@@ -524,6 +536,7 @@ function render() {
   }
   main.className = `wrap ${page}Page`
   main.innerHTML = (temporary ? '<p>حافظهٔ مرورگر در دسترس نیست. تغییرها موقت‌اند.</p>' : '') + pages[page]()
+  weekly.afterRender()
   atmosphere($('.hero,.campusIntro,.libraryIntro'))
   clockPaint()
   if (page === 'library' && bookFilter) {
@@ -625,7 +638,7 @@ function details(t) {
   modal(
     'جزئیات برنامه',
     `<h3>${safe(t.title)}</h3>
-    <p>${dateText(t.day)} · ${duration(t.min)}</p>
+    <p>${dateText(t.day)} · ${t.start ? toPersianDigits(t.start) + ' · ' : ''}${duration(t.min)}</p>
     ${sources[t.source] ? sourceRow(sources[t.source], t.source) : ''}
     <div class="actions"><button class="primary" data-act="startTask" data-id="${t.id}">${icon('play', 15)}شروع تمرکز</button>
     <button data-act="edit" data-id="${t.id}">ویرایش</button></div>`,
@@ -799,7 +812,9 @@ function handle(action, id) {
 }
 document.addEventListener('click', (e) => {
   const button = e.target.closest('[data-act]')
-  if (button) handle(button.dataset.act, button.dataset.id)
+  if (button?.dataset.act.startsWith('w-'))
+    weekly.handle(button.dataset.act.slice(2), button.dataset.id || '', button, e)
+  else if (button) handle(button.dataset.act, button.dataset.id)
   else if (e.target === dialog) {
     const r = dialog.getBoundingClientRect()
     if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close()
@@ -886,6 +901,7 @@ setInterval(() => {
 }, 90000)
 setInterval(() => {
   university.reminders()
+  weekly.tick()
   const ribbon = $('.dayRibbon')
   if (ribbon) ribbon.innerHTML = university.dayRibbon(selected)
   const line = $('.upNext')
@@ -896,6 +912,7 @@ document.addEventListener('visibilitychange', () => {
     updateClock()
     university.refresh()
     university.reminders()
+    weekly.tick()
   }
 })
 
