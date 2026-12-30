@@ -1,3 +1,4 @@
+import { createPersonal, readPersonal, logFocus } from './personal.js'
 import { createWeek } from './week.js'
 import { atmosphere, celebrate, landscape, dial, drawTime, garden } from './scenes.js'
 import { createUniversity } from './university.js'
@@ -14,6 +15,12 @@ import {
 import { toPersianDigits } from './uni/jalali.js'
 const $ = (selector) => document.querySelector(selector)
 const paths = {
+  lock: 'M5 11H19V21H5ZM8 11V7A4 4 0 1 1 16 7V11M12 15V17',
+  flag: 'M5 21V4Q9 1 13 4T21 4V14Q17 17 13 14T5 14',
+  pen: 'M3 21L8 20L21 7L17 3L4 16ZM14 6L18 10',
+  photo:
+    'M5 3H19Q21 3 21 5V19Q21 21 19 21H5Q3 21 3 19V5Q3 3 5 3M3 16L9 10L14 15L17 12L21 16M17 8A1 1 0 1 1 15 8A1 1 0 1 1 17 8',
+  shrink: 'M4 9H9V4M15 4V9H20M4 15H9V20M15 20V15H20',
   ticket: 'M3 5H21V10A2 2 0 0 0 21 14V19H3V14A2 2 0 0 0 3 10ZM14 5V7M14 11V13M14 17V19',
   grid: 'M4 3H20Q21 3 21 5V19Q21 21 19 21H5Q3 21 3 19V5Q3 3 4 3M3 9H21M3 15H21M9 3V21M15 3V21',
   open: 'M12 4A8 8 0 1 0 20 12M12 8V12L15 14M18 2V8M15 5H21',
@@ -69,7 +76,7 @@ const tabs = {
   library: 'کتابخانه',
   stats: 'آمار مطالعه',
 }
-const titles = { ...tabs, week: 'برنامهٔ هفتگی' }
+const titles = { ...tabs, profile: 'پروفایل من', week: 'برنامهٔ هفتگی' }
 const storageKey = 'darsbarg-v1'
 const fa = (n) => Number(n).toLocaleString('fa-IR', { useGrouping: false })
 function dateText(d, options) {
@@ -157,6 +164,7 @@ let state = {
     { id: 3, title: 'مطالعهٔ گروه‌های دوری', source: 2, min: 40 },
   ].map((t) => ({ ...t, day: today, suggested: true })),
 }
+readPersonal(state)
 // If storage is unavailable or malformed, keep this session usable without overwriting it.
 function readSaved(raw) {
   try {
@@ -196,6 +204,7 @@ function readSaved(raw) {
       value.rest > 60
     )
       return null
+    readPersonal(value)
     return value
   } catch {
     return null
@@ -252,12 +261,17 @@ function hero() {
       : remaining.every((t) => t.suggested)
         ? `برای امروز ${fa(remaining.length)} پیشنهاد مطالعه داری.`
         : `امروز ${fa(remaining.length)} جلسهٔ دیگه برای مطالعه داری.`
-  return `<section class="hero">
+  return `<div class="morning"><section class="hero place${state.place}">
+    ${control('place', 'تغییر منظره', 'photo')}
+    <svg class="airmail" viewBox="0 0 300 120" aria-hidden="true">
+      <path d="M5 97C55 117 152 80 131 57S88 86 152 84Q200 83 248 35" fill="none" stroke="#fff" stroke-width="2.6" stroke-dasharray="6 7" stroke-linecap="round"/>
+      <g class="plane"><path fill="#4271b6" d="M248 36l4 21 35-51z"/><path fill="#badfff" d="M252 57l6-16 29-35-39 30z"/><path fill="#fff" d="M219 29l68-23-39 30zM258 41l29-35-10 50z"/></g></svg>
     <p class="date">${icon('plan', 18)}${dateText(today)}</p>
     <h1>سلام، ${safe(state.name)}!<svg viewBox="0 0 56 54" aria-hidden="true"><g stroke="#ffae14" stroke-width="3.5" stroke-linecap="round"><path d="M28 3v6M10 9l5 5M3 27l6 1M10 46l5-5M28 51v-6M47 45l-5-4M53 27l-6 1M46 9l-4 5"/><circle cx="28" cy="27" r="12" fill="#ffcb42"/></g></svg></h1>
     <p class="upNext" data-base="${safe(line)}">${next ? safe(next) : line}</p>
-    <button class="primary" data-act="addToday">${icon('plus')}افزودن برنامه</button>
-  </section>`
+    <div class="heroActions"><button class="primary" data-act="addToday">${icon('plus')}افزودن برنامه</button>
+    <a href="#week">${icon('ticket')}جدول هفته</a></div>
+  </section><div class="outlook">${personal.outlook()}</div></div>`
 }
 function tile(index) {
   const symbol = sources[index]?.[3] || 'book'
@@ -352,10 +366,12 @@ function clockPaint() {
   const total = (state.timer?.break ? state.rest : state.focus) * 60
   drawTime(secondsLeft(), total)
 }
+let immersive = false
 function timerPanel() {
   const t = state.timer
   const task = findTask(t?.id)
   const full = route() === 'timer'
+  const cabin = full && state.room !== 2
   const title = t?.break ? 'زمان استراحت' : 'زمان تمرکز'
   const controls = `<div class="timerControls"><button class="primary" data-act="run">
           ${icon(t?.end ? 'pause' : 'play', 15)}${t?.end ? 'مکث' : t?.remaining ? 'ادامه' : 'شروع'}
@@ -370,10 +386,10 @@ function timerPanel() {
   const length = t?.break ? state.rest : state.focus
   if (!presets.includes(length)) presets[0] = length
   const done = state.log[today] || 0
-  return `<section class="panel timer ${t?.break ? 'onBreak' : ''} ${t?.end ? 'ticking' : ''}">
-    ${full ? landscape() : ''}
+  return `<section class="panel timer ${cabin ? 'cabin room' + state.room : ''} ${t?.break ? 'onBreak' : ''} ${t?.end ? 'ticking' : ''}">
+    ${cabin ? `<div class="windowView ${state.rain ? 'rain' : ''}" aria-hidden="true">${Array.from({ length: 18 }, (_, i) => `<i style="left:${(13 * i) % 56}%;bottom:${(7 * i) % 62}%;animation-delay:-${i * 1.7}s"></i>`).join('')}</div>` : full ? landscape() : ''}
     <div class="sectionHead">${heading(title, 'timer')}
-    <div>${control('settings', 'تنظیم زمان', 'settings')}${!full ? `<a href="#timer" aria-label="نمای تمرکز">${icon('expand', 19)}</a>` : ''}</div></div>
+    <div>${full ? control('immerse', immersive ? 'بازگشت' : 'نمای خلوت', immersive ? 'shrink' : 'expand') + control('room', 'فضای تمرکز', 'photo') : ''}${control('settings', 'تنظیم زمان', 'settings')}${!full ? `<a href="#timer" aria-label="نمای تمرکز">${icon('expand', 19)}</a>` : ''}</div></div>
     ${task ? `<div class="activeTask">${safe(task.title)} ${sources[task.source] ? `<a class="link" href="${lessonURL(sources[task.source][2])}">باز کردن درس</a>` : ''}</div>` : ''}
     <div class="clockFace">
       <div class="clock">
@@ -387,11 +403,12 @@ function timerPanel() {
           : `<time dir="ltr">${clock()}</time>${controls}`
       }
       </div>
-      ${full ? `<div class="mascot">${cat}</div>` : cat}
+      ${cabin ? '' : full ? `<div class="mascot">${cat}</div>` : cat}
     </div>
     ${
       full
         ? `<div class="focusFooter">
+     ${!t?.break && !t?.end && !t?.remaining ? `<button class="pick" data-act="pick">${icon('book', 18)}انتخاب مطالعه${icon('down', 15)}</button>` : ''}
      ${
        !t?.end && !t?.remaining
          ? `<div class="presets" role="group" aria-label="مدت نوبت">${presets
@@ -409,7 +426,13 @@ function timerPanel() {
     ${!full && t ? '<div class="timerProgress"></div>' : ''}
   </section>`
 }
+let displayMinute
 function updateClock() {
+  const minute = Math.floor(Date.now() / 60000)
+  if (displayMinute !== minute) {
+    displayMinute = minute
+    refreshOutlook()
+  }
   const t = state.timer
   if (today !== dayKey()) {
     if (selected === today) selected = dayKey()
@@ -419,8 +442,7 @@ function updateClock() {
   }
   if (t?.end && t.end <= Date.now()) {
     if (!t.break) {
-      const date = dayKey(new Date(t.end))
-      state.log[date] = (state.log[date] || 0) + state.focus
+      logFocus(state)
     }
     state.timer = null
     save()
@@ -462,6 +484,7 @@ function report() {
     <div class="reportLine dayInsight"><div aria-live="polite"><strong>${range[index]} · ${duration(count)}</strong>
     <small>${targetReached ? 'به هدف رسیدی' : reportDay === today ? duration(state.goal - count) + ' تا هدف امروز' : fa(done.filter((t) => t.day === reportDay).length) + ' کار انجام‌شده'}</small></div>
     <button class="link" data-act="seeDay">برنامهٔ روز ${icon('next', 16)}</button></div>
+    ${personal.sessions(reportDay, true)}
     <h3>${fa(done.length)} برنامهٔ انجام‌شده در هفته</h3>${done.map(taskRow).join('')}
     ${!total && !done.length && current ? '<a class="link" href="#timer">شروع اولین نوبت تمرکز</a>' : ''}
   </section>`
@@ -502,11 +525,14 @@ const app = {
     selected = today
   },
 }
+const personal = createPersonal(app, mini)
 const university = createUniversity(app)
 const weekly = createWeek(app)
 function render() {
   weekly.beforeRender()
   const page = route()
+  if (page !== 'timer') immersive = false
+  document.body.classList.toggle('immersive', immersive)
   const active = document.activeElement
   const bookFilter = $('#bookQuery')?.value
   const restore = active?.closest('main') && active.dataset.act
@@ -521,8 +547,10 @@ function render() {
     .join('')
   $('[data-act="theme"]').innerHTML = icon(state.dark ? 'sun' : 'moon')
   $('[data-act="search"]').innerHTML = icon('search')
-  if (!$('[data-act="profile"] svg'))
-    $('[data-act="profile"]').insertAdjacentHTML('beforeend', icon('down', 16))
+  const profileButton = $('[data-act="profile"]')
+  profileButton.innerHTML = personal.face(state.face)
+  if (page === 'profile') profileButton.setAttribute('aria-current', 'page')
+  else profileButton.removeAttribute('aria-current')
   const pages = {
     home: () =>
       `${hero()}${mini ? miniClock() : ''}<div class="columns">${schedule()}<aside>${mini ? '' : timerPanel()}${university.tools()}${shelf()}</aside></div>`,
@@ -532,12 +560,13 @@ function render() {
     plan: () =>
       `<div class="columns">${schedule()}<aside>${timerPanel()}${university.tools()}${summary()}</aside></div>`,
     stats: report,
-    timer: timerPanel,
+    profile: personal.profile,
+    timer: () => timerPanel() + personal.sessions(),
   }
   main.className = `wrap ${page}Page`
   main.innerHTML = (temporary ? '<p>حافظهٔ مرورگر در دسترس نیست. تغییرها موقت‌اند.</p>' : '') + pages[page]()
   weekly.afterRender()
-  atmosphere($('.hero,.campusIntro,.libraryIntro'))
+  atmosphere($('.hero,.campusIntro,.libraryIntro,.cover'))
   clockPaint()
   if (page === 'library' && bookFilter) {
     $('#bookQuery').value = bookFilter
@@ -703,14 +732,35 @@ function handle(action, id) {
     case 'close':
       return dialog.close()
     case 'profile':
+      location.hash = 'profile'
+      return
+    case 'stamp':
+      return personal.stamp(+id)
+    case 'editProfile':
+      return personal.edit()
+    case 'place':
+    case 'room':
+      return personal.scenery(action === 'room')
+    case 'openWindow':
+      return personal.openWindow()
+    case 'historyDay':
+      reportDay = id
+      location.hash = 'stats'
+      return
+    case 'immerse':
+      immersive = !immersive
+      render()
+      window.scrollTo(0, 0)
+      return
+    case 'pick': {
+      const waiting = tasksOn(today).filter((task) => !task.done)
       return modal(
-        'تنظیمات شخصی',
-        `<label>نام نمایشی<input name="name" autofocus required maxlength="18" pattern=".*\\S.*" value="${safe(state.name)}"></label><label class="checkline"><input name="quiet" type="checkbox" ${state.quiet ? 'checked' : ''}>خاموش کردن پویانمایی‌ها</label><p>ذخیره روی این دستگاه انجام می‌شه. پشتیبان ابری در بخش دانشگاه اختیاریه.</p><a class="link" href="${mini ? 'index.html' : 'telegram.html'}">${mini ? 'نسخهٔ وب' : 'نسخهٔ مینی‌اپ تلگرام'}</a>`,
-        (data) => {
-          state.name = data.name.trim()
-          state.quiet = !!data.quiet
-        },
+        'شروع تمرکز · ' + duration(state.focus),
+        `<div class="pickList">${waiting.map((task) => `<button data-act="startTask" data-id="${task.id}">${tile(task.source)}<strong>${safe(task.title)}</strong>${icon('play', 15)}</button>`).join('')}
+        <button data-act="run">${icon('timer')}تمرکز آزاد ${icon('play', 15)}</button>
+        <button class="link" data-act="addToday">${icon('plus')}مطالعهٔ جدید</button></div>`,
       )
+    }
     case 'search':
       return search()
     case 'theme':
@@ -811,6 +861,7 @@ function handle(action, id) {
   if (action === 'toggle' && t.done) celebrate($(`[data-act="toggle"][data-id="${id}"]`))
 }
 document.addEventListener('click', (e) => {
+  if (e.target.closest('a[href="#stats"]')) reportDay = today
   const button = e.target.closest('[data-act]')
   if (button?.dataset.act.startsWith('w-'))
     weekly.handle(button.dataset.act.slice(2), button.dataset.id || '', button, e)
@@ -840,6 +891,9 @@ main.addEventListener(
   },
   { passive: true },
 )
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && immersive && !dialog.open) handle('immerse')
+})
 window.addEventListener('hashchange', () => {
   dialog.close()
   render()
@@ -907,6 +961,13 @@ setInterval(() => {
   const line = $('.upNext')
   if (line) line.textContent = university.nextUp() || line.dataset.base
 }, 30000)
+function refreshOutlook() {
+  const strip = $('.outlook')
+  if (!strip) return
+  const act = strip.contains(document.activeElement) ? document.activeElement : null
+  strip.innerHTML = personal.outlook()
+  if (act) strip.querySelector(act.tagName)?.focus({ preventScroll: true })
+}
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) {
     updateClock()
