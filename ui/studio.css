@@ -689,117 +689,6 @@
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
-/* Time strip for the three scenic covers */
-.morning .outlook {
-  padding: 0;
-  grid-template-columns: 0.85fr 1.4fr 1.25fr;
-}
-.morning .outlook > * {
-  padding: 18px 12%;
-  display: grid;
-  grid-template-columns: 1fr auto;
-  justify-content: start;
-  gap: 6px 10px;
-  align-content: center;
-  text-align: right;
-}
-.morning .outlook > * > span:first-child {
-  display: flex;
-  gap: 5px;
-  align-items: center;
-  color: var(--secondary);
-  font-size: 14px;
-}
-.morning .outlook bdi,
-.morning .outlook strong {
-  font-variant-numeric: tabular-nums;
-  font-size: 16px;
-  color: var(--ink);
-  font-weight: 780;
-}
-.morning .outlook > .localClock {
-  display: flex;
-  gap: 12px;
-  justify-content: center;
-  padding: 18px 5%;
-}
-.morning .localClock bdi {
-  font-size: 22px;
-}
-.morning .outlook svg {
-  width: 14px;
-  height: 14px;
-}
-.windowScale,
-.focusScale {
-  grid-column: 1/-1;
-  height: 5px;
-  background: var(--line);
-  border-radius: 4px;
-  position: relative;
-}
-.windowScale i,
-.focusScale i {
-  position: absolute;
-  top: 0;
-  height: 100%;
-  background: var(--accent);
-  border-radius: 4px;
-}
-.windowScale em {
-  width: 2px;
-  border-radius: 3px;
-  height: 11px;
-  background: var(--ink);
-  position: absolute;
-  top: -3px;
-}
-.focusScale i {
-  right: 0;
-  background: #249c86;
-}
-.focusScale {
-  mask: repeating-linear-gradient(to left, black 0 calc(5% - 2px), transparent calc(5% - 2px) 5%);
-}
-.morning .outlook :is(button, a):hover {
-  background: transparent;
-}
-.morning .outlook :is(button, a):hover strong,
-.morning .outlook :is(button, a):hover bdi {
-  color: var(--accent);
-}
-@container viewport (max-width:1080px) {
-  .morning .outlook > * {
-    padding: 15px 7%;
-  }
-}
-@container viewport (max-width:875px) {
-  .morning .outlook > *,
-  .morning .outlook > .localClock {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    text-align: center;
-  }
-  .windowScale,
-  .focusScale {
-    width: 90%;
-    height: 4px;
-  }
-  .morning .outlook > * > span:first-child {
-    font-size: 12px;
-  }
-  .morning .outlook bdi,
-  .morning .outlook strong {
-    font-size: clamp(11px, 3.3cqw, 15px);
-  }
-  .morning .outlook > .localClock bdi {
-    font-size: 17px;
-  }
-  .morning .outlook > * {
-    padding: 12px 3%;
-  }
-}
 @font-face {
   font-family: Journal;
   src: url(Nastaliq.woff2) format('woff2');
@@ -1134,9 +1023,7 @@
 .insightHead,
 .reportHeader,
 .plotCaption,
-.reportActions,
-.subjectLine,
-.subjectStrip {
+.reportActions {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -1165,10 +1052,6 @@
   background: #0e2639;
   margin-bottom: var(--gap);
 }
-.reportHeader {
-  padding: 24px 3% 0;
-  background: #10293d;
-}
 .reportHeader strong {
   font-size: clamp(27px, 2.6cqw, 38px);
   font-weight: 880;
@@ -1178,17 +1061,6 @@
   font-size: 14px;
   color: #dde9ed;
   margin: 3px 0;
-}
-.reportActions button {
-  padding: 6px 14px;
-  font-weight: 620;
-  font-size: 14px;
-  border: 1px solid #bbc9d155;
-  background: #071f3566;
-}
-.reportActions button:hover {
-  background: #ffebc0;
-  color: #122539;
 }
 .gardenPlot {
   position: relative;
@@ -1267,9 +1139,6 @@
 .botanical .terrain {
   background: linear-gradient(#20394b, #6593a9);
 }
-.report .columns {
-  grid-template-columns: minmax(0, 1.4fr) minmax(330px, 1fr);
-}
 .dailyRecord {
   min-width: 0;
   display: grid;
@@ -1302,45 +1171,6 @@
 .launchFocus {
   margin-top: 12px;
 }
-.subjectStrip {
-  gap: 2px;
-  border-radius: 3px;
-  overflow: hidden;
-  margin: 19px 0 13px;
-}
-.subjectStrip i,
-.subjectLine i {
-  background: hsl(calc(192 - 54 * var(--tone)), 50%, 46%);
-  height: 11px;
-}
-.subjectLine i {
-  width: 9px;
-  height: 9px;
-  border-radius: 2px;
-  flex: none;
-}
-.subjectLine {
-  padding: 10px 0;
-  font-size: 15px;
-}
-.subjectLine span {
-  margin-right: auto;
-  font-size: 13px;
-  color: var(--secondary);
-  white-space: nowrap;
-}
-@container viewport (max-width:875px) {
-  .report .columns {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .reportActions {
-    gap: 6px;
-  }
-  .reportActions button {
-    font-size: 13px;
-    padding: 6px 9px;
-  }
-}
 @container viewport (max-width:650px) {
   .insightHead {
     flex-wrap: wrap;
@@ -1358,22 +1188,11 @@
   .insightHead .stepper {
     gap: 0;
   }
-  .reportHeader {
-    flex-direction: column;
-    align-items: start;
-    gap: 10px;
-    padding: 15px 5% 0;
-  }
   .reportHeader strong {
     font-size: 24px;
   }
   .report .reportHeader p {
     font-size: 12px;
-  }
-  .reportActions button {
-    font-size: 12px;
-    padding: 5px 8px;
-    gap: 5px;
   }
   .gardenPlot {
     --terrain: 186px;
@@ -1396,30 +1215,11 @@
   .dailyRecord .dayInsight .link {
     font-size: 12px;
   }
-  .subjectLine {
-    font-size: 14px;
-    gap: 7px;
-  }
-  .subjectLine span {
-    font-size: 12px;
-  }
 }
 /* Seven selectable volumes share a single orthographic view. */
 .rangeView:not(.botanical) {
   background: #191821;
   color: #fff1d5;
-}
-.rangeView:not(.botanical) .reportHeader {
-  background: linear-gradient(105deg, #191a24, #322622);
-  padding: 20px 3%;
-  border-bottom: 1px solid #e1ae6a8c;
-}
-.rangeView:not(.botanical) .reportActions button {
-  background: #1c171570;
-  border: 1px solid #f1d29655;
-}
-.rangeView:not(.botanical) .reportActions button:hover {
-  color: #ffd894;
 }
 .cabinet {
   --bw: 100%;
@@ -1676,11 +1476,5 @@
   }
   .archiveCaption button {
     font-size: 13px;
-  }
-  .rangeView:not(.botanical) .reportHeader {
-    padding: 16px 5%;
-  }
-  .rangeView:not(.botanical) .reportHeader strong {
-    font-size: 23px;
   }
 }

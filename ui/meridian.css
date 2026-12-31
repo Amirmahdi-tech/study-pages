@@ -1,0 +1,486 @@
+/* The weekly total, selected day and recent 60-session window have
+   distinct scales. The astrolabe stays outside the weekly log. */
+.reportHeader {
+  min-height: clamp(154px, 14cqw, 200px);
+  padding: 20px 3.6%;
+  background: #061c25 url(meridian.webp) center bottom / cover;
+  border-bottom: 1px solid #af854b;
+}
+.weeklyTime {
+  max-width: 37%;
+}
+.weeklyTime > span {
+  display: block;
+  color: #e5c287;
+  font-size: 15px;
+  margin-bottom: 3px;
+}
+.weeklyTime strong {
+  color: #fff5d9;
+}
+.reportActions {
+  gap: 10px;
+}
+.reportActions button {
+  text-align: start;
+  min-height: 52px;
+  padding: 6px 16px;
+  line-height: 1.6;
+  font-size: 14px;
+  font-weight: 650;
+  color: #ffdf9b;
+  border: 1px solid #ccaf745c;
+  background: #173639b5;
+}
+.reportActions button span {
+  font-size: 12px;
+  color: #dde9ed;
+}
+.reportActions button b {
+  font-size: 14px;
+  display: block;
+  color: #ffe2a6;
+}
+.reportActions button[data-act='plot'] {
+  background: #081b24ab;
+  color: #edf4fc;
+}
+.report .reportActions button:hover {
+  background: #254450;
+  color: #ffe4ac;
+}
+.logbook {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  margin-bottom: var(--gap);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shade);
+  padding: 24px 3%;
+  gap: 0;
+}
+.logbook .dailyRecord {
+  gap: 0;
+  padding-left: 7%;
+}
+.dayInsight {
+  gap: 18px;
+}
+.dayTotal {
+  flex: 1;
+  min-width: 0;
+}
+.dateLeaf {
+  min-width: 72px;
+  position: relative;
+  background: var(--soft);
+  color: var(--accent);
+  text-align: center;
+  padding: 7px;
+  border-radius: 14px;
+  font-size: 12px;
+  line-height: 1.35;
+}
+.dateLeaf b {
+  font-size: 25px;
+  display: block;
+}
+.inkRule {
+  margin-top: 9px;
+  height: 6px;
+  border-radius: 6px;
+  background: var(--line);
+}
+.inkRule i {
+  height: 100%;
+  display: block;
+  background: var(--accent);
+  border-radius: inherit;
+}
+.logbook .link {
+  min-height: 42px;
+  justify-self: start;
+}
+.logbook section > p:not(.sessions p) {
+  margin: 16px 0 4px;
+  color: var(--secondary);
+  font-size: 14px;
+}
+.subjects {
+  min-width: 0;
+  border-right: 1px solid var(--line);
+  padding-right: 7%;
+}
+.subjects h2 {
+  font-size: 18px;
+}
+.lessonShare {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1fr auto;
+  padding: 12px 0 4px;
+  gap: 6px 8px;
+  font-size: 14px;
+}
+.lessonShare b {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.lessonShare span {
+  font-size: 13px;
+  color: var(--secondary);
+}
+.lessonShare .inkRule {
+  margin: 0;
+  grid-column: 1/-1;
+}
+.lessonShare i {
+  width: var(--share);
+  background: hsl(calc(184 + var(--tone) * 58), 49%, 45%);
+}
+.completedWeek {
+  margin-top: var(--gap);
+}
+.rhythm {
+  background: #081d26;
+  color: #f7f1df;
+  border: 1px solid #ad935c6b;
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.celestial {
+  background:
+    linear-gradient(90deg, #061c28a1, transparent 42%, #081e2699 70%),
+    url(meridian.webp) center bottom/cover;
+  display: grid;
+  grid-template-columns: 1fr 46%;
+  gap: 3%;
+  align-items: center;
+  padding: 22px 5% 13px;
+}
+.ephemeris {
+  padding-bottom: 15px;
+  min-width: 0;
+}
+.ephemeris h2 {
+  color: #f1d9aa;
+  font-size: 17px;
+  font-weight: 650;
+}
+.ephemeris h2 span {
+  font-size: 13px;
+  font-weight: 500;
+  color: #c2d3d5;
+  border-right: 1px solid #81959f75;
+  padding-right: 10px;
+}
+.ephemeris strong {
+  display: block;
+  font-size: clamp(25px, 3cqw, 40px);
+  font-weight: 900;
+  color: #ffdda1;
+  line-height: 1.5;
+  margin-block: 12px 5px;
+}
+.ephemeris p {
+  max-width: 420px;
+  font-size: 16px;
+  line-height: 1.9;
+  text-wrap: pretty;
+}
+.requirements,
+.colorKey {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: 14px;
+  gap: 6px 18px;
+  margin-top: 14px;
+  color: #c9e8e7;
+}
+.requirements span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.requirements svg {
+  color: #95e4cd;
+}
+.ephemeris .reserve {
+  min-height: 46px;
+  background: #ffe0a4;
+  color: #332612;
+  font-size: 15px;
+  padding: 8px 16px;
+  border-radius: 12px;
+  font-weight: 750;
+  margin: 22px 0 10px;
+}
+.rhythm .ephemeris .reserve:hover {
+  color: #211b11;
+  background: #fff0ce;
+}
+.colorKey {
+  font-size: 13px;
+  gap: 8px;
+  color: #e0edf3;
+}
+.colorKey i {
+  width: 9px;
+  height: 9px;
+  transform: rotate(45deg);
+  border-radius: 85% 0;
+  background: #78e8d0;
+}
+.colorKey i + i {
+  background: #ffd581;
+  margin-right: 10px;
+}
+.dialSide {
+  width: 100%;
+  max-width: 346px;
+  justify-self: center;
+}
+.timeWheel {
+  user-select: none;
+  cursor: crosshair;
+  touch-action: pan-y;
+  direction: ltr;
+  position: relative;
+  border-radius: 50%;
+  container-type: inline-size;
+  box-shadow: 0 14px 26px #0006;
+}
+.timeWheel svg {
+  width: 100%;
+  height: auto;
+}
+.dialValue {
+  position: absolute;
+  inset: 43% 28% auto;
+  text-align: center;
+  font-size: 5.2cqw;
+  font-weight: 750;
+  color: #ffdea0;
+  line-height: 1.65;
+}
+.dialValue span {
+  display: block;
+  direction: rtl;
+  margin-top: 2.6cqw;
+  font-size: 4.3cqw;
+  color: white;
+  line-height: 1.2;
+}
+.rhythm:not(.nocturnal) .nightMoon,
+.nocturnal .daySun {
+  display: none;
+}
+.dialSteps {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: 4px;
+  margin-top: 8px;
+  color: #deeaee;
+  font-size: 13px;
+}
+.dialSteps button {
+  background: #143440;
+  color: #ffe4b6;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+.rhythm .dialSteps button:hover {
+  background: #245361;
+  color: #fff;
+}
+.rhythm details {
+  padding: 4px 5%;
+  border-top: 1px solid #90b1b638;
+  background: #0c2833;
+  color: #deeaee;
+  font-size: 14px;
+}
+.rhythm summary {
+  cursor: pointer;
+  color: #f6dfb2;
+  line-height: 44px;
+}
+.rhythm details p {
+  max-width: 780px;
+  line-height: 2;
+  margin-bottom: 14px;
+}
+.rhythm details > div {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  max-width: 450px;
+  border-top: 1px solid #ffffff20;
+  padding: 8px;
+}
+@container viewport (max-width:950px) {
+  .reportActions button {
+    padding: 6px 11px;
+    font-size: 13px;
+  }
+  .reportHeader {
+    padding-inline: 3%;
+  }
+  .ephemeris p {
+    font-size: 14px;
+  }
+  .dayInsight {
+    gap: 10px;
+  }
+  .dateLeaf {
+    min-width: 63px;
+  }
+  .logbook .dailyRecord {
+    padding-left: 5%;
+  }
+  .celestial {
+    padding-inline: 3%;
+  }
+}
+@container viewport (max-width:810px) {
+  .logbook {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 18px 5%;
+  }
+  .logbook .dailyRecord {
+    padding: 0;
+  }
+  .subjects {
+    border: none;
+    border-top: 1px solid var(--line);
+    margin-top: 16px;
+    padding: 16px 0 0;
+  }
+  .reportActions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 7px;
+  }
+  .reportActions button {
+    min-height: 44px;
+  }
+  .reportActions button span {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .reportActions button b {
+    font-size: 12px;
+  }
+  .ephemeris .reserve {
+    font-size: 14px;
+  }
+}
+@container viewport (max-width:690px) {
+  .reportHeader {
+    display: grid;
+    padding: 14px 5% 12px;
+    gap: 10px;
+    background-position: 66% bottom;
+    background-size: auto 145%;
+  }
+  .weeklyTime {
+    max-width: 100%;
+  }
+  .weeklyTime > span {
+    font-size: 13px;
+  }
+  .reportActions {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .reportActions button {
+    font-size: 12px;
+    gap: 6px;
+    flex: auto;
+    background: #0b2730f2;
+    padding-inline: 7px;
+  }
+  .reportActions button[data-act='plot'] {
+    background: #0b2730ef;
+  }
+  .reportActions button[data-act='goal'] svg:last-child {
+    display: none;
+  }
+  .reportHeader {
+    background-image: linear-gradient(90deg, transparent, #011a23d9 58%), url(meridian.webp);
+  }
+  .celestial {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    background:
+      linear-gradient(0deg, #081d26 0 48%, transparent 70%),
+      url(meridian.webp) 60% -35px / auto 84% no-repeat;
+    padding: 20px 5% 10px;
+  }
+  .ephemeris {
+    padding: 0;
+  }
+  .ephemeris h2 {
+    font-size: 15px;
+  }
+  .ephemeris strong {
+    margin-top: 7px;
+  }
+  .ephemeris .reserve {
+    margin-top: 15px;
+    margin-bottom: 0;
+    font-size: 13px;
+  }
+  .requirements {
+    font-size: 12px;
+    gap: 6px 10px;
+  }
+  .requirements span {
+    gap: 4px;
+  }
+  .logbook .dayTotal small {
+    font-size: 12px;
+  }
+  .dateLeaf {
+    font-size: 11px;
+    min-width: 54px;
+  }
+  .dateLeaf b {
+    font-size: 21px;
+  }
+  .logbook .dayInsight {
+    flex-wrap: wrap;
+  }
+  .dialSteps {
+    font-size: 12px;
+  }
+  .dialSide {
+    width: min(100%, 322px);
+  }
+  .subjects h2 {
+    font-size: 16px;
+  }
+  .lessonShare span {
+    font-size: 12px;
+  }
+}
+@container viewport (max-width:395px) {
+  .reportActions button svg {
+    width: 15px;
+  }
+  .reportActions button[data-act='goal'] span {
+    flex-direction: column;
+    gap: 0;
+    line-height: 1.3;
+  }
+  .dayInsight .link svg {
+    display: none;
+  }
+}

@@ -1,5 +1,7 @@
+import { agentPage, connectAgents } from './agents.js'
+import { flight, fly, updateFlight } from './flight.js'
 import { createHall, hallRoute } from './hall.js'
-import { overdue, rescueDialog, reservePeak } from './rhythm.js'
+import { connectDial, overdue, rescueDialog, reservePeak } from './rhythm.js'
 import { createArchive } from './archive.js'
 import { reportView } from './insights.js'
 import { createCompanion } from './companion.js'
@@ -93,7 +95,7 @@ const tabs = {
   library: 'کتابخانه',
   stats: 'آمار مطالعه',
 }
-const titles = { ...tabs, profile: 'پروفایل من', week: 'برنامهٔ هفتگی' }
+const titles = { ...tabs, agents: 'دسترسی ایجنت‌ها', profile: 'پروفایل من', week: 'برنامهٔ هفتگی' }
 const storageKey = 'darsbarg-v1'
 const fa = (n) => Number(n).toLocaleString('fa-IR', { useGrouping: false })
 function dateText(d, options) {
@@ -274,30 +276,6 @@ function control(action, label, symbol, size = 20, id = '') {
 }
 function heading(title, symbol) {
   return `<h2>${icon(symbol, 24)}${title}</h2>`
-}
-function hero() {
-  const next = university.nextUp()
-  const list = tasksOn(today)
-  const remaining = list.filter((t) => !t.done)
-  const line = !list.length
-    ? 'اولین جلسهٔ مطالعهٔ امروزت رو بچین.'
-    : !remaining.length
-      ? 'همهٔ برنامه‌های امروزت رو انجام دادی!'
-      : remaining.every((t) => t.suggested)
-        ? `برای امروز ${fa(remaining.length)} پیشنهاد مطالعه داری.`
-        : `امروز ${fa(remaining.length)} جلسهٔ دیگه برای مطالعه داری.`
-  if (state.islands !== false) return personal.map(next, line)
-  return `<div class="morning"><section class="hero place${state.place}">
-    ${control('place', 'تغییر منظره', 'photo')}
-    <svg class="airmail" viewBox="0 0 300 120" aria-hidden="true">
-      <path d="M5 97C55 117 152 80 131 57S88 86 152 84Q200 83 248 35" fill="none" stroke="#fff" stroke-width="2.6" stroke-dasharray="6 7" stroke-linecap="round"/>
-      <g class="plane"><path fill="#4271b6" d="M248 36l4 21 35-51z"/><path fill="#badfff" d="M252 57l6-16 29-35-39 30z"/><path fill="#fff" d="M219 29l68-23-39 30zM258 41l29-35-10 50z"/></g></svg>
-    <p class="date">${icon('plan', 18)}${dateText(today)}</p>
-    <h1>سلام، ${safe(state.name)}!<svg viewBox="0 0 56 54" aria-hidden="true"><g stroke="#ffae14" stroke-width="3.5" stroke-linecap="round"><path d="M28 3v6M10 9l5 5M3 27l6 1M10 46l5-5M28 51v-6M47 45l-5-4M53 27l-6 1M46 9l-4 5"/><circle cx="28" cy="27" r="12" fill="#ffcb42"/></g></svg></h1>
-    <p class="upNext" data-base="${safe(line)}">${next ? safe(next) : line}</p>
-    <div class="heroActions"><button class="primary" data-act="addToday">${icon('plus')}افزودن برنامه</button>
-    <a href="#week">${icon('ticket')}جدول هفته</a></div>
-  </section><div class="outlook">${personal.outlook()}</div></div>`
 }
 function tile(index) {
   const symbol = sources[index]?.[3] || 'book'
@@ -588,11 +566,11 @@ function render() {
   $('[data-act="search"]').innerHTML = icon('search')
   const profileButton = $('[data-act="profile"]')
   profileButton.innerHTML = personal.face(state.face)
-  if (page === 'profile') profileButton.setAttribute('aria-current', 'page')
+  if (page === 'profile' || page === 'agents') profileButton.setAttribute('aria-current', 'page')
   else profileButton.removeAttribute('aria-current')
   const pages = {
     home: () =>
-      `${hero()}${mini ? timerPanel() : ''}<div class="columns">${schedule()}<aside>${mini ? '' : timerPanel()}${university.tools()}${shelf()}</aside></div>`,
+      `${flight(app)}${mini ? timerPanel() : ''}<div class="columns">${schedule()}<aside>${mini ? '' : timerPanel()}${university.tools()}${shelf()}</aside></div>`,
     library,
     hall: hall.view,
     campus: university.board,
@@ -601,6 +579,7 @@ function render() {
       `<div class="columns">${schedule()}<aside>${timerPanel()}${university.tools()}${summary()}</aside></div>`,
     stats: report,
     profile: personal.profile,
+    agents: () => agentPage({ icon }),
     timer: () =>
       timerPanel() +
       `<a class="toHall" href="#hall">${icon('hall')}مطالعهٔ جمعی در هم‌میز ${icon('next', 16)}</a>` +
@@ -611,7 +590,10 @@ function render() {
   hall.attach(page === 'hall')
   weekly.afterRender()
   archive.attach(reportDay)
-  atmosphere($('.hero,.libraryIntro'))
+  if (page === 'stats') connectDial(app)
+  if (page === 'agents') connectAgents(main, icon)
+  fly(app)
+  atmosphere($('.libraryIntro'))
   clockPaint()
   companion.sync()
   if (page === 'library' && bookFilter) {
@@ -675,7 +657,7 @@ function editor(t) {
     <fieldset><legend>تاریخ مطالعه</legend><div class="stepper">${control('before', 'روز قبل', 'prev')}<output data-date="${date}">${dateText(date)}</output>${control('after', 'روز بعد', 'next')}</div></fieldset>
     ${t.id ? `<button type="button" class="danger" data-act="remove" data-id="${t.id}">حذف برنامه</button>` : ''}`,
     (data) => {
-      const day = $('output').dataset.date
+      const day = $('dialog output[data-date]').dataset.date
       if (data.start && minutes(data.start) + Number(data.min) > 1440)
         return university.invalid('پایان مطالعه باید در همین روز باشه.')
       const clash = data.start && blockers(day, state, { ...t, start: data.start, min: +data.min })
@@ -915,7 +897,7 @@ function handle(action, id) {
       return editor(t)
     case 'before':
     case 'after': {
-      const output = $('output')
+      const output = $('dialog output[data-date]')
       output.dataset.date = shift(output.dataset.date, action === 'before' ? -1 : 1)
       output.textContent = dateText(output.dataset.date)
       if (!$('dialog .danger')) updateSuggestionHint(output.dataset.date)
@@ -997,6 +979,11 @@ main.addEventListener(
   { passive: true },
 )
 document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !dialog.open && $('.inspectHull')) {
+    const back = $('.aerostat button')
+    back.click()
+    back.focus({ preventScroll: true })
+  }
   if ($('.viewing') && !dialog.open) {
     if (e.key === 'Escape') archive.jacket(false)
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') archive.spin(e.key === 'ArrowRight' ? -1 : 1)
@@ -1068,8 +1055,6 @@ setInterval(() => {
   weekly.tick()
   const ribbon = $('.dayRibbon')
   if (ribbon) ribbon.innerHTML = university.dayRibbon(selected)
-  const line = $('.upNext')
-  if (line) line.textContent = university.nextUp() || line.dataset.base
 }, 30000)
 function refreshOutlook() {
   const recovery = $('.recovery')
@@ -1086,13 +1071,7 @@ function refreshOutlook() {
       }
     }
   }
-  const local = $('.portClock')
-  if (local) local.textContent = toPersianDigits(atTehran().time)
-  const strip = $('.outlook')
-  if (!strip) return
-  const act = strip.contains(document.activeElement) ? document.activeElement : null
-  strip.innerHTML = strip.classList.contains('opportunity') ? personal.opportunity() : personal.outlook()
-  if (act) strip.querySelector(act.tagName)?.focus({ preventScroll: true })
+  updateFlight(app)
 }
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) {

@@ -71,7 +71,7 @@ const order = (a, b) =>
   Number(!!b.priority) - Number(!!a.priority) ||
   a.day.localeCompare(b.day) ||
   b.min - a.min
-function gapsFor(state, day, now) {
+export function gapsFor(state, day, now) {
   const free = fit(state, day, now).free
   const t = state.timer
   if (!t?.end) return free
@@ -144,38 +144,131 @@ function place(state, now, days, candidates, hour) {
 }
 
 const hourLabel = (h) => digits(String(h).padStart(2, '0') + ':00')
-// The long pointer marks the strongest hour on a 24-hour dial. Noon is
-// at the top, midnight at the foot. Without history there is no pointer.
-function sundial(hour) {
-  const ticks = Array.from(
-    { length: 48 },
-    (_, i) => `<path transform="rotate(${i * 7.5})" d="M0 -44v${i % 6 === 0 ? 8 : i % 2 ? 3 : 5}"/>`,
-  ).join('')
-  const sun = Array.from(
-    { length: 16 },
-    (_, i) => `<path transform="rotate(${i * 22.5})" d="M-2 -13Q0 -18 0 -27Q1 -17 2 -13Z"/>`,
-  ).join('')
-  return `<svg class="gnomon" viewBox="-50 -50 100 100" aria-hidden="true">
- <g fill="none" stroke="currentColor" stroke-width="1.2"><circle r="48"/><circle r="33"/>${ticks}</g>
- <g fill="currentColor">${sun}<circle r="10"/></g>
- ${hour === null ? '' : `<g transform="rotate(${(hour - 12) * 15})"><path fill="var(--ink)" d="M0 -46L3 2 0 15 -3 2Z"/><circle r="4" fill="var(--surface)" stroke="var(--ink)" stroke-width="2"/></g>`}
- </svg>`
+const interval = (h) => hourLabel(h) + ' – ' + hourLabel(h + 1)
+const amount = (v, api) => (v > 0 && v < 1 ? 'کمتر از یک دقیقه' : api.duration(Math.round(v)))
+
+// Midnight at the foot, noon at the zenith. Each petal starts at the same
+// radius, with its length proportional to credited minutes in this hour.
+function astrolabe(totals, hour, selected, api) {
+  const max = Math.max(1, ...totals)
+  const dial = totals
+    .map((v, i) => {
+      const len = (40 * v) / max
+      const angle = (i - 12) * 15
+      const r = 151
+      return `<g transform="rotate(${angle})">
+      <path d="M-9 -87Q-10 -119 0 -132Q10 -119 9 -87Q0 -83 -9 -87Z" fill="#214052" stroke="#7da8ad66" stroke-width=".8"/>
+      <path d="M0 -128V-89M-5 -106L0 -98L5 -106" stroke="#66959977" fill="none"/>
+      ${v ? `<path d="M-8 -87L-8 -${87 + len * 0.68}Q-7 -${91 + len * 0.85} 0 -${92 + len}Q7 -${91 + len * 0.85} 8 -${87 + len * 0.68}L8 -87Z" fill="url(#${i === hour ? 'honey' : 'jade'})"/>` : ''}
+      <path d="M0 -135v-4M-9 -136v-1M9 -136v-1" stroke="#ddbe83"/>
+      <text y="-${r}" transform="translate(0 -${r}) rotate(${-angle}) translate(0 ${r})" dy="5" text-anchor="middle" fill="${i === hour ? '#ffd688' : '#d7e9ed'}" font-size="13" font-weight="650">${api.fa(i)}</text>
+    </g>`
+    })
+    .join('')
+  return `<div class="dialSide"><div class="timeWheel" role="slider" tabindex="0" aria-label="ساعت شروع به وقت تهران" aria-valuemin="0" aria-valuemax="23" aria-valuenow="${selected}" aria-valuetext="${interval(selected)}، ${amount(totals[selected], api)}">
+  <svg viewBox="-170 -170 340 340" aria-hidden="true">
+  <defs>
+    <linearGradient id="honey"><stop stop-color="#d69038"/><stop offset=".55" stop-color="#fff0b5"/><stop offset="1" stop-color="#feb74d"/></linearGradient>
+    <linearGradient id="jade"><stop stop-color="#329b93"/><stop offset=".6" stop-color="#98f3d7"/><stop offset="1" stop-color="#37bbb2"/></linearGradient>
+    <radialGradient id="nocturne"><stop stop-color="#173c50"/><stop offset=".78" stop-color="#081e2b"/><stop offset="1" stop-color="#0a2437"/></radialGradient>
+  </defs>
+  <circle r="166" fill="url(#nocturne)" stroke="url(#honey)" stroke-width="2"/>
+  <circle r="162" fill="none" stroke="#cba873" stroke-dasharray="1 3.24" stroke-width="2"/>
+  <g stroke="#dfb579" fill="none"><circle r="141" stroke-width=".65"/><circle r="83"/><circle r="79" stroke-dasharray="1.7 3.47" stroke-width="3"/><circle r="74" stroke-width=".65"/></g>
+  ${dial}
+  <g class="hand" transform="rotate(${(selected - 12) * 15})">
+    <circle cy="-151" r="11.5" fill="#ffe3a6" fill-opacity=".14" stroke="#ffda93" stroke-width="1.6"/>
+    <path d="M-7 -77L0 -91L7 -77Z" fill="#ffdd8a" stroke="#152437"/>
+  </g>
+  <g transform="translate(0 -41)" fill="#fed487" class="daySun">
+   ${Array.from({ length: 16 }, (_, i) => `<path transform="rotate(${i * 22.5})" d="M-1.5 -12L0 -${i % 2 ? 16 : 20}L1.5 -12Z"/>`).join('')}
+   <circle r="10"/>
+  </g>
+  <path class="nightMoon" fill="#ffdf9d" d="M7 -55A15 15 0 1 0 17 -36A13 13 0 0 1 7 -55M14 -55l2 5 5 2-5 2-2 5-2-5-5-2 5-2Z"/>
+  <path stroke="#bc996b" d="M-36 12H36M-18 47H18"/><path fill="#fadb9b" d="M-5 47L0 44L5 47L0 50Z"/>
+  </svg>
+  <div aria-hidden="true" class="dialValue"><bdi dir="ltr">${interval(selected)}</bdi><span>${amount(totals[selected], api)}</span></div>
+  </div>
+  <div class="dialSteps">${api.control('earlierHour', 'یک ساعت قبل', 'prev', 18)}<span>ساعت رو روی صفحه انتخاب کن</span>${api.control('laterHour', 'یک ساعت بعد', 'next', 18)}</div></div>`
 }
 export function rhythmView(api) {
   const { hour, days, totals, repeat } = goldenHour(api.state.sessions)
-  const max = Math.max(...totals, 1)
   const peak = hour !== null
-  const caption = peak
-    ? '<bdi dir="ltr">' + hourLabel(hour) + ' – ' + hourLabel(hour + 1) + '</bdi>'
-    : 'در حال شناخت ریتم تو'
-  return `<section class="panel rhythm">
- <div class="sunHeader"><div><h2>ساعت طلایی مطالعه</h2><strong>${caption}</strong></div>${sundial(hour)}</div>
- <div class="hourBars" dir="ltr" aria-hidden="true">${totals.map((v, i) => `<i style="height:${Math.max(4, (100 * v) / max)}%" class="${i === hour ? 'peak' : v ? 'ink' : ''}"></i>`).join('')}</div>
- <div class="hourTicks" dir="ltr">${[0, 6, 12, 18, 24].map((h) => '<span>' + api.fa(h) + '</span>').join('')}</div>
- <p>${peak ? api.duration(Math.round(totals[hour])) + ' تمرکز در این بازه، طی ' + api.fa(repeat) + ' روز.' : 'برای پیدا کردن این ساعت، حداقل سه روز مطالعه و تکرار یک ساعت در دو روز لازمه. تا حالا ' + api.fa(days) + ' روز ثبت شده.'}</p>
- <details><summary>روش محاسبه و جزئیات</summary><p>از ۶۰ نوبت کامل اخیر، ساعتی رو پیدا می‌کنیم که بیشترین دقیقهٔ تمرکز رو داشته. این عدد میزان یادگیری رو نمی‌سنجه. زمان نوبت‌های قدیمی از روی پایان و مدت تخمین زده می‌شه.</p>
- ${totals.map((v, i) => (v ? `<div><bdi dir="ltr">${hourLabel(i)} – ${hourLabel(i + 1)}</bdi><span>${api.duration(Math.round(v))}</span></div>` : '')).join('')}</details>
- ${peak ? '<button class="link" data-act="reservePeak">پیشنهاد وقت آزاد در این ساعت ' + api.icon('next', 16) + '</button>' : ''}</section>`
+  const selected =
+    hour ?? (days ? totals.indexOf(Math.max(...totals)) : Math.floor(minutes(atTehran().time) / 60))
+  const caption = peak ? '<bdi dir="ltr">' + interval(hour) + '</bdi>' : 'ساعت طلایی مطالعه'
+  const text = peak
+    ? amount(totals[hour], api) + ' تمرکز در این بازه، طی ' + api.fa(repeat) + ' روز.'
+    : days >= 3
+      ? 'پُرترین ساعتت هنوز در دو روز تکرار نشده.'
+      : days
+        ? 'برای شناخت الگوی تمرکزت، ' + api.fa(3 - days) + ' روز دیگه هم مطالعه کن.'
+        : 'اولین نوبت تمرکزت رو کامل کن تا زمانش روی این ساعت ثبت بشه.'
+  return `<section class="rhythm ${selected < 6 || selected >= 18 ? 'nocturnal' : ''}">
+  <div class="celestial">
+  <div class="ephemeris">
+   <h2>${peak ? 'ساعت طلایی مطالعه' : 'الگوی تمرکز'} <span>به وقت تهران</span></h2>
+   <strong>${caption}</strong>
+   <p>${text}</p>
+   ${peak ? `<button class="reserve" data-act="reservePeak">${api.icon('open', 19)}پیدا کردن وقت آزاد در این ساعت</button>` : `<div class="requirements"><span>${api.icon(days >= 3 ? 'check' : 'plan', 17)}${api.fa(Math.min(3, days))} از ۳ روز مطالعه</span><span>${api.icon(repeat >= 2 ? 'check' : 'clock', 17)}${api.fa(Math.min(2, repeat))} از ۲ روز در یک ساعت</span></div><a class="reserve" href="#timer">${api.icon('timer', 18)}رفتن به اتاق تمرکز</a>`}
+   <div class="colorKey"><i></i>تمرکز در هر ساعت${peak ? '<i></i>بیشترین زمان' : ''}</div>
+  </div>${astrolabe(totals, hour, selected, api)}</div>
+  <details><summary>روش محاسبه و جزئیات</summary>
+  <p>این ساعت از ۶۰ نوبت کامل اخیر به دست میاد و با تغییر هفته عوض نمی‌شه. بعد از سه روز مطالعه، اگه پُرترین ساعت در دو روز یا بیشتر تکرار شده باشه، به رنگ طلایی درمیاد. طول هر پره متناسب با زمان تمرکزه. زمان نوبت‌های قدیمی از روی پایان و مدت تخمین زده می‌شه. این نمودار میزان یادگیری رو نمی‌سنجه.</p>
+  ${totals.map((v, i) => (v ? `<div><bdi dir="ltr">${interval(i)}</bdi><span>${amount(v, api)}</span></div>` : '')).join('')}</details></section>`
+}
+export function connectDial(api) {
+  const wheel = api.$('.timeWheel')
+  if (!wheel) return
+  const { totals } = goldenHour(api.state.sessions)
+  let h = Number(wheel.getAttribute('aria-valuenow'))
+  function select(hour) {
+    h = (hour + 24) % 24
+    const text = amount(totals[h], api)
+    wheel.setAttribute('aria-valuenow', h)
+    wheel.setAttribute('aria-valuetext', interval(h) + '، ' + text)
+    wheel.closest('.rhythm').classList.toggle('nocturnal', h < 6 || h >= 18)
+    wheel.querySelector('.hand').setAttribute('transform', `rotate(${(h - 12) * 15})`)
+    wheel.querySelector('bdi').textContent = interval(h)
+    wheel.querySelector('span').textContent = text
+  }
+  wheel.onkeydown = (e) => {
+    const actions = {
+      Home: 0,
+      End: 23,
+      ArrowUp: h + 1,
+      ArrowDown: h - 1,
+      ArrowRight: h + 1,
+      ArrowLeft: h - 1,
+    }
+    if (!Object.hasOwn(actions, e.key)) return
+    e.preventDefault()
+    select(actions[e.key])
+  }
+  function point(e) {
+    const b = wheel.getBoundingClientRect()
+    const x = e.clientX - b.left - b.width / 2,
+      y = e.clientY - b.top - b.height / 2
+    if (Math.hypot(x, y) < b.width * 0.21) return
+    select(Math.round((Math.atan2(x, -y) * 12) / Math.PI) + 12)
+  }
+  wheel.onpointerdown = (e) => {
+    if (!e.isPrimary || e.button !== 0) return
+    wheel.setPointerCapture(e.pointerId)
+    point(e)
+  }
+  wheel.onpointermove = (e) => {
+    if (wheel.hasPointerCapture(e.pointerId)) point(e)
+  }
+  for (const [act, dir] of [
+    ['earlierHour', -1],
+    ['laterHour', 1],
+  ]) {
+    api.$('[data-act=' + act + ']').onclick = () => {
+      select(h + dir)
+      wheel.focus({ preventScroll: true })
+    }
+  }
 }
 export function reservePeak(api) {
   const { hour } = goldenHour(api.state.sessions)

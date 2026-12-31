@@ -362,37 +362,6 @@ export function createUniversity(api) {
   function all() {
     return records(campus()).filter((e) => !e.duplicate)
   }
-  function nextUp() {
-    const now = atTehran()
-    for (let offset = 0; offset < 8; offset++) {
-      const day = shift(now.day, offset)
-      const rows = [...events(campus(), day), ...api.state.tasks.filter((t) => t.day === day && t.start)]
-        .filter(
-          (t) =>
-            t.mark !== 'cancel' &&
-            !t.done &&
-            (day > now.day || minutes(t.start) + t.min >= minutes(now.time)),
-        )
-        .sort((a, b) => a.start.localeCompare(b.start))
-      if (rows.length) {
-        const e = rows[0]
-        return (
-          (offset === 0
-            ? e.start <= now.time
-              ? 'الان'
-              : 'امروز'
-            : offset === 1
-              ? 'فردا'
-              : weekdays[weekday(day)]) +
-          '، ' +
-          toPersianDigits(e.start) +
-          ' · ' +
-          e.title
-        )
-      }
-    }
-    return ''
-  }
   let currentOnly = false
   function board() {
     return academy(api, all(), filter, currentOnly, button, sync.panel())
@@ -517,5 +486,5 @@ export function createUniversity(api) {
     }
     if (messages.length) notify(messages.join('، '))
   }
-  return { board, tools, agenda, dayRibbon, handle, nextUp, invalid, reminders, refresh: sync.refresh }
+  return { board, tools, agenda, dayRibbon, handle, invalid, reminders, refresh: sync.refresh }
 }

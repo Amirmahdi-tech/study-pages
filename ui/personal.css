@@ -1,16 +1,3 @@
-/* A shared view from the student's desk */
-.morning {
-  overflow: hidden;
-  background: var(--surface);
-  border-radius: var(--radius);
-  margin-bottom: var(--gap);
-  box-shadow: var(--shade);
-  padding: 0;
-}
-.morning .hero {
-  margin: 0;
-  border-radius: 0;
-}
 .swatch {
   background-size: cover;
   background-position: left center;
@@ -32,81 +19,6 @@
 .dark .place2,
 .dark .hero.place2 {
   background-image: url(valley-night.webp);
-}
-.hero:is(.place1, .place2)::before {
-  background: linear-gradient(270deg, #e2f3ff 0%, #e2f3ffeb 24%, transparent 62%);
-}
-.dark .hero:is(.place1, .place2)::before {
-  background: linear-gradient(270deg, #041b37 0%, #041b37ee 25%, transparent 70%);
-}
-.hero [data-act='place'] {
-  position: absolute;
-  top: 16px;
-  left: 16px;
-  width: 39px;
-  height: 39px;
-  background: #10274799;
-  color: white;
-  border: 1px solid #ffffff58;
-  backdrop-filter: blur(9px);
-  z-index: 1;
-}
-.hero .heroActions {
-  display: flex;
-  gap: 10px;
-  margin-top: 22px;
-}
-.heroActions a {
-  background: #ffffffc9;
-  color: #183456;
-  padding: 0 18px;
-  border-radius: 14px;
-  font-weight: 720;
-  backdrop-filter: blur(9px);
-}
-.dark .heroActions a {
-  background: #11294ade;
-  color: #fff;
-}
-.heroActions .primary {
-  margin-top: 0;
-}
-.airmail {
-  position: absolute;
-  width: 23%;
-  left: 32%;
-  top: 14%;
-  pointer-events: none;
-  filter: drop-shadow(0 3px 3px #12417a36);
-}
-.plane {
-  transform-origin: 85% 28%;
-}
-.outlook {
-  display: grid;
-  grid-template-columns: 1fr 1.25fr 1fr;
-  border: 1px solid var(--line);
-  border-top: none;
-  border-radius: 0 0 var(--radius) var(--radius);
-  padding: 17px 0;
-}
-.outlook > * {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 15px;
-  text-align: right;
-  border-radius: 0;
-  min-width: 0;
-}
-.outlook > * + * {
-  border-right: 1px solid var(--line);
-}
-.outlook :is(a, button):hover {
-  color: var(--accent);
-}
-.outlook svg:last-child {
-  color: var(--secondary);
 }
 /* Portrait sheet, profile and preference dialogs */
 .portrait {
@@ -285,53 +197,8 @@
   .profilePage .columns {
     grid-template-columns: minmax(0, 1fr);
   }
-  .heroActions a {
-    font-size: 14px;
-    padding: 0 12px;
-  }
-  .hero .heroActions .primary {
-    margin: 0;
-  }
-  .outlook > * {
-    gap: 9px;
-  }
-  .outlook svg:last-child {
-    display: none;
-  }
-  .airmail {
-    width: 16%;
-    top: 5%;
-  }
 }
 @container viewport (max-width:600px) {
-  .hero .heroActions {
-    margin-top: 13px;
-  }
-  .hero .heroActions a,
-  .airmail {
-    display: none;
-  }
-  .hero [data-act='place'] {
-    top: 9px;
-    left: 9px;
-    width: 36px;
-    height: 36px;
-  }
-  .hero:is(.place1, .place2)::before {
-    background: linear-gradient(270deg, #e2f3ff 0%, #e2f3ffdf 39%, transparent 80%);
-  }
-  .dark .hero:is(.place1, .place2)::before {
-    background: linear-gradient(270deg, #051830 0%, #051830e6 39%, transparent 80%);
-  }
-  .outlook {
-    padding: 11px 0;
-    grid-template-columns: 1fr 1.25fr 1.3fr;
-  }
-  .outlook > * {
-    gap: 3px;
-    text-align: center;
-    flex-direction: column;
-  }
   .profilePage h2 {
     font-size: 16px;
   }
@@ -459,12 +326,6 @@
   .windowView i {
     animation: motes 10s ease-in-out infinite;
   }
-  .airmail path:first-child {
-    animation: flight 14s linear infinite;
-  }
-  .plane {
-    animation: lift 5s ease-in-out infinite alternate;
-  }
   .portrait {
     transition: transform 0.35s cubic-bezier(0.17, 0.9, 0.38, 1.3);
   }
@@ -482,16 +343,6 @@
     100% {
       opacity: 0;
       transform: translate(-27px, -85px);
-    }
-  }
-  @keyframes flight {
-    to {
-      stroke-dashoffset: -130;
-    }
-  }
-  @keyframes lift {
-    to {
-      transform: translate(6px, -5px) rotate(6deg);
     }
   }
 }

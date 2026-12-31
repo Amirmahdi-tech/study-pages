@@ -30,6 +30,7 @@ export function reportView(api, selected, sessions, botanical) {
   const days = week(selected)
   const { values, total, previous, subjects, hits } = weeklyInsights(state, days, today, shift)
   const done = state.tasks.filter((t) => days.includes(t.day) && t.done)
+  const plans = state.tasks.filter((t) => t.day === selected && !t.suggested)
   const active = days.indexOf(selected)
   const current = days.includes(today)
   const visible = days.filter((d) => d <= today).length
@@ -74,9 +75,9 @@ export function reportView(api, selected, sessions, botanical) {
  </div>
  <div class="rangeView ${botanical ? 'botanical' : ''}">
   <div class="reportHeader">
-    <div><strong>${duration(total)}</strong><p>${trend}</p></div>
-    <div class="reportActions"><button data-act="goal">${icon('flag', 16)}هدف روزانه · ${fa(state.goal)} دقیقه</button>
-     <button data-act="plot">${icon(botanical ? 'library' : 'leaf', 17)}${botanical ? 'قفسه' : 'باغچه'}</button></div>
+    <div class="weeklyTime"><span>تمرکز این هفته</span><strong>${duration(total)}</strong><p>${trend}</p></div>
+    <div class="reportActions"><button data-act="goal">${icon('flag', 18)}<span>هدف روزانه<b>${duration(state.goal)}</b></span>${icon('pen', 15)}</button>
+     <button data-act="plot">${icon(botanical ? 'library' : 'leaf', 17)}${botanical ? 'نمای قفسه' : 'نمای باغچه'}</button></div>
   </div>
   ${
     botanical
@@ -88,18 +89,22 @@ export function reportView(api, selected, sessions, botanical) {
       : archiveView(api, days, active, hits)
   }
  </div>
- <div class="columns">
-  <div class="dailyRecord">
-    <section class="panel">
-     <div class="reportLine dayInsight"><div aria-live="polite"><strong>${label(selected)} · ${duration(value)}</strong>
-      <small>${detail}</small></div>
-      <button class="link" data-act="seeDay">برنامهٔ روز ${icon('next', 16)}</button></div>
-     ${sessions(selected, true) || (!value && selected === today ? '<a class="link launchFocus" href="#timer">شروع اولین نوبت امروز</a>' : value ? '<p>برای این روز فقط مجموع زمان ثبت شده.</p>' : '')}
-    </section>
-    ${done.length ? `<section class="panel"><h2>${fa(done.length)} برنامهٔ انجام‌شده در هفته</h2>${done.map(taskRow).join('')}</section>` : ''}
-  </div>
-  <aside>${rhythmView(api)}<section class="panel subjects"><h2>زمان هر درس در هفته</h2>
-   ${subjects.length ? `<div class="subjectStrip" aria-hidden="true">${subjects.map(([, v], i) => `<i style="width:${(100 * v) / total}%;--tone:${i % 6}"></i>`).join('')}</div>${subjects.map(([t, v], i) => `<div class="subjectLine" style="--tone:${i % 6}"><i></i><b>${safe(t)}</b><span>${duration(v)}</span></div>`).join('')}` : '<p>برای ثبت زمان هر درس، در اتاق تمرکز «انتخاب مطالعه» رو بزن و یک نوبت رو کامل کن.</p><a href="#timer" class="link">اتاق تمرکز</a>'}
-  </section></aside>
- </div></section>`
+ <div class="logbook">
+   <section class="dailyRecord">
+     <div class="reportLine dayInsight">
+       <div class="dateLeaf"><span>${weekdays[active]}</span><b>${dateText(selected, { day: 'numeric' })}</b><span>${dateText(selected, { month: 'long' })}</span></div>
+       <div class="dayTotal" aria-live="polite"><strong>${duration(value)}</strong><small>${detail}</small>
+         <div class="inkRule" aria-hidden="true"><i style="width:${Math.min(100, (100 * value) / state.goal)}%"></i></div>
+       </div>
+       <button class="link" data-act="seeDay">برنامهٔ روز ${icon('next', 16)}</button>
+     </div>
+     ${sessions(selected, true) || (!value && selected === today ? '<a class="link launchFocus" href="#timer">شروع اولین نوبت امروز</a>' : value ? '<p>برای این روز فقط مجموع زمان ثبت شده.</p>' : `<p>${plans.length ? fa(plans.length) + ' برنامه · ' + duration(sum(plans.map((t) => t.min))) + ' زمان برنامه‌ریزی‌شده' : selected > today ? 'برای این روز می‌تونی برنامه بچینی.' : 'برای این روز برنامه‌ای ثبت نشده.'}</p>`)}
+   </section>
+   <section class="subjects"><h2>سهم درس‌ها در هفته</h2>
+    ${subjects.length ? subjects.map(([t, v], i) => `<div class="lessonShare" style="--share:${(100 * v) / total}%;--tone:${i % 6}"><b>${safe(t)}</b><span>${duration(v)}</span><div class="inkRule" aria-hidden="true"><i></i></div></div>`).join('') : `<p>وقتی یک نوبت تمرکز رو کامل کنی، سهمش از زمان این هفته اینجا میاد.</p><a href="#timer" class="link">انتخاب مطالعه ${icon('next', 16)}</a>`}
+   </section>
+ </div>
+ ${rhythmView(api)}
+ ${done.length ? `<section class="panel completedWeek"><h2>${fa(done.length)} برنامهٔ انجام‌شده در هفته</h2>${done.map(taskRow).join('')}</section>` : ''}
+ </section>`
 }

@@ -398,51 +398,6 @@
   font-size: 14px;
   margin-top: 5px;
 }
-/* 24 equal hourly bins, local time in Tehran. */
-.rhythm strong {
-  display: block;
-  font-size: 23px;
-  margin-top: 8px;
-}
-.hourBars,
-.hourTicks,
-.rhythm details > div {
-  display: flex;
-  justify-content: space-between;
-  align-items: end;
-  gap: 4px;
-}
-.hourBars {
-  height: 67px;
-  margin-top: 16px;
-  background: repeating-linear-gradient(0deg, transparent 0 21px, var(--line) 21px 22px);
-}
-.hourBars i {
-  flex: 1;
-  background: var(--secondary);
-  border-radius: 3px 3px 0 0;
-}
-.hourBars .ink {
-  background: #4097a1;
-}
-.hourBars .peak {
-  background: #d9982e;
-}
-.hourTicks,
-.rhythm p,
-.rhythm summary,
-.rhythm details > div {
-  font-size: 13px;
-  color: var(--secondary);
-  margin: 5px 0;
-}
-.rhythm summary {
-  cursor: pointer;
-}
-.rhythm .link {
-  font-size: 14px;
-  text-align: start;
-}
 .recovery:not([hidden]) {
   display: flex;
   align-items: center;
@@ -732,37 +687,7 @@ dialog form .rescueItem {
   margin-top: 5px;
   padding: 10px 0 0;
 }
-.sunHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.gnomon {
-  width: 72px;
-  color: #a06a2d;
-}
-.dark .gnomon {
-  color: #e3b879;
-}
-.rhythm .sunHeader strong {
-  font-size: 20px;
-}
-.rhythm details[open] {
-  border-block: 1px solid var(--line);
-  margin-block: 12px;
-  padding-block: 8px;
-}
-.rhythm .hourBars i {
-  border-radius: 1px;
-}
 @container viewport (max-width:400px) {
-  .gnomon {
-    width: 58px;
-  }
-  .rhythm .sunHeader strong {
-    font-size: 17px;
-  }
   .task .taskMark {
     display: none;
   }

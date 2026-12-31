@@ -1,9 +1,3 @@
-.upNext {
-  max-width: 46%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 .planTools,
 .gaps,
 .marks,
