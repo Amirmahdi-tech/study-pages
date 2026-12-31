@@ -21,6 +21,10 @@ import {
 import { toPersianDigits } from './uni/jalali.js'
 const $ = (selector) => document.querySelector(selector)
 const paths = {
+  volume: 'M3 9H7L12 5V19L7 15H3ZM16 9Q19 12 16 15M19 5Q25 12 19 19',
+  muted: 'M3 9H7L12 5V19L7 15H3ZM16 9L22 15M22 9L16 15',
+  bell: 'M6 10a6 6 0 0 1 12 0q0 5 2 7H4q2-2 2-7M10 20q2 2 4 0M12 3V2',
+  silent: 'M4 4L20 20M9 5a6 6 0 0 1 9 5v3M6 9q0 6-2 8h12M10 20q2 2 4 0',
   hall: 'M2 19h20M5 19v-4M19 19v-4M8 13h8M12 13v6M5 10a3 3 0 1 0 0-6 3 3 0 1 0 0 6M19 10a3 3 0 1 0 0-6 3 3 0 1 0 0 6M2 15v-1q0-2 3-2M22 15v-1q0-2-3-2',
   send: 'M22 2 2 10l8 4 4 8 8-20ZM10 14 22 2',
   leaf: 'M20 3Q5 3 5 13Q5 20 11 20Q21 20 20 3ZM3 22L15 9',
@@ -85,7 +89,7 @@ const tabs = {
   plan: 'برنامه‌ریزی',
   campus: 'دانشگاه',
   timer: 'تمرکز',
-  hall: 'قرائت‌خانه',
+  hall: 'هم‌میز',
   library: 'کتابخانه',
   stats: 'آمار مطالعه',
 }
@@ -355,7 +359,7 @@ function library() {
     <h1>کتابخانهٔ من</h1>
     <label>${icon('search')}<input type="search" id="bookQuery" aria-label="جستجو در کتابخانه" placeholder="جستجو…"></label>
   </section>
-  <a class="toHall" href="#hall">${icon('hall')}مطالعهٔ جمعی در قرائت‌خانه ${icon('next', 16)}</a>
+  <a class="toHall" href="#hall">${icon('hall')}مطالعهٔ جمعی در هم‌میز ${icon('next', 16)}</a>
   <section class="books" aria-label="درس‌ها و زنگ تفریح">${sources.map(sourceRow).join('')}</section>
   <p class="empty" role="status" hidden>درسی با این عبارت پیدا نشد.</p>`
 }
@@ -490,12 +494,13 @@ function updateClock() {
   if (t?.end && t.end <= Date.now()) {
     if (!t.break) {
       logFocus(state)
+      hall.completed(t)
     }
     state.timer = null
     save()
     render()
     companion.sync(60 * (t.break ? state.rest : t.groupMinutes || state.focus))
-    notify(t.break ? 'استراحت تموم شد.' : 'زمان تمرکز تموم شد. وقت استراحته!')
+    if (!$('.reviewSlip')) notify(t.break ? 'استراحت تموم شد.' : 'زمان تمرکز تموم شد. وقت استراحته!')
   }
   const value = clock($('[data-act="distance"]')?.valueAsNumber * 60 || secondsLeft())
   if (state.timer?.end && $('.instrument time')?.textContent !== value) clockPaint()
@@ -529,6 +534,10 @@ const app = {
   dateText,
   taskRow,
   readSaved,
+  deskLesson(id) {
+    const source = sources[findTask(id)?.source]
+    return source ? lessonURL(source[2]) : ''
+  },
   editTask: editor,
   get state() {
     return state
@@ -554,7 +563,7 @@ const university = createUniversity(app)
 const weekly = createWeek(app)
 const hall = createHall(app, personal.face, clock, (minutes, started) => {
   if (state.timer?.end || state.timer?.remaining || state.timer?.break) return
-  state.timer = { groupMinutes: minutes, started, end: started + minutes * 60000 }
+  state.timer = { groupMinutes: minutes, started, end: started + minutes * 60000, ...hall.assignment() }
   save()
   render()
 })
@@ -594,7 +603,7 @@ function render() {
     profile: personal.profile,
     timer: () =>
       timerPanel() +
-      `<a class="toHall" href="#hall">${icon('hall')}مطالعهٔ جمعی در قرائت‌خانه ${icon('next', 16)}</a>` +
+      `<a class="toHall" href="#hall">${icon('hall')}مطالعهٔ جمعی در هم‌میز ${icon('next', 16)}</a>` +
       personal.sessions(),
   }
   main.className = `wrap ${page}Page`
@@ -767,7 +776,8 @@ function timerAction(action, t) {
       delete current.end
     } else {
       const started = Date.now()
-      state.timer = { ...current, started, end: started + (current?.remaining || remaining) * 1000 }
+      const goal = route() === 'hall' && !rest && !current?.remaining ? hall.assignment() : {}
+      state.timer = { ...current, ...goal, started, end: started + (current?.remaining || remaining) * 1000 }
     }
   } else if (action === 'startTask') {
     t.suggested = false
@@ -793,6 +803,18 @@ function handle(action, id) {
     case 'profile':
       location.hash = 'profile'
       return
+    case 'favoriteSeat':
+      return modal(
+        'صندلی دلخواه',
+        `<label>اول این میز رو نشون بده<select name="favorite"><option value="">بدون ترجیح</option>${Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}" ${state.favoriteSeat === i + 1 ? 'selected' : ''}>صندلی ${fa(i + 1)}</option>`).join('')}</select></label><p>صندلی رزرو نمی‌شه. اگه پر باشه، اولین جای خالی رو پیشنهاد می‌دیم.</p>`,
+        ({ favorite }) => {
+          if (favorite) state.favoriteSeat = +favorite
+          else delete state.favoriteSeat
+        },
+      )
+    case 'journalStyle':
+      state.journalStyle = state.journalStyle === 'train' ? 'observatory' : 'train'
+      break
     case 'turnPage': {
       const book = $('.travelBook')
       const flipped = book.classList.toggle('reverse')

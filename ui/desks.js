@@ -449,10 +449,10 @@ export function desks() {
       }
       stage.onpointerleave = () => steer(0)
     },
-    show(items, animate) {
+    show(items, animate, theme = 1) {
       allow = animate
       if (!allow) goal = tilt = 0
-      const key = JSON.stringify([items, animate])
+      const key = JSON.stringify([items, animate, theme])
       if (key === prev) return
       if (prev && animate && JSON.parse(prev)[0][0].n !== items[0].n)
         canvas.animate(
@@ -463,6 +463,9 @@ export function desks() {
           { duration: 330 },
         )
       prev = key
+      scene.environmentIntensity = theme === 0 ? 0.37 : 0.22
+      rim.intensity = theme === 0 ? 1.8 : 1.04
+      rim.color.set(theme === 0 ? 0xffe6ad : 0xa4c9ff)
       camera.right = 3 * items.length
       camera.left = -camera.right
       camera.updateProjectionMatrix()

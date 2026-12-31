@@ -37,3 +37,17 @@ test('home prefers a full focus interval and respects breaks and the end of the 
   assert.deepEqual(studyWindow(plan, day, { day, time: '20:40' }), [1241, 1260])
   assert.equal(studyWindow(plan, day, { day, time: '21:01' }), undefined)
 })
+test('Private desk goals remain in the recent log and seats are validated on restore', () => {
+  const plan = {
+    tasks: [],
+    focus: 25,
+    log: {},
+    timer: { end: Date.now(), hall: true, studyGoal: 'مرور فصل پنجم' },
+    favoriteSeat: 14,
+  }
+  readPersonal(plan)
+  assert.equal(plan.favoriteSeat, undefined)
+  logFocus(plan)
+  assert.equal(plan.sessions[0].title, 'مرور فصل پنجم')
+  assert.equal(plan.sessions[0].hall, true)
+})

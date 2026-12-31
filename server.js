@@ -67,8 +67,13 @@ function snapshot(room, recipients = room.clients) {
     if (!m) continue
     if (finish(m, now)) recipients = room.clients
     if (m.mode === 'reading') next = Math.min(next, m.at + m.left)
-    const { seat, name, face, mode, minutes, left, at, accepted } = m
-    users.push({ seat, name, face, mode, minutes, left, at, accepted })
+    if (m.away && m.away <= now) {
+      m.away = 0
+      recipients = room.clients
+    }
+    if (m.away) next = Math.min(next, m.away)
+    const { seat, name, face, mode, minutes, left, at, accepted, subject, quiet, away } = m
+    users.push({ seat, name, face, mode, minutes, left, at, accepted, subject, quiet, away })
   }
   if (Number.isFinite(next)) room.deadline = setTimeout(() => snapshot(room), next - now)
   for (const ws of recipients)
@@ -106,6 +111,9 @@ function receive(ws, room, message, delay) {
     ws.member = {
       name: message.name.trim(),
       seat,
+      subject: integer(message.subject, 0, 5) ? message.subject : 0,
+      quiet: message.quiet === true,
+      away: m?.away || 0,
       face: message.face,
       ...clock(message, now),
       idle: now,
@@ -118,22 +126,33 @@ function receive(ws, room, message, delay) {
     if (!c) return
     Object.assign(m, c, { idle: now })
     if (c.mode !== 'ready') m.accepted = false
+    if (c.mode === 'reading' || c.mode === 'rest') m.away = 0
+  } else if (type === 'away') {
+    if (message.yes && (m.mode === 'reading' || m.mode === 'rest' || m.accepted)) return reject('busy')
+    m.away = message.yes ? now + 300000 : 0
+    m.idle = now
+  } else if (type === 'card') {
+    if (!integer(message.subject, 0, 5) || typeof message.quiet !== 'boolean') return reject('invalid')
+    m.subject = message.subject
+    m.quiet = message.quiet
   } else if (type === 'cheer') {
     const peer = at(seat)
     if (!peer || peer === ws || peer.member.name !== message.name) return reject('gone')
+    if (peer.member.quiet || peer.member.away) return reject('quiet')
     if (now - ws.cheered < 15000 || now - peer.received < 5000) return reject('slow')
     ws.cheered = peer.received = now
     send(peer, { type: 'cheer', name: m.name })
     return send(ws, { type: 'sent' })
   } else if (type === 'round') {
-    if (room.round || m.mode !== 'ready' || !integer(message.minutes, 1, 120)) return reject('busy')
+    if (room.round || m.away || m.mode !== 'ready' || !integer(message.minutes, 1, 120)) return reject('busy')
     if (now - room.lastRound < 60000) return reject('slow')
     room.lastRound = now
     room.round = { minutes: message.minutes, start: now + delay }
     room.timer = setTimeout(() => start(room), delay)
     m.accepted = true
   } else if (type === 'accept') {
-    if (!room.round || message.start !== room.round.start || m.mode !== 'ready') return reject('busy')
+    if (!room.round || m.away || message.start !== room.round.start || m.mode !== 'ready')
+      return reject('busy')
     m.accepted = message.yes === true
   } else return
   if (room.round && ![...room.clients].some((client) => client.member?.accepted)) {
