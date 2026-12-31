@@ -4,33 +4,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.campusIntro {
-  min-height: clamp(230px, 21vw, 300px);
-  margin-bottom: var(--gap);
-  background: #d6f2ff url(campus.webp) left 62% / cover;
-  padding: 28px 4%;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  border-radius: var(--radius);
-  gap: 9px;
-  color: #12294b;
-}
-.campusIntro h1 {
-  font-size: clamp(29px, 3vw, 42px);
-  line-height: 1.4;
-  font-weight: 900;
-}
-.campusIntro .primary {
-  margin-top: 12px;
-}
-.dark .campusIntro {
-  background-image: linear-gradient(270deg, #14233b 0%, #14233bed 31%, transparent 73%), url(campus.webp);
-  color: var(--ink);
-}
 .planTools,
-.filters,
 .gaps,
 .marks,
 .placement,
@@ -43,7 +17,6 @@
   margin: 14px auto 6px;
 }
 .planTools button,
-.filters button,
 .gaps > * {
   border-radius: 12px;
   font-size: 14px;
@@ -52,8 +25,7 @@
   min-height: 40px;
   padding: 3px 14px;
 }
-.planTools button:first-child,
-.filters button[aria-pressed='true'] {
+.planTools button:first-child {
   color: var(--accent);
   background: var(--soft);
   font-weight: 750;
@@ -78,8 +50,7 @@
 }
 .campusCard p,
 .sync p,
-.termPrefs p,
-.first p {
+.termPrefs p {
   color: var(--secondary);
   font-size: 15px;
   margin: 12px 0;
@@ -119,39 +90,10 @@
 .importTools svg {
   color: var(--accent);
 }
-.filters {
-  gap: 6px;
-  background: var(--faint);
-  padding: 5px;
-  border-radius: 16px;
-}
-.filters button {
-  flex: 1;
-  white-space: nowrap;
-  padding: 4px 7px;
-}
-.filters button[aria-pressed='true'] {
-  background: var(--surface);
-  box-shadow: 0 2px 6px #15366214;
-}
-.first {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  padding: 38px 0 20px;
-}
-.first img {
-  width: min(195px, 52%);
-  margin-bottom: 18px;
-}
 .term details {
   margin-top: 20px;
   color: var(--secondary);
   cursor: pointer;
-}
-.first h2 {
-  font-size: 18px;
 }
 .eventRow {
   position: relative;
@@ -309,38 +251,10 @@
   .upNext {
     max-width: 55%;
   }
-  .campusIntro {
-    min-height: 220px;
-    background-position: 25% center;
-  }
 }
 @container viewport (max-width:600px) {
-  .campusIntro {
-    min-height: 188px;
-    padding: 20px 15px;
-    gap: 6px;
-    background-position: 20% center;
-  }
-  .campusIntro h1 {
-    font-size: 25px;
-  }
-  .campusIntro p {
-    font-size: 13px;
-  }
-  .campusIntro .primary {
-    font-size: 14px;
-    padding: 0 14px;
-    min-height: 40px;
-  }
   .upNext {
     max-width: 59%;
-  }
-  .filters {
-    gap: 2px;
-  }
-  .filters button {
-    font-size: 12px;
-    padding: 4px 2px;
   }
   .planTools {
     gap: 6px;
@@ -359,12 +273,6 @@
     font-size: 12px;
     min-width: 81px;
   }
-  .first {
-    padding: 24px 0 10px;
-  }
-  .first img {
-    width: 120px;
-  }
   nav a {
     font-size: clamp(10px, 2.85cqw, 12px);
   }
@@ -376,15 +284,6 @@
   }
 }
 @container viewport (max-width:365px) {
-  .campusIntro h1 {
-    font-size: 21px;
-  }
-  .campusIntro p {
-    font-size: 11px;
-  }
-  .campusIntro {
-    background-position: 24% center;
-  }
   .planTools button {
     font-size: 12px;
     padding: 0 7px;
@@ -426,11 +325,6 @@ dialog button.primary:disabled {
   opacity: 0.5;
   cursor: not-allowed;
   transform: none;
-}
-@container viewport (max-width:500px) {
-  .campusIntro {
-    background-image: linear-gradient(270deg, #d6f2ff 0%, #d6f2ffcf 34%, transparent 63%), url(campus.webp);
-  }
 }
 
 .dayRibbon {

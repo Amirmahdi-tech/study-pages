@@ -55,8 +55,8 @@ export function instrument(value, rest) {
   return `<div class="instrument${rest ? ' cooling' : ''}" dir="ltr"><time role="timer" aria-label="زمان باقی‌مانده">${value}</time>${tubes(value)}</div>`
 }
 
-export function drawTime(value, seconds, total) {
-  const face = document.querySelector('.instrument')
+export function drawTime(value, seconds, total, doc = document) {
+  const face = doc.querySelector('.instrument')
   if (!face) return
   const digits = value.replace(':', '')
   if (face.querySelectorAll('.cathode').length !== digits.length) {
@@ -68,14 +68,14 @@ export function drawTime(value, seconds, total) {
     wire.dataset.digit = digits[i]
     for (const path of wire.children) path.setAttribute('d', wires[digits[i]])
     if (
-      !document.documentElement.classList.contains('quiet') &&
+      !doc.documentElement.classList.contains('quiet') &&
       !matchMedia('(prefers-reduced-motion: reduce)').matches
     )
       wire.animate([{ opacity: 0.45 }, { opacity: 1 }], { duration: 180 })
   })
   const ratio = Math.max(0, Math.min(1, 1 - seconds / total))
   face.querySelector('.sweep').setAttribute('stroke-dashoffset', 1 - ratio)
-  const route = document.querySelector('.miniature')
+  const route = doc.querySelector('.miniature')
   if (route) {
     const slider = route.querySelector('input')
     const position = slider ? (slider.valueAsNumber - 1) / (Number(slider.max) - 1) : ratio

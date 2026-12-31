@@ -1,3 +1,4 @@
+import { academy } from './academy.js'
 import {
   atTehran,
   minutes,
@@ -179,6 +180,7 @@ export function createUniversity(api) {
           if (Object.keys(patch).length) c.patches[raw.key] = patch
           else delete c.patches[raw.key]
         }
+        currentOnly = false
         filter = kind
         notify('ذخیره شد.')
       },
@@ -390,37 +392,9 @@ export function createUniversity(api) {
     }
     return ''
   }
+  let currentOnly = false
   function board() {
-    const c = campus()
-    const items = all()
-    const rows = items.filter((e) => e.kind === filter && !e.hidden)
-    rows.sort((a, b) =>
-      a.kind === 'class'
-        ? a.day - b.day || a.start.localeCompare(b.start)
-        : a.date.localeCompare(b.date) || a.start.localeCompare(b.start),
-    )
-    const hidden = items.filter((e) => e.hidden)
-    const odd = types[parity(c, api.today)]
-    return `<section class="campusIntro"><h1>دانشگاه من</h1>
- <p>${odd} · ${formatJalali(api.today, 'long')}</p>
- ${button('new', icon('plus') + 'افزودن', '', 'primary')}</section>
- <div class="columns"><section class="panel term">
- <div class="filters">${Object.entries({
-   class: 'کلاس‌ها',
-   exam: 'آزمون‌ها',
-   due: 'مهلت‌ها',
-   note: 'یادداشت‌ها',
- })
-   .map(([k, v]) => `<button data-act="u-filter" data-id="${k}" aria-pressed="${k === filter}">${v}</button>`)
-   .join('')}</div>
- ${rows.map((e) => eventRow(e, '')).join('') || `<div class="first"><img src="ui/cat.webp" alt=""><h2>اولین ${kinds[filter]} رو اضافه کن</h2>${filter === 'class' ? '<p>برنامهٔ ترم رو از ربات فردوسی یا فایل UniSchedule بگیر.</p>' : ''}${button('edit', 'افزودن ' + kinds[filter])}</div>`}
- ${rows.length ? button('edit', icon('plus', 18) + 'افزودن ' + kinds[filter], '', 'addRow') : ''}
- ${hidden.length ? `<details><summary>پنهان‌شده‌ها (${fa(hidden.length)})</summary>${hidden.map((e) => button('restore', 'بازگردانی ' + safe(e.title), e.index)).join('<br>')}</details>` : ''}
- </section><aside>${sync.panel()}
- <section class="panel termPrefs"><h2>${icon('settings')}برنامهٔ من</h2>
- <p>مطالعه از ${hours({ start: c.start, min: minutes(c.end) - minutes(c.start) })} به وقت تهران</p><small>فاصلهٔ بین کارها ${fa(c.gap)} دقیقه</small>
- ${!c.anchor || c.parityUnknown ? '<small class="warn">نوع هفته تخمینیه. تاریخ مرجع رو بررسی کن.</small>' : ''}
- ${button('prefs', 'تنظیم ساعت و تقویم ترم')}<br><a class="link" href="#week">${icon('grid', 17)}جدول هفته</a><br><a class="link" href="#plan">رفتن به برنامهٔ روزانه ${icon('next', 16)}</a></section></aside></div>`
+    return academy(api, all(), filter, currentOnly, button, sync.panel())
   }
   function tools() {
     const deadlines = all()
@@ -437,6 +411,13 @@ export function createUniversity(api) {
       raw = c.items[index]
     const item = raw && effective(c, raw)
     switch (action) {
+      case 'current':
+        currentOnly = !currentOnly
+        return render()
+      case 'day':
+        api.select(value)
+        location.hash = 'plan'
+        return
       case 'week':
         location.hash = 'week'
         return

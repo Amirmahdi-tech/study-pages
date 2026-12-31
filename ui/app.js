@@ -1,7 +1,10 @@
+import { createArchive } from './archive.js'
+import { reportView } from './insights.js'
+import { createCompanion } from './companion.js'
 import { createPersonal, readPersonal, logFocus } from './personal.js'
 import { createWeek } from './week.js'
 import { instrument, drawTime, miniature } from './instruments.js'
-import { atmosphere, celebrate, landscape, garden } from './scenes.js'
+import { atmosphere, celebrate, landscape } from './scenes.js'
 import { createUniversity } from './university.js'
 import {
   defaults,
@@ -16,6 +19,10 @@ import {
 import { toPersianDigits } from './uni/jalali.js'
 const $ = (selector) => document.querySelector(selector)
 const paths = {
+  leaf: 'M20 3Q5 3 5 13Q5 20 11 20Q21 20 20 3ZM3 22L15 9',
+  pin: 'M19 10c0 5-7 12-7 12S5 15 5 10a7 7 0 1 1 14 0ZM14.5 10a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0',
+  upload: 'M4 15v5h16v-5M12 16V3M6 9l6-6 6 6',
+  pip: 'M3 18V5H21V10M10 13H22V21H10ZM5 7L8 10M5 10H8V7',
   lock: 'M5 11H19V21H5ZM8 11V7A4 4 0 1 1 16 7V11M12 15V17',
   flag: 'M5 21V4Q9 1 13 4T21 4V14Q17 17 13 14T5 14',
   pen: 'M3 21L8 20L21 7L17 3L4 16ZM14 6L18 10',
@@ -351,7 +358,9 @@ function shelf() {
 // Use an absolute deadline so suspended WebViews and page reloads keep time.
 function secondsLeft() {
   const t = state.timer
-  return t?.end ? Math.max(0, Math.ceil((t.end - Date.now()) / 1000)) : (t?.remaining ?? state.focus * 60)
+  return t?.end
+    ? Math.max(0, Math.ceil((t.end - Date.now()) / 1000))
+    : (t?.remaining ?? (t?.break ? state.rest : state.focus) * 60)
 }
 function clock(seconds = secondsLeft()) {
   return [Math.floor(seconds / 60), seconds % 60].map((x) => String(x).padStart(2, '0')).join(':')
@@ -381,6 +390,7 @@ function timerPanel() {
   const length = t?.break ? state.rest : state.focus
 
   const tools = control('settings', 'تنظیم زمان', 'settings')
+  const pop = `<button type="button" data-act="popClock">${icon('pip', 20)}<span>ساعت شناور</span></button>`
   const reset = control('reset', 'از نو', 'reset', 19)
   const goal = `<a class="dailyAim" href="#stats">${icon('stats', 16)} تمرکز امروز · ${fa(done)} از ${fa(state.goal)} دقیقه ${icon('next', 14)}</a>`
   const classes = `room${state.room} ${t?.break ? 'onBreak' : ''} ${t?.end ? 'ticking' : ''}`
@@ -389,7 +399,7 @@ function timerPanel() {
    <div class="compactScene">
      <a href="#timer" class="openRoom" title="اتاق تمرکز">${device}</a>
      <div class="compactButtons"><a href="#timer">${title}${icon('expand', 16)}</a><div>${run}${reset}</div></div>
-   </div>${activeTask}<div class="deskFoot">${goal}${tools}</div>
+   </div>${activeTask}<div class="deskFoot">${goal}<div class="clockActions">${pop}${tools}</div></div>
    </section>`
   const view =
     state.room === 2
@@ -400,7 +410,7 @@ function timerPanel() {
    <div class="interior">
      ${view}
      <div class="deskHead"><h1>${icon(t?.break ? 'coffee' : 'timer', 21)}${title}</h1>
-     <div>${control('immerse', immersive ? 'بازگشت' : 'نمای خلوت', immersive ? 'shrink' : 'expand')}${control('room', 'فضای تمرکز', 'photo')}${tools}</div></div>
+     <div>${pop}${control('immerse', immersive ? 'بازگشت' : 'نمای خلوت', immersive ? 'shrink' : 'expand')}${control('room', 'فضای تمرکز', 'photo')}${tools}</div></div>
      <div class="desktop">${device}</div>
    </div>
    <div class="dashboard">
@@ -463,6 +473,7 @@ function updateClock() {
     state.timer = null
     save()
     render()
+    companion.sync(60 * (t.break ? state.rest : state.focus))
     notify(t.break ? 'استراحت تموم شد.' : 'زمان تمرکز تموم شد. وقت استراحته!')
   }
   const value = clock($('[data-act="distance"]')?.valueAsNumber * 60 || secondsLeft())
@@ -470,40 +481,13 @@ function updateClock() {
   document.querySelectorAll('time').forEach((el) => {
     if (el.textContent !== value) el.textContent = value
   })
+  companion.paint()
   const title = (state.timer?.end ? value + ' | ' : '') + titles[route()] + ' | درس‌برگ'
   if (document.title !== title) document.title = title
 }
+let botanical = false
 function report() {
-  const days = week(reportDay)
-  const done = state.tasks.filter((t) => days.includes(t.day) && t.done)
-  const values = days.map((d) => state.log[d] || 0)
-  const total = values.reduce((a, b) => a + b, 0)
-  const max = Math.max(...values, 1)
-  const range = days.map((d) => dateText(d, { day: 'numeric', month: 'long' }))
-  const hits = values.filter((v) => v >= state.goal).length
-  const index = days.indexOf(reportDay)
-  const count = values[index]
-  const targetReached = count >= state.goal
-  const current = days.includes(today)
-  return `<section class="panel report">
-    <div class="sectionHead">${heading('آمار مطالعه', 'stats')}
-    <div class="stepper">${control('prev', 'هفتهٔ قبل', 'prev')} ${range[0]} تا ${range[6]} ${control('next', 'هفتهٔ بعد', 'next')}</div></div>
-    <div class="meadow">
-      <div><h3>${duration(total)} تمرکز</h3>
-      <p>${hits ? fa(hits) + ' روز به هدفت رسیدی.' : 'هر روز که به هدفت برسی، یک گل باز می‌شه.'}</p>
-      <button data-act="goal">${icon('settings', 17)}هدف روزانه · ${fa(state.goal)} دقیقه</button></div>
-      ${garden(values, state.goal)}
-    </div>
-    <div class="reportLine"><strong>نوبت‌های کامل تمرکز به دقیقه</strong>
-    ${!current ? '<button class="link" data-act="thisWeek">این هفته</button>' : ''}</div>
-    <div class="chart">${days.map((d, i) => `<button data-act="inspect" data-id="${d}" aria-pressed="${d === reportDay}" aria-label="${dateText(d)}، ${fa(values[i])} دقیقه"><b>${fa(values[i])}</b><span class="${values[i] >= state.goal ? 'bloomed' : ''}" style="height:${(values[i] / max) * 94 + 4}px"></span>${weekdays[i]}</button>`).join('')}</div>
-    <div class="reportLine dayInsight"><div aria-live="polite"><strong>${range[index]} · ${duration(count)}</strong>
-    <small>${targetReached ? 'به هدف رسیدی' : reportDay === today ? duration(state.goal - count) + ' تا هدف امروز' : fa(done.filter((t) => t.day === reportDay).length) + ' کار انجام‌شده'}</small></div>
-    <button class="link" data-act="seeDay">برنامهٔ روز ${icon('next', 16)}</button></div>
-    ${personal.sessions(reportDay, true)}
-    <h3>${fa(done.length)} برنامهٔ انجام‌شده در هفته</h3>${done.map(taskRow).join('')}
-    ${!total && !done.length && current ? '<a class="link" href="#timer">شروع اولین نوبت تمرکز</a>' : ''}
-  </section>`
+  return reportView(app, reportDay, personal.sessions, botanical)
 }
 const app = {
   week,
@@ -541,6 +525,8 @@ const app = {
     selected = today
   },
 }
+const companion = createCompanion(app, { clock, secondsLeft, updateClock, findTask })
+const archive = createArchive(app)
 const personal = createPersonal(app, mini)
 const university = createUniversity(app)
 const weekly = createWeek(app)
@@ -582,8 +568,10 @@ function render() {
   main.className = `wrap ${page}Page`
   main.innerHTML = (temporary ? '<p>حافظهٔ مرورگر در دسترس نیست. تغییرها موقت‌اند.</p>' : '') + pages[page]()
   weekly.afterRender()
-  atmosphere($('.hero,.campusIntro,.libraryIntro,.cover'))
+  archive.attach(reportDay)
+  atmosphere($('.hero,.libraryIntro'))
   clockPaint()
+  companion.sync()
   if (page === 'library' && bookFilter) {
     $('#bookQuery').value = bookFilter
     $('#bookQuery').dispatchEvent(new Event('input', { bubbles: true }))
@@ -717,11 +705,13 @@ function settings() {
     `
   <label>تمرکز (دقیقه)<input type="number" name="focus" required min="1" max="120" value="${state.focus}"></label>
   <label>استراحت (دقیقه)<input type="number" name="rest" required min="1" max="60" value="${state.rest}"></label>
-  ${state.timer ? '<p>با ذخیره، زمان‌سنج فعلی از نو تنظیم می‌شه.</p>' : ''}`,
+  ${companion.prefs()}
+  ${state.timer ? '<p>با تغییر مدت، زمان‌سنج فعلی از نو تنظیم می‌شه.</p>' : ''}`,
     (data) => {
+      if (state.focus !== +data.focus || state.rest !== +data.rest) state.timer = null
       state.focus = +data.focus
       state.rest = +data.rest
-      state.timer = null
+      companion.setAuto(data.autoClock)
     },
   )
 }
@@ -747,9 +737,17 @@ function handle(action, id) {
   switch (action) {
     case 'close':
       return dialog.close()
+    case 'popClock':
+      return companion.toggle()
     case 'profile':
       location.hash = 'profile'
       return
+    case 'turnPage': {
+      const book = $('.travelBook')
+      const flipped = book.classList.toggle('reverse')
+      book.querySelector('.turnPage').setAttribute('aria-pressed', String(flipped))
+      return
+    }
     case 'stamp':
       return personal.stamp(+id)
     case 'editProfile':
@@ -782,7 +780,13 @@ function handle(action, id) {
     case 'theme':
       state.dark = !state.dark
       break
+    case 'unbind':
+      return archive.turn()
+    case 'plot':
+      botanical = !botanical
+      return render()
     case 'inspect':
+      if (id === reportDay && $('.cabinet')) return archive.turn()
       reportDay = id
       break
     case 'seeDay':
@@ -796,7 +800,7 @@ function handle(action, id) {
       return modal(
         'هدف تمرکز روزانه',
         `<label>دقیقه در روز<input name="goal" type="number" autofocus min="1" max="720" value="${state.goal}" required></label>
-        <p>برای هر روز هفته یک گیاه داری. با اولین نوبت کامل غنچه می‌ده و با رسیدن به هدفت گل می‌ده. تغییر هدف، همهٔ هفته‌ها رو با معیار تازه نشون می‌ده.</p>`,
+        <p>وقتی به هدف روز می‌رسی، کتاب اون روز روبان طلایی می‌گیره و گیاه همون روز توی باغچه گل می‌ده. تغییر هدف، همهٔ هفته‌ها رو با معیار تازه نشون می‌ده.</p>`,
         (data) => {
           state.goal = Number(data.goal)
         },
@@ -892,7 +896,8 @@ let touch
 main.addEventListener(
   'touchstart',
   (e) => {
-    touch = e.target.closest('.week') && e.touches.length === 1 ? e.touches[0] : null
+    const deck = e.target.closest('.week,.travelBook')
+    touch = deck && e.touches.length === 1 ? { deck, x: e.touches[0].clientX, y: e.touches[0].clientY } : null
   },
   { passive: true },
 )
@@ -900,14 +905,22 @@ main.addEventListener(
   'touchend',
   (e) => {
     if (!touch) return
-    const dx = e.changedTouches[0].clientX - touch.clientX
-    const dy = e.changedTouches[0].clientY - touch.clientY
+    const dx = e.changedTouches[0].clientX - touch.x
+    const dy = e.changedTouches[0].clientY - touch.y
+    const deck = touch.deck
     touch = null
+    if (!deck.isConnected) return
+    if (deck.classList.contains('travelBook')) {
+      if (Math.abs(dx) > 55 && Math.abs(dy) < 40 && deck.querySelector('.turnPage').offsetWidth)
+        handle('turnPage')
+      return
+    }
     if (Math.abs(dx) > 60 && Math.abs(dy) < 35) handle(dx > 0 ? 'next' : 'prev')
   },
   { passive: true },
 )
 document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && $('.unbound') && !dialog.open) archive.turn()
   if (e.key === 'Escape' && immersive && !dialog.open) handle('immerse')
 })
 window.addEventListener('hashchange', () => {
@@ -978,6 +991,18 @@ setInterval(() => {
   if (line) line.textContent = university.nextUp() || line.dataset.base
 }, 30000)
 function refreshOutlook() {
+  if (route() === 'campus' && !dialog.open && !document.hidden) {
+    const fresh = document.createElement('template')
+    fresh.innerHTML = university.board()
+    for (const selector of ['.campusCopy', '.dueSoon']) {
+      const old = $(selector)
+      const next = fresh.content.querySelector(selector)
+      if (old && !old.contains(document.activeElement) && !old.isEqualNode(next)) {
+        if (next) old.replaceWith(next)
+        else old.remove()
+      }
+    }
+  }
   const local = $('.portClock')
   if (local) local.textContent = toPersianDigits(atTehran().time)
   const strip = $('.outlook')

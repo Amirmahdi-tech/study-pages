@@ -1,7 +1,29 @@
-import { atTehran, fit, clock, parseDateKey } from './campus.js'
+import { atTehran, fit, clock, parseDateKey, minutes } from './campus.js'
 import { toPersianDigits } from './uni/jalali.js'
 
-const faces = ['دانشجو', 'گربه', 'دختر دانشجو', 'پسر دانشجو', 'جغد']
+const faces = [
+  'دانشجو',
+  'گربه',
+  'دختر دانشجو',
+  'پسر دانشجو',
+  'جغد',
+  'کت قرمز',
+  'روسری فیروزه‌ای',
+  'هدفون مشکی',
+  'کتاب زرد',
+  'شال خردلی',
+  'قهوه',
+  'موی نقره‌ای',
+  'کلاه بافتنی',
+  'روباه',
+  'گربهٔ سیاه',
+  'خرگوش',
+  'پاندای سرخ',
+  'فضانورد',
+  'کورگی',
+  'خلبان',
+  'جغد برفی',
+]
 const places = ['کنار دریا', 'دانشگاه', 'دریاچه', 'جزیره‌ها']
 const rooms = ['کوپهٔ قطار', 'شب مهتابی', 'کوهستان']
 
@@ -35,10 +57,24 @@ export function logFocus(state) {
 }
 
 const milestones = [1, 3, 7, 14, 30, 60]
-export function stamps(state, today) {
-  const dates = Object.keys(state.log)
+function studyDates(state, today) {
+  return Object.keys(state.log)
     .filter((d) => state.log[d] > 0 && /^\d{4}-\d{2}-\d{2}$/.test(d) && d <= today && parseDateKey(d))
     .sort()
+}
+export function streaks(state, today, shift) {
+  const dates = studyDates(state, today)
+  let best = 0,
+    run = 0
+  dates.forEach((d, i) => {
+    run = i > 0 && shift(d, -1) === dates[i - 1] ? run + 1 : 1
+    best = Math.max(best, run)
+  })
+  const current = dates.at(-1) >= shift(today, -1) ? run : 0
+  return { current, best, days: dates.length, minutes: dates.reduce((n, d) => n + state.log[d], 0) }
+}
+export function stamps(state, today) {
+  const dates = studyDates(state, today)
   return milestones.map((days) => ({ days, date: dates[days - 1], left: Math.max(0, days - dates.length) }))
 }
 export function studyWindow(s, day, now = atTehran()) {
@@ -48,9 +84,14 @@ export function studyWindow(s, day, now = atTehran()) {
 
 export function createPersonal(api, mini) {
   const { safe, fa, icon, control, modal, shift, dateText, duration } = api
-  const face = (i) => `<span class="portrait f${i}" aria-hidden="true"></span>`
+  const face = (i) => {
+    const cell = i - 5
+    const style =
+      cell < 0 ? '' : `style="--x:${1 + (cell % 4) * 32.67}%;--y:${1 + Math.floor(cell / 4) * 32.67}%"`
+    return `<span class="portrait f${i}${cell >= 0 ? ' classmate' : ''}" ${style} aria-hidden="true"></span>`
+  }
   const choices = (name, labels, selected) =>
-    `<div class="swatches ${name}">${labels.map((label, i) => `<label><input type="radio" name="${name}" value="${i}" ${selected === i ? 'checked' : ''} aria-label="${label}">${name === 'face' ? face(i) : `<span class="swatch ${name}${i}"></span>${label}`}</label>`).join('')}</div>`
+    `<div class="swatches ${name}">${labels.map((label, i) => `<label><input type="radio" name="${name}" value="${i}" title="${label}" ${selected === i ? 'checked' : ''} aria-label="${label}">${name === 'face' ? face(i) : `<span class="swatch ${name}${i}"></span>${label}`}</label>`).join('')}</div>`
   function edit() {
     const s = api.state
     modal(
@@ -74,7 +115,7 @@ export function createPersonal(api, mini) {
   function scenery(room) {
     const key = room ? 'room' : 'place'
     modal(
-      room ? 'فضای تمرکز' : 'منظرهٔ خانه و پروفایل',
+      room ? 'فضای تمرکز' : 'منظرهٔ خانه',
       choices(key, room ? rooms : places, !room && api.state.islands !== false ? 3 : api.state[key]) +
         (room
           ? `<label class="checkline"><input name="rain" type="checkbox" ${api.state.rain ? 'checked' : ''}>باران روی شیشهٔ کوپه</label>`
@@ -127,14 +168,36 @@ export function createPersonal(api, mini) {
     const sum = totals.reduce((a, b) => a + b, 0)
     const setting = (act, symbol, title, text) =>
       `<button data-act="${act}">${icon(symbol)}<span>${title}<small>${text}</small></span>${icon('next', 17)}</button>`
-    return `<section class="panel passport">
-  <div class="cover place${s.islands !== false ? 3 : s.place}">${control('place', 'تغییر منظره', 'photo')}</div>
-  <div class="identity">${face(s.face)}
-   <div><h1>${safe(s.name)}</h1><p>${safe(s.major) || 'پروفایل من'}</p></div>
-   <button data-act="editProfile">${icon('pen', 18)}ویرایش</button>
-  </div>
-  ${s.intention ? `<p class="intention">${icon('flag', 18)}${safe(s.intention)}</p>` : ''}
-  </section>
+    const history = streaks(s, api.today, shift)
+    const leaf = stamps(s, api.today).find((m) => m.left > 0)
+    const records = s.sessions
+      .slice(-3)
+      .reverse()
+      .map((entry) => {
+        const day = atTehran(new Date(entry.end)).day
+        return `<button data-act="historyDay" data-id="${day}"><span>${dateText(day, { day: 'numeric', month: 'long' })}</span><b>${safe(entry.title)}</b><span>${fa(entry.min)} دقیقه</span></button>`
+      })
+      .join('')
+    return `<section class="travelBook">
+    <div class="bookPage bookOwner">
+      <div class="bookHead"><b>دفتر مطالعه</b><button data-act="editProfile">${icon('pen', 15)}ویرایش</button></div>
+      <div class="identity">
+        <button class="snapshot" data-act="editProfile" aria-label="تغییر تصویر پروفایل">${face(s.face)}</button>
+        <div><h1 class="${s.name.length > 11 ? 'longName' : ''}">${safe(s.name)}</h1>${s.major ? `<p>${safe(s.major)}</p>` : ''}</div>
+      </div>
+      ${s.intention ? `<p class="handNote"><b>هدف این ترم</b> ${safe(s.intention)}</p>` : `<button class="writeNote" data-act="editProfile">${icon('pen', 16)} هدف این ترم رو بنویس</button>`}
+      <div class="inkSummary"><div><b>${duration(history.minutes)}</b><span>تمرکز در ${fa(history.days)} روز مطالعه</span></div>
+        <div class="inkStamp" title="روزهای پیوسته تا امروز یا دیروز"><strong>${fa(history.current)} روز</strong>پشت سر هم</div>
+      </div>
+    </div>
+    <div class="bookPage bookLog">
+      <h2>آخرین نوبت‌های من</h2>
+      <div class="written">${records || `<div>هنوز نوبتی توی دفتر ثبت نشده.<a href="#timer">شروع اولین نوبت ${icon('next', 15)}</a></div>`}</div>
+      <div class="watercolor"></div>
+      <span class="bestInk">بهترین رکورد · ${fa(history.best)} روز پیوسته</span>
+    </div>
+    <button class="turnPage" data-act="turnPage" aria-pressed="false"><span>نوبت‌های من ${icon('next', 15)}</span><span>${icon('prev', 15)} صفحهٔ من</span></button>
+   </section>
   <div class="columns"><div class="profileDiary">
    <section class="panel journal">
    <div class="sectionHead"><h2>${icon('stats')}۲۸ روز اخیر</h2><a class="link" href="#stats">آمار هفتگی ${icon('next', 15)}</a></div>
@@ -151,14 +214,19 @@ export function createPersonal(api, mini) {
      .join('')}</div>
    <div class="heatKey"><span>کمتر <i></i><i></i><i></i><i></i> بیشتر</span><span>${icon('check', 16)} هدف روزانه</span></div>
    </section>
-   ${album()}</div><aside class="panel options"><h2>${icon('settings')}تنظیمات من</h2>
+   ${album()}</div><aside class="profileAside"><section class="panel options"><h2>${icon('settings')}تنظیمات من</h2>
     ${setting('goal', 'flag', 'هدف روزانه', duration(s.goal))}
     ${setting('settings', 'timer', 'تمرکز و استراحت', fa(s.focus) + ' و ' + fa(s.rest) + ' دقیقه')}
     ${setting('u-prefs', 'plan', 'ساعت مطالعه', toPersianDigits(s.campus.start) + ' تا ' + toPersianDigits(s.campus.end))}
     ${setting('place', 'photo', 'منظرهٔ خانه', places[s.islands !== false ? 3 : s.place])}
     ${setting('u-data', 'sync', 'پشتیبان و بازیابی', 'روی دستگاه یا ربات')}
     <a class="link" href="${mini ? 'index.html' : 'telegram.html'}#profile">${mini ? 'نسخهٔ وب' : 'نسخهٔ مینی‌اپ تلگرام'}${icon('next', 15)}</a>
-   </aside></div>`
+    </section><section class="postPreview panel">
+    <button data-act="stamp" data-id="${leaf ? milestones.indexOf(leaf.days) : milestones.length - 1}">
+     <span class="print">${stampArt(leaf ? milestones.indexOf(leaf.days) : milestones.length - 1)}</span>
+     <span><b>${leaf ? 'تمبر بعدی' : 'مجموعهٔ کامل'}</b><small>${leaf ? fa(leaf.left) + ' روز مطالعه تا تمبر ' + fa(leaf.days) + ' روزه' : 'هر شش تمبر رو گرفتی.'}</small></span>
+     ${icon('next', 16)}
+    </button></section></aside></div>`
   }
   function opportunity() {
     const slot = studyWindow(api.state, api.today)
@@ -209,32 +277,20 @@ export function createPersonal(api, mini) {
   function outlook() {
     const s = api.state
     const now = atTehran()
-    const [h, m] = now.time.split(':').map(Number)
     const slot = studyWindow(s, api.today, now)
     const done = s.log[api.today] || 0
-    const ratio = Math.min(1, done / s.goal)
-    return `<div class="localClock">
-    <svg class="analog" viewBox="-28 -28 56 56" aria-hidden="true">
-    <circle r="26" fill="#fffcf2" stroke="#215394" stroke-width="3"/>
-    ${Array.from({ length: 12 }, (_, i) => `<path transform="rotate(${i * 30})" d="M0 -23v${i % 3 ? 3 : 5}" stroke="#57728e" stroke-width="2"/>`).join('')}
-    <path transform="rotate(${30 * h + m / 2})" d="M0 1V-12" stroke="#143665" stroke-width="3.2" stroke-linecap="round"/>
-    <path transform="rotate(${6 * m})" d="M0 3V-18" stroke="#143665" stroke-width="2" stroke-linecap="round"/>
-    <circle r="2.6" fill="#f58842"/></svg>
-    <span><small>ساعت تهران</small><b dir="ltr">${toPersianDigits(now.time)}</b></span></div>
-    <button data-act="openWindow">
-    <svg class="bookMark" viewBox="0 0 56 56" aria-hidden="true">
-    <path fill="#2858ac" d="M2 13q13-5 26 1 13-6 26-1v33q-13-4-26 2-13-6-26-2z"/>
-    <path fill="#fff8e4" stroke="#b79b79" d="M5 9q11-4 23 2 12-6 23-2v33q-11-4-23 2-12-6-23-2z"/>
-    <path fill="#eedabb" d="M19 9l9 2v33l-9-3z"/>
-    <path stroke="#a79686" fill="none" d="M10 17l12 2m-12 4 12 2m-12 4 8 1m16-11 10-2m-10 8 10-2m-10 8 6-1"/>
-    <path fill="#ee7543" d="M37 8l8-1v19l-4-4-4 5z"/></svg>
-    <span><small>${slot ? 'فرصت مطالعه' : 'برنامهٔ بعدی'}</small><b>${slot ? `<bdi dir="ltr">${toPersianDigits(clock(slot[0]) + ' – ' + clock(slot[1]))}</bdi>` : 'چیدن فردا'}</b></span>${icon('next', 15)}</button>
-    <a href="#stats"><svg class="sunMeter" viewBox="0 0 56 56" aria-hidden="true">
-     <circle cx="28" cy="28" r="24" fill="none" stroke="var(--line)" stroke-width="5"/>
-     <circle cx="28" cy="28" r="24" fill="none" stroke="#14af87" stroke-width="5" stroke-linecap="round" pathLength="100" stroke-dasharray="${100 * ratio} 100" transform="rotate(-90 28 28)"/>
-     <path fill="#e69c28" d="M28 10l5 11 12 2-9 9 2 12-10-6-11 6 2-12-8-9 12-2z"/>
-     <path fill="#ffcf44" d="M28 10v18L11 23l12-2zm0 18 17-5-12-2-5-11zm0 0-11 16 2-12-8-9z"/></svg>
-     <span><small>تمرکز امروز</small><b>${fa(done)} از ${fa(s.goal)} دقیقه</b></span>${icon('next', 15)}</a>`
+    const percent = Math.min(100, (100 * done) / s.goal)
+    const start = minutes(s.campus.start)
+    const span = minutes(s.campus.end) - start
+    const position = (n) => Math.min(100, Math.max(0, (100 * (n - start)) / span))
+    const scale = (from, to) =>
+      `<i style="left:${position(from)}%;width:${position(to) - position(from)}%"></i>`
+    return `<div class="localClock"><span>ساعت تهران</span><bdi dir="ltr">${toPersianDigits(now.time)}</bdi></div>
+       <button data-act="openWindow"><span>${slot ? 'فرصت مطالعه' : 'پایان برنامهٔ روز'}${icon('next', 14)}</span>
+        <strong>${slot ? `<bdi dir="ltr">${toPersianDigits(clock(slot[0]) + ' – ' + clock(slot[1]))}</bdi>` : 'چیدن فردا'}</strong>
+        <span class="windowScale" aria-hidden="true">${slot ? scale(...slot) : ''}<em style="left:${position(minutes(now.time))}%"></em></span></button>
+       <a href="#stats"><span>تمرکز امروز${icon('next', 14)}</span><strong>${fa(done)} از ${fa(s.goal)} دقیقه</strong>
+         <span class="focusScale" aria-hidden="true"><i style="width:${percent}%"></i></span></a>`
   }
   function openWindow() {
     const slot = studyWindow(api.state, api.today)

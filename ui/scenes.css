@@ -1,6 +1,5 @@
 /* Lightweight motion on the illustrated pages */
-.libraryIntro,
-.campusIntro {
+.libraryIntro {
   position: relative;
   overflow: hidden;
   isolation: isolate;
@@ -94,43 +93,6 @@
   display: block;
 }
 /* Weekly garden and daily drill-down */
-.report .meadow {
-  display: flex;
-  align-items: center;
-  background: linear-gradient(125deg, #c2e6ff, #eff7ff);
-  border-radius: 20px;
-  overflow: hidden;
-  margin: 16px auto 24px;
-  padding: 0 5% 0 0;
-  justify-content: space-between;
-  min-height: 187px;
-}
-.dark .meadow {
-  background: linear-gradient(120deg, #263957, #1d3050);
-}
-.garden {
-  width: 44%;
-  margin: 0 0 0 1%;
-  max-width: 350px;
-}
-.meadow h3 {
-  font-size: clamp(22px, 2.45cqw, 32px);
-  line-height: 1.5;
-  margin: 0;
-  font-weight: 880;
-}
-.meadow p {
-  font-size: 15px;
-  margin: 5px auto 16px;
-}
-.meadow button {
-  background: var(--surface);
-  font-weight: 700;
-  font-size: 14px;
-  color: var(--accent);
-  padding: 5px 12px;
-  min-height: 40px;
-}
 .reportLine {
   display: flex;
   align-items: center;
@@ -141,98 +103,18 @@
   display: block;
   color: var(--secondary);
 }
-.dayInsight {
-  padding: 13px 18px;
-  border-radius: 15px;
-  background: var(--faint);
-}
-.chart {
-  margin: 14px 0 18px;
-  align-items: stretch;
-}
 .chart button {
-  font-size: inherit;
-  min-height: 98px;
   min-width: 0;
   flex-flow: column;
-  justify-content: end;
-  gap: 2px;
-  padding: 9px 0;
-}
-.chart button[aria-pressed='true'] {
-  background: var(--soft);
-  color: var(--accent);
-  font-weight: 750;
-}
-.chart span {
-  width: 60%;
-  background: var(--blue);
-  transform-origin: bottom;
-}
-.chart span.bloomed {
-  background: #16ac82;
 }
 @container viewport (max-width:600px) {
-  .report .meadow {
-    padding: 12px 10px;
-    gap: 0;
-    flex-direction: column-reverse;
-    text-align: center;
-    border-radius: 15px;
-    margin: 6px auto 18px;
-  }
-  .meadow h3 {
-    font-size: 21px;
-    margin-top: 4px;
-  }
-  .meadow p {
-    font-size: 13px;
-    margin: 0 0 8px;
-  }
-  .garden {
-    width: 210px;
-    margin: -10px auto 0;
-  }
-  .dayInsight {
-    padding: 10px;
-  }
   .reportLine {
     font-size: 14px;
-  }
-  .report h3:last-of-type {
-    font-size: 16px;
-  }
-  .report .sectionHead {
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0;
-  }
-  .chart {
-    gap: 2px;
-    font-size: 11px;
-  }
-  .report .stepper {
-    gap: 0;
-    font-size: 13px;
   }
   .report .stepper button {
     min-width: 30px;
   }
 }
-@container viewport (max-width:365px) {
-  .chart {
-    font-size: 10px;
-    gap: 0;
-  }
-  .presets button {
-    padding: 3px 7px;
-  }
-  .reportLine {
-    font-size: 13px;
-  }
-}
-
 [data-act='toggle'] {
   position: relative;
 }

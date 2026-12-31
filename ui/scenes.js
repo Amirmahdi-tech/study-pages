@@ -112,11 +112,10 @@ export function garden(values, target) {
 // Each page borrows details from its own landscape. No pointer or scroll listeners.
 export function atmosphere(section) {
   if (!section) return
-  const campus = section.classList.contains('campusIntro')
   const night = document.documentElement.classList.contains('dark')
   const study = section.classList.contains('libraryIntro')
   const leaves = !night && !study
-  const paint = campus ? ['#ee8d24', '#ffd138'] : ['#669b26', '#b3d954']
+  const paint = ['#669b26', '#b3d954']
   section.insertAdjacentHTML(
     'afterbegin',
     `<div class="atmosphere" aria-hidden="true">

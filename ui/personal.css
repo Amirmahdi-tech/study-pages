@@ -1,6 +1,5 @@
 /* A shared view from the student's desk */
-.morning,
-.passport.panel {
+.morning {
   overflow: hidden;
   background: var(--surface);
   border-radius: var(--radius);
@@ -12,17 +11,9 @@
   margin: 0;
   border-radius: 0;
 }
-.cover,
 .swatch {
   background-size: cover;
   background-position: left center;
-}
-.cover {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  height: clamp(165px, 18cqw, 238px);
-  background-position: left 58%;
 }
 .place0 {
   background-image: url(land.webp);
@@ -48,7 +39,7 @@
 .dark .hero:is(.place1, .place2)::before {
   background: linear-gradient(270deg, #041b37 0%, #041b37ee 25%, transparent 70%);
 }
-:is(.hero, .cover) [data-act='place'] {
+.hero [data-act='place'] {
   position: absolute;
   top: 16px;
   left: 16px;
@@ -110,27 +101,6 @@
 }
 .outlook > * + * {
   border-right: 1px solid var(--line);
-}
-.outlook svg:first-child {
-  width: 46px;
-  height: 46px;
-  filter: drop-shadow(0 3px 2px #1c467222);
-}
-.outlook b,
-.outlook small {
-  display: block;
-}
-.outlook small {
-  font-size: 14px;
-  color: var(--secondary);
-}
-.outlook b {
-  font-size: 17px;
-  font-weight: 800;
-}
-.outlook .localClock b {
-  direction: ltr;
-  text-align: right;
 }
 .outlook :is(a, button):hover {
   color: var(--accent);
@@ -200,49 +170,6 @@
 .swatches input:focus-visible + span {
   outline: 3px solid #ffb72b;
   outline-offset: 3px;
-}
-.identity {
-  padding: 0 4% 20px;
-  display: flex;
-  gap: 20px;
-  align-items: center;
-  position: relative;
-}
-.identity .portrait {
-  width: clamp(86px, 11cqw, 132px);
-  margin-top: -54px;
-  box-shadow:
-    0 0 0 6px var(--surface),
-    0 7px 16px #22477524;
-}
-.identity > div {
-  margin: 13px 0 0 auto;
-}
-.identity h1 {
-  font-size: 27px;
-  line-height: 1.4;
-}
-.identity p,
-.intention {
-  color: var(--secondary);
-  overflow-wrap: anywhere;
-}
-.identity button,
-.pick {
-  color: var(--accent);
-  font-weight: 700;
-  background: var(--soft);
-  padding: 7px 16px;
-  font-size: 15px;
-}
-.intention {
-  padding: 0 4% 20px;
-  display: flex;
-  gap: 9px;
-  align-items: center;
-}
-.intention svg {
-  color: var(--accent);
 }
 .profilePage .columns {
   grid-template-columns: minmax(0, 1.55fr) minmax(304px, 1fr);
@@ -368,16 +295,6 @@
   .outlook > * {
     gap: 9px;
   }
-  .outlook b {
-    font-size: 15px;
-  }
-  .outlook small {
-    font-size: 13px;
-  }
-  .outlook svg:first-child {
-    width: 36px;
-    height: 36px;
-  }
   .outlook svg:last-child {
     display: none;
   }
@@ -394,8 +311,7 @@
   .airmail {
     display: none;
   }
-  .hero [data-act='place'],
-  .cover [data-act='place'] {
+  .hero [data-act='place'] {
     top: 9px;
     left: 9px;
     width: 36px;
@@ -415,42 +331,6 @@
     gap: 3px;
     text-align: center;
     flex-direction: column;
-  }
-  .outlook .localClock b {
-    text-align: center;
-  }
-  .outlook small {
-    font-size: 11px;
-  }
-  .outlook b {
-    font-size: clamp(11px, 3.4cqw, 15px);
-    line-height: 1.4;
-  }
-  .outlook svg:first-child {
-    width: 29px;
-    height: 29px;
-  }
-  .cover {
-    height: 144px;
-  }
-  .identity {
-    gap: 10px;
-    padding-bottom: 12px;
-  }
-  .identity .portrait {
-    width: 75px;
-    margin-top: -36px;
-  }
-  .identity h1 {
-    font-size: 20px;
-  }
-  .identity p,
-  .intention {
-    font-size: 13px;
-  }
-  .identity button {
-    padding: 6px 10px;
-    font-size: 13px;
   }
   .profilePage h2 {
     font-size: 16px;
@@ -585,11 +465,9 @@
   .plane {
     animation: lift 5s ease-in-out infinite alternate;
   }
-  .outlook svg:first-child,
   .portrait {
     transition: transform 0.35s cubic-bezier(0.17, 0.9, 0.38, 1.3);
   }
-  .outlook :is(button, a):hover svg:first-child,
   .tools button:hover .portrait,
   .swatches label:hover .portrait {
     transform: perspective(175px) rotateY(-20deg) rotate(-7deg) scale(1.11);

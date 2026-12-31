@@ -1,0 +1,1686 @@
+.deskHead [data-act='popClock'] {
+  width: auto;
+  padding: 0 13px;
+  font-size: 14px;
+}
+[data-act='popClock'][aria-pressed='true'] {
+  color: #ffce79;
+  border-color: currentColor;
+}
+.clockActions {
+  display: flex;
+}
+.clockActions span {
+  display: none;
+}
+@container viewport (max-width:740px) {
+  .deskHead [data-act='popClock'] {
+    padding: 0 8px;
+  }
+  .deskHead [data-act='popClock'] span {
+    display: none;
+  }
+  .deskHead > div {
+    gap: 3px;
+  }
+  .deskHead {
+    inset-inline: 7px;
+  }
+  .deskHead h1 {
+    font-size: 13px;
+    gap: 4px;
+  }
+}
+@container viewport (max-width:390px) {
+  .deskClock .deskFoot {
+    gap: 2px;
+  }
+  .deskClock .dailyAim {
+    font-size: 12px;
+    gap: 4px;
+  }
+}
+/* Semester register */
+.facade {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: #021d34;
+  color: #fff8e7;
+  display: flex;
+  align-items: center;
+  min-height: clamp(275px, 25cqw, 352px);
+  margin-bottom: var(--gap);
+}
+.facadeArt {
+  position: absolute;
+  inset: 0 20% 0 0;
+  z-index: -1;
+  background: url(academy.webp) left center/100% 100% no-repeat;
+  mask-image: linear-gradient(to right, black 64%, transparent);
+}
+.facadeArt i {
+  position: absolute;
+  width: 3px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #ffeab2;
+  box-shadow: 0 0 11px 2px #ffda82aa;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .facadeArt i {
+    animation: campusLight 5s ease-in-out infinite alternate;
+  }
+  @keyframes campusLight {
+    0%,
+    26% {
+      opacity: 0.08;
+      transform: translateY(3px);
+    }
+    80%,
+    100% {
+      opacity: 1;
+      transform: translateY(-2px);
+    }
+  }
+}
+.campusCopy {
+  padding: 24px 4% 24px 0;
+  width: 45%;
+  background: linear-gradient(270deg, #021d34 55%, #021d34c4 83%, transparent);
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: start;
+}
+.termDate,
+.facadeActions,
+.spotlight b,
+.spotlight span,
+.rollBody span,
+.rollTools,
+.weekDigestFoot,
+.dueInfo,
+.sync .importTools button,
+.termPrefs .link {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.campusCopy h1 {
+  font-size: clamp(33px, 3.25cqw, 48px);
+  margin: 9px 0 8px;
+  font-weight: 920;
+  line-height: 1.38;
+  letter-spacing: -1.2px;
+}
+.termDate {
+  color: #f3d499;
+  font-weight: 610;
+  font-size: 14px;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+.termDate span {
+  border-right: 1px solid #ffffff59;
+  padding-right: 14px;
+}
+.campusCopy p,
+.campusCopy .spotlight {
+  width: 88%;
+  line-height: 1.8;
+}
+.campusCopy p {
+  color: #e2ebf5;
+}
+.spotlight {
+  display: grid;
+  justify-items: start;
+  justify-content: start;
+  text-align: start;
+  gap: 2px;
+  padding: 0;
+  overflow-wrap: anywhere;
+}
+.spotlight small,
+.spotlight span {
+  color: #c8d9e7;
+  font-size: 14px;
+}
+.spotlight b {
+  font-size: 19px;
+  color: white;
+}
+.spotlight b svg,
+.spotlight span svg {
+  color: #edc98c;
+}
+.facade .spotlight:hover {
+  background: transparent;
+}
+.spotlight:hover b {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.facadeActions {
+  margin-top: 21px;
+  gap: 10px;
+}
+.facadeActions > * {
+  font-weight: 720;
+  border-radius: 12px;
+  min-height: 43px;
+  font-size: 15px;
+  padding: 0 17px;
+}
+.facadeActions .primary {
+  background: #f4d399;
+  color: #102b42;
+}
+.facadeActions > a,
+.facadeActions .link {
+  background: #22415a88;
+  color: #fff;
+  border: 1px solid #acc7de5c;
+}
+.facadeActions .link {
+  padding: 0;
+  width: 43px;
+}
+.facadeActions > *:hover {
+  color: #112a40;
+  background: #fff0cc;
+}
+.register {
+  grid-template-columns: minmax(0, 1.7fr) minmax(325px, 1fr);
+}
+.register .panel {
+  box-shadow: 0 4px 24px #212e4105;
+}
+.register aside {
+  gap: 16px;
+}
+.register aside h2 {
+  font-size: 18px;
+}
+.register .term {
+  padding-top: 4px;
+}
+.registerTabs {
+  display: flex;
+  align-items: stretch;
+  gap: clamp(15px, 2.2cqw, 32px);
+  border-bottom: 1px solid var(--line);
+  justify-content: start;
+}
+.registerTabs button {
+  font-size: 15px;
+  font-weight: 720;
+  min-width: 0;
+  gap: 8px;
+  padding: 15px 3px;
+  color: var(--secondary);
+  position: relative;
+  border-radius: 0;
+}
+.registerTabs button[aria-pressed='true'] {
+  color: var(--accent);
+}
+.registerTabs button[aria-pressed='true']:after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  background: currentColor;
+  width: 100%;
+  height: 3px;
+  border-radius: 4px;
+}
+.registerTabs small {
+  font-size: 13px;
+}
+.rollTools,
+.weekDigestFoot {
+  justify-content: space-between;
+  color: var(--secondary);
+  font-size: 14px;
+}
+.rollTools {
+  margin: 11px 0 2px;
+}
+.rollTools i {
+  width: 32px;
+  height: 18px;
+  background: var(--secondary);
+  border-radius: 10px;
+}
+.rollTools i:before {
+  content: '';
+  display: block;
+  background: white;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  margin: 3px;
+}
+.rollTools button[aria-checked='true'] i {
+  background: var(--blue);
+}
+.rollTools button[aria-checked='true'] i:before {
+  transform: translateX(-14px);
+}
+.rollDate {
+  margin: 20px 0 2px;
+  font-size: 15px;
+  color: var(--secondary);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.rollDate:after {
+  content: '';
+  height: 1px;
+  flex: 1;
+  background: var(--line);
+}
+.rollTools + .rollDate {
+  margin-top: 4px;
+}
+.rollEntry {
+  width: 100%;
+  text-align: right;
+  justify-content: flex-start;
+  min-width: 0;
+  padding: 16px 8px;
+  gap: 22px;
+  --thread: #3780c2;
+}
+.rollEntry.exam {
+  --thread: #cc6175;
+}
+.rollEntry.due {
+  --thread: #c38e3f;
+}
+.rollEntry.note {
+  --thread: #289282;
+}
+.rollEntry.skipped strong {
+  text-decoration: line-through;
+  color: var(--secondary);
+}
+.rollHour {
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  position: relative;
+  padding-inline-end: 20px;
+  min-width: 73px;
+  line-height: 1.4;
+}
+.rollHour:after {
+  content: '';
+  position: absolute;
+  height: 100%;
+  left: 0;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--thread);
+}
+.rollHour b {
+  font-size: 19px;
+  font-weight: 790;
+}
+.rollHour small,
+.rollBody small,
+.rollBody span {
+  color: var(--secondary);
+  font-size: 14px;
+}
+.rollBody {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+  grid-template-columns: 1fr auto;
+}
+.rollBody strong {
+  font-size: 17px;
+}
+.rollBody span {
+  grid-column: 2;
+  grid-row: 1/3;
+  align-self: center;
+  padding-right: 14px;
+  gap: 5px;
+  max-width: 160px;
+}
+.rollBody span,
+.rollBody small,
+.rollBody strong,
+.dueInfo b {
+  overflow-wrap: anywhere;
+}
+.rollEntry > svg {
+  color: var(--secondary);
+}
+.rollEntry + .rollEntry {
+  border-top: 1px dotted var(--line);
+}
+.rollEmpty {
+  padding: 36px 0 22px;
+  text-align: center;
+}
+.rollEmpty h2 {
+  display: block;
+  font-size: 19px;
+  margin: 22px 0 7px;
+}
+.rollEmpty p {
+  font-size: 14px;
+  color: var(--secondary);
+}
+.rollEmpty > div:last-child {
+  display: flex;
+  gap: 18px;
+  justify-content: center;
+  margin-top: 20px;
+}
+.rollEmpty button {
+  gap: 6px;
+}
+.archPrint {
+  margin: auto;
+  width: 136px;
+  aspect-ratio: 1.22;
+  background: url(academy.webp) 33% 50%/260% auto;
+  border-radius: 88px 88px 6px 6px;
+  outline: 1px solid #bc975f;
+  outline-offset: 5px;
+}
+.weekDigest .sectionHead strong {
+  color: var(--secondary);
+  font-size: 14px;
+}
+.loadWeek {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  margin: 14px 0;
+}
+.loadWeek button {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+  padding: 9px 0;
+  justify-items: center;
+}
+.loadWeek small {
+  color: var(--secondary);
+  font-size: 12px;
+}
+.loadWeek b {
+  font-size: 17px;
+}
+.loadWeek span {
+  display: flex;
+  gap: 2px;
+  height: 5px;
+}
+.loadWeek i {
+  height: 5px;
+  width: 5px;
+  background: var(--accent);
+  border-radius: 50%;
+}
+.loadWeek button[aria-current] {
+  background: var(--soft);
+  color: var(--accent);
+}
+.weekDigestFoot {
+  font-size: 13px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  flex-wrap: wrap;
+}
+.dueSoon > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: 16px;
+  gap: 2px;
+}
+.dueSoon > div + div {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.dueInfo {
+  text-align: right;
+  justify-content: start;
+  gap: 13px;
+}
+.dueInfo small {
+  display: block;
+  font-size: 13px;
+  color: var(--secondary);
+}
+.leafDate {
+  display: grid;
+  place-items: center;
+  line-height: 1.5;
+  min-width: 52px;
+  font-size: 18px;
+  font-weight: 760;
+  border-inline-end: 1px solid var(--line);
+  padding-inline-end: 10px;
+}
+.dueSoon .link {
+  justify-self: start;
+  margin-inline-start: 65px;
+  font-size: 13px;
+  min-height: 29px;
+}
+.termPrefs .link {
+  justify-content: start;
+  margin-top: 6px;
+}
+.termPrefs .warn {
+  display: block;
+  margin-bottom: 14px;
+}
+.register .sync .primary {
+  background: #134881;
+  color: white;
+}
+.dark .register .sync .primary {
+  background: #2c5b97;
+}
+.register .sync .importTools button {
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+}
+@container viewport (max-width:875px) {
+  .register {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .facadeArt {
+    inset: 0 23% 0 -7%;
+    background-size: cover;
+  }
+  .campusCopy {
+    width: 52%;
+  }
+  .facadeActions > * {
+    font-size: 14px;
+    padding-inline: 12px;
+  }
+  .termDate {
+    font-size: 13px;
+  }
+}
+@container viewport (max-width:650px) {
+  .facade {
+    display: block;
+    min-height: 0;
+  }
+  .facadeArt {
+    position: relative;
+    inset: auto;
+    aspect-ratio: 2.8;
+    background-size: cover;
+    background-position: 0 15%;
+    mask-image: linear-gradient(black 76%, transparent);
+  }
+  .campusCopy {
+    width: 100%;
+    padding: 0 18px 18px;
+    margin-top: -6px;
+    background: none;
+  }
+  .campusCopy h1 {
+    font-size: 26px;
+    margin: 5px 0 2px;
+  }
+  .campusCopy .spotlight,
+  .campusCopy p {
+    width: 100%;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  .spotlight small,
+  .spotlight span,
+  .termDate {
+    font-size: 12px;
+  }
+  .spotlight b {
+    font-size: 16px;
+  }
+  .facadeActions {
+    margin-top: 14px;
+    width: 100%;
+    gap: 8px;
+  }
+  .facadeActions > * {
+    min-height: 39px;
+    font-size: 13px;
+    gap: 5px;
+    padding: 0 8px;
+  }
+  .facadeActions .link {
+    padding: 0;
+    width: 39px;
+  }
+  .facadeActions > *:not(.link) {
+    flex: 1;
+  }
+  .registerTabs {
+    gap: 4px;
+    justify-content: space-between;
+  }
+  .registerTabs button {
+    padding: 12px 0;
+    font-size: clamp(11px, 3.15cqw, 14px);
+    gap: 4px;
+  }
+  .registerTabs small {
+    font-size: 11px;
+  }
+  .rollEntry {
+    gap: 12px;
+    padding: 12px 0;
+  }
+  .rollHour {
+    min-width: 59px;
+    padding-inline-end: 10px;
+  }
+  .rollHour b {
+    font-size: 16px;
+  }
+  .rollBody {
+    grid-template-columns: 1fr;
+  }
+  .rollBody strong {
+    font-size: 15px;
+  }
+  .rollBody span {
+    grid-column: auto;
+    grid-row: auto;
+    padding: 0;
+    max-width: none;
+  }
+  .rollHour small,
+  .rollBody small,
+  .rollBody span,
+  .rollTools,
+  .rollDate {
+    font-size: 12px;
+  }
+  .rollEmpty {
+    padding: 25px 0 10px;
+  }
+  .archPrint {
+    width: 100px;
+  }
+  .rollEmpty h2 {
+    font-size: 17px;
+    margin-top: 16px;
+  }
+  .rollEmpty p {
+    font-size: 13px;
+  }
+  .rollEmpty > div:last-child {
+    gap: 9px;
+    margin-top: 10px;
+  }
+  .rollEmpty button {
+    font-size: 13px;
+  }
+}
+/* Portrait picker and postage stamp preview */
+.swatches.face {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 10px;
+}
+.swatches.face label {
+  min-width: 0;
+}
+.portrait.classmate {
+  background: url(yearbook.webp) var(--x) var(--y) / 410% 410%;
+}
+.postPreview button {
+  width: 100%;
+  text-align: right;
+  gap: 16px;
+  justify-content: start;
+}
+.postPreview .print {
+  transform: rotate(5deg);
+  width: 33%;
+  padding: 9px;
+  box-shadow: 0 5px 6px #0d203333;
+}
+.postPreview small {
+  display: block;
+  color: var(--secondary);
+  margin-top: 4px;
+}
+.postPreview button > svg {
+  margin-right: auto;
+}
+.postPreview.panel {
+  background: linear-gradient(112deg, var(--surface), var(--soft));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .postPreview .print {
+    transition: transform 0.3s ease;
+  }
+  .postPreview button:hover .print {
+    transform: rotate(-5deg) translateY(-4px);
+  }
+}
+@container viewport (max-width:680px) {
+  .swatches.face {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 8px;
+  }
+}
+@container viewport (max-width:360px) {
+  .swatches.face {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+/* Time strip for the three scenic covers */
+.morning .outlook {
+  padding: 0;
+  grid-template-columns: 0.85fr 1.4fr 1.25fr;
+}
+.morning .outlook > * {
+  padding: 18px 12%;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  justify-content: start;
+  gap: 6px 10px;
+  align-content: center;
+  text-align: right;
+}
+.morning .outlook > * > span:first-child {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  color: var(--secondary);
+  font-size: 14px;
+}
+.morning .outlook bdi,
+.morning .outlook strong {
+  font-variant-numeric: tabular-nums;
+  font-size: 16px;
+  color: var(--ink);
+  font-weight: 780;
+}
+.morning .outlook > .localClock {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  padding: 18px 5%;
+}
+.morning .localClock bdi {
+  font-size: 22px;
+}
+.morning .outlook svg {
+  width: 14px;
+  height: 14px;
+}
+.windowScale,
+.focusScale {
+  grid-column: 1/-1;
+  height: 5px;
+  background: var(--line);
+  border-radius: 4px;
+  position: relative;
+}
+.windowScale i,
+.focusScale i {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  background: var(--accent);
+  border-radius: 4px;
+}
+.windowScale em {
+  width: 2px;
+  border-radius: 3px;
+  height: 11px;
+  background: var(--ink);
+  position: absolute;
+  top: -3px;
+}
+.focusScale i {
+  right: 0;
+  background: #249c86;
+}
+.focusScale {
+  mask: repeating-linear-gradient(to left, black 0 calc(5% - 2px), transparent calc(5% - 2px) 5%);
+}
+.morning .outlook :is(button, a):hover {
+  background: transparent;
+}
+.morning .outlook :is(button, a):hover strong,
+.morning .outlook :is(button, a):hover bdi {
+  color: var(--accent);
+}
+@container viewport (max-width:1080px) {
+  .morning .outlook > * {
+    padding: 15px 7%;
+  }
+}
+@container viewport (max-width:875px) {
+  .morning .outlook > *,
+  .morning .outlook > .localClock {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    text-align: center;
+  }
+  .windowScale,
+  .focusScale {
+    width: 90%;
+    height: 4px;
+  }
+  .morning .outlook > * > span:first-child {
+    font-size: 12px;
+  }
+  .morning .outlook bdi,
+  .morning .outlook strong {
+    font-size: clamp(11px, 3.3cqw, 15px);
+  }
+  .morning .outlook > .localClock bdi {
+    font-size: 17px;
+  }
+  .morning .outlook > * {
+    padding: 12px 3%;
+  }
+}
+@font-face {
+  font-family: Journal;
+  src: url(Nastaliq.woff2) format('woff2');
+  font-display: swap;
+}
+.travelBook {
+  isolation: isolate;
+  display: grid;
+  position: relative;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  background: url(notebook.webp) center/100% 100%;
+  border-radius: var(--radius);
+  padding: 4.8% 6.5% 5%;
+  min-height: min(38.5cqw, 506px);
+  margin-bottom: var(--gap);
+  color: #173959;
+}
+.bookPage {
+  display: flex;
+  flex-direction: column;
+  padding: 1% 8%;
+  min-width: 0;
+}
+.bookHead,
+.bookHead button,
+.inkSummary,
+.written button,
+.turnPage span,
+.inkSummary > div:first-child,
+.writeNote {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.bookHead,
+.inkSummary,
+.written button {
+  justify-content: space-between;
+}
+.bookHead b,
+.bookLog h2 {
+  font-size: clamp(16px, 1.5cqw, 20px);
+  color: #624428;
+  font-weight: 800;
+}
+.bookHead button,
+.writeNote {
+  font-weight: 650;
+  font-size: 14px;
+  color: #325377;
+}
+.bookOwner .identity {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 0;
+  margin: 5% 0 6%;
+  gap: 8%;
+}
+.bookOwner .identity > div {
+  margin: 0;
+  min-width: 0;
+}
+.bookOwner h1 {
+  font:
+    400 clamp(30px, 3.2cqw, 45px)/2.2 Journal,
+    Vazir,
+    sans-serif;
+  color: #153963;
+  margin: -10px 0 0;
+  transform: rotate(-3deg);
+}
+.bookOwner h1.longName {
+  font-size: clamp(23px, 2.05cqw, 30px);
+}
+.bookOwner .identity p {
+  font-weight: 650;
+  line-height: 1.6;
+  font-size: clamp(13px, 1.2cqw, 16px);
+  color: #213e4d;
+  margin-top: 7px;
+  overflow-wrap: anywhere;
+}
+.identity .snapshot,
+.identity .snapshot:hover {
+  background: #fffcf1;
+  position: relative;
+  transform: rotate(6deg);
+  box-shadow:
+    -2px 3px 6px #39221240,
+    0 1px 2px #412a1a77;
+  padding: 1.9% 1.9% 5%;
+  width: 31%;
+  max-width: 148px;
+  min-width: 0;
+  flex: none;
+  border-radius: 1px;
+}
+.snapshot:after {
+  position: absolute;
+  content: '';
+  background: linear-gradient(100deg, #ceba8599, #d9bc78a6);
+  width: 62%;
+  height: 16%;
+  top: -7%;
+  transform: rotate(-12deg);
+  clip-path: polygon(3% 0%, 100% 0, 98% 20%, 100% 45%, 97% 65%, 99% 95%, 2% 100%, 4% 73%, 0 57%, 4% 30%);
+  backdrop-filter: blur(1px);
+}
+.snapshot .portrait {
+  width: 100%;
+  border-radius: 0;
+  margin: 0;
+  box-shadow: none;
+}
+.travelBook button:hover,
+.travelBook a:hover {
+  background-color: #845b2014;
+  color: #062c53;
+}
+.travelBook .snapshot:hover {
+  background: #fffdf4;
+  transform: rotate(2deg) translateY(-3px);
+}
+.handNote,
+.writeNote {
+  font-size: clamp(13px, 1.26cqw, 17px);
+  line-height: 2;
+  overflow-wrap: anywhere;
+  padding: 6px 0 8px;
+  border-top: 1px solid #ae926e88;
+  border-bottom: 1px solid #ae926e88;
+  border-radius: 0;
+}
+.handNote b {
+  margin-inline-end: 6px;
+  background: linear-gradient(176deg, transparent 12%, #ebc25d7d 15%, #ecc4526e 85%, transparent 90%);
+  padding: 0 4px;
+}
+.writeNote {
+  justify-content: start;
+  width: 100%;
+}
+.inkSummary {
+  margin-top: auto;
+  padding-top: 4%;
+  line-height: 1.5;
+}
+.inkSummary > div:first-child {
+  align-items: start;
+  flex-direction: column;
+  font-size: 14px;
+  color: #705139;
+  gap: 3px;
+}
+.inkSummary b {
+  color: #193657;
+  font-size: clamp(17px, 1.65cqw, 23px);
+}
+.inkStamp {
+  margin-left: 7px;
+  color: #a33d2e;
+  text-align: center;
+  transform: rotate(-11deg);
+  border: 2px solid currentColor;
+  border-radius: 48%;
+  box-shadow:
+    inset 0 0 0 2px #f7ebd3,
+    inset 0 0 0 3px currentColor;
+  padding: 9px 17px;
+  font-size: 12px;
+  white-space: nowrap;
+  mix-blend-mode: multiply;
+}
+.inkStamp strong {
+  display: block;
+  font-size: 19px;
+  border-bottom: 1px solid currentColor;
+  margin: 0 4px 2px;
+}
+.bookLog h2 {
+  line-height: 36px;
+  margin-bottom: 4%;
+}
+.written button {
+  border-bottom: 1px solid #8876575c;
+  border-radius: 0;
+  font-size: clamp(12px, 1.16cqw, 16px);
+  min-height: 41px;
+  min-width: 0;
+  width: 100%;
+}
+.written button b {
+  flex: 1;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.written button span {
+  font-size: 0.88em;
+  color: #725032;
+  white-space: nowrap;
+}
+.written > div {
+  margin-block: 6%;
+}
+.written a {
+  color: #1d4d73;
+  font-weight: 780;
+  display: flex;
+  justify-content: start;
+  margin-top: 12px;
+}
+.watercolor {
+  flex: 1;
+  background: url(viaduct.webp) center/contain no-repeat;
+  min-height: clamp(110px, 13cqw, 180px);
+  mix-blend-mode: multiply;
+  margin-top: 8px;
+}
+.bestInk {
+  font-size: 14px;
+  align-self: center;
+  color: #5d412e;
+  transform: rotate(-2deg);
+}
+.turnPage {
+  display: none;
+}
+@container viewport (max-width:870px) {
+  .travelBook {
+    padding-inline: 6%;
+    padding-block: 6%;
+  }
+  .bookPage {
+    padding-inline: 6.5%;
+  }
+  .bookOwner h1 {
+    font-size: 26px;
+  }
+  .inkSummary > div:first-child {
+    font-size: 12px;
+  }
+  .inkSummary b {
+    font-size: 15px;
+  }
+  .inkStamp {
+    font-size: 10px;
+    padding: 7px 11px;
+  }
+  .inkStamp strong {
+    font-size: 16px;
+  }
+}
+@container viewport (max-width:730px) {
+  .travelBook {
+    display: flex;
+    flex-direction: column;
+    background-size: 200% 100%;
+    background-position: right center;
+    min-height: clamp(350px, 103cqw, 515px);
+    width: min(100%, 490px);
+    margin: 0 auto var(--gap);
+    padding: 10% 17% 10% 6%;
+  }
+  .travelBook.reverse {
+    background-position: left center;
+    padding-inline: 6% 17%;
+  }
+  .bookPage {
+    flex: 1;
+    padding-inline: 0;
+  }
+  .turnPage {
+    display: flex;
+    color: #704729;
+    font-size: 13px;
+    width: max-content;
+    margin: auto auto 0 0;
+    min-height: 32px;
+    font-weight: 700;
+  }
+  .reverse .turnPage {
+    margin: 0 0 0 auto;
+  }
+  .travelBook:not(.reverse) :is(.bookLog, .turnPage span + span),
+  .travelBook.reverse :is(.bookOwner, .turnPage span:first-child) {
+    display: none;
+  }
+  .inkSummary {
+    padding-bottom: 2%;
+  }
+  .bookOwner .identity {
+    margin: 7% 0 5%;
+  }
+  .bookOwner h1 {
+    font-size: clamp(25px, 7.2cqw, 34px);
+  }
+  .bookOwner .identity p {
+    font-size: 13px;
+  }
+  .bookHead button {
+    font-size: 12px;
+  }
+  .bestInk {
+    font-size: 12px;
+  }
+  .written button {
+    min-height: 35px;
+  }
+  .watercolor {
+    min-height: 96px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes inkTurn {
+    from {
+      transform: perspective(800px) rotateY(-24deg);
+      opacity: 0.25;
+    }
+  }
+  .bookPage {
+    animation: inkTurn 0.42s ease-out;
+    transform-origin: right;
+  }
+}
+/* Weekly readings on a common scale. */
+.report {
+  max-width: none;
+}
+.insightHead,
+.reportHeader,
+.plotCaption,
+.reportActions,
+.subjectLine,
+.subjectStrip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.insightHead,
+.reportHeader,
+.plotCaption {
+  justify-content: space-between;
+}
+.insightHead {
+  margin-bottom: 18px;
+}
+.insightHead h1 {
+  font-size: 27px;
+  font-weight: 890;
+}
+.insightHead .stepper b {
+  font-size: 16px;
+  padding: 0 6px;
+}
+.rangeView {
+  overflow: hidden;
+  border-radius: var(--radius);
+  color: #fff2d4;
+  position: relative;
+  background: #0e2639;
+  margin-bottom: var(--gap);
+}
+.reportHeader {
+  padding: 24px 3% 0;
+  background: #10293d;
+}
+.reportHeader strong {
+  font-size: clamp(27px, 2.6cqw, 38px);
+  font-weight: 880;
+  line-height: 1.35;
+}
+.report .reportHeader p {
+  font-size: 14px;
+  color: #dde9ed;
+  margin: 3px 0;
+}
+.reportActions button {
+  padding: 6px 14px;
+  font-weight: 620;
+  font-size: 14px;
+  border: 1px solid #bbc9d155;
+  background: #071f3566;
+}
+.reportActions button:hover {
+  background: #ffebc0;
+  color: #122539;
+}
+.gardenPlot {
+  position: relative;
+  isolation: isolate;
+  --terrain: clamp(213px, 21cqw, 283px);
+  height: calc(var(--terrain) + 58px);
+}
+.terrain {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--terrain);
+  overflow: hidden;
+  z-index: -1;
+}
+.gardenPlot .chart {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  gap: 0;
+  color: #eaf3f7;
+  position: relative;
+  align-items: stretch;
+}
+.gardenPlot .chart button {
+  position: relative;
+  font-size: 14px;
+  justify-content: end;
+  padding: 0 0 3px;
+  border-radius: 0;
+  color: inherit;
+  gap: 0;
+}
+.gardenPlot .chart button:is(:hover, [aria-pressed='true']) {
+  background: linear-gradient(transparent, #dceeff10 32%, #ffdca617);
+  color: #fff1ca;
+}
+.gardenPlot .chart button span {
+  display: block;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  font-size: 13px;
+  background: none;
+  line-height: 1.55;
+}
+.gardenPlot .chart button b {
+  display: block;
+  font-size: 18px;
+  font-weight: 800;
+}
+.gardenPlot .chart button[aria-pressed='true']:after {
+  content: '';
+  position: absolute;
+  height: 2px;
+  width: 42%;
+  background: #ffd78e;
+  bottom: 0;
+  border-radius: 3px;
+}
+.plotCaption {
+  font-size: 13px;
+  border-top: 1px solid #ffffff23;
+  padding: 12px 3%;
+  color: #dce9ef;
+}
+.plotCaption span + span {
+  color: #ffda93;
+}
+.botanical .garden {
+  display: block;
+  position: relative;
+  height: 100%;
+  width: auto;
+  margin: 0 auto;
+}
+.botanical .terrain {
+  background: linear-gradient(#20394b, #6593a9);
+}
+.report .columns {
+  grid-template-columns: minmax(0, 1.4fr) minmax(330px, 1fr);
+}
+.dailyRecord {
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  gap: var(--gap);
+}
+.dailyRecord .dayInsight {
+  background: transparent;
+  padding: 0;
+}
+.dailyRecord .dayInsight strong {
+  font-size: 19px;
+}
+.dailyRecord .dayInsight small {
+  margin-top: 3px;
+}
+.dailyRecord .sessions {
+  margin: 17px 0 0;
+}
+.dailyRecord .sessions p {
+  margin: 0;
+  padding: 12px 0;
+}
+.dailyRecord .sessions b {
+  color: var(--ink);
+}
+.dailyRecord .sessions h2 {
+  font-size: 16px;
+}
+.launchFocus {
+  margin-top: 12px;
+}
+.subjectStrip {
+  gap: 2px;
+  border-radius: 3px;
+  overflow: hidden;
+  margin: 19px 0 13px;
+}
+.subjectStrip i,
+.subjectLine i {
+  background: hsl(calc(192 - 54 * var(--tone)), 50%, 46%);
+  height: 11px;
+}
+.subjectLine i {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  flex: none;
+}
+.subjectLine {
+  padding: 10px 0;
+  font-size: 15px;
+}
+.subjectLine span {
+  margin-right: auto;
+  font-size: 13px;
+  color: var(--secondary);
+  white-space: nowrap;
+}
+@container viewport (max-width:875px) {
+  .report .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .reportActions {
+    gap: 6px;
+  }
+  .reportActions button {
+    font-size: 13px;
+    padding: 6px 9px;
+  }
+}
+@container viewport (max-width:650px) {
+  .insightHead {
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-bottom: 9px;
+    padding: 0 6px;
+  }
+  .insightHead h1 {
+    font-size: 20px;
+  }
+  .insightHead .stepper b,
+  .insightHead .link {
+    font-size: 13px;
+  }
+  .insightHead .stepper {
+    gap: 0;
+  }
+  .reportHeader {
+    flex-direction: column;
+    align-items: start;
+    gap: 10px;
+    padding: 15px 5% 0;
+  }
+  .reportHeader strong {
+    font-size: 24px;
+  }
+  .report .reportHeader p {
+    font-size: 12px;
+  }
+  .reportActions button {
+    font-size: 12px;
+    padding: 5px 8px;
+    gap: 5px;
+  }
+  .gardenPlot {
+    --terrain: 186px;
+    height: calc(var(--terrain) + 47px);
+  }
+  .gardenPlot .chart button span {
+    font-size: clamp(9px, 2.7cqw, 13px);
+  }
+  .gardenPlot .chart button b {
+    font-size: 15px;
+  }
+  .plotCaption {
+    font-size: 11px;
+    padding: 10px 5%;
+    gap: 5px;
+  }
+  .dailyRecord .dayInsight strong {
+    font-size: 16px;
+  }
+  .dailyRecord .dayInsight .link {
+    font-size: 12px;
+  }
+  .subjectLine {
+    font-size: 14px;
+    gap: 7px;
+  }
+  .subjectLine span {
+    font-size: 12px;
+  }
+}
+/* Seven selectable volumes share a single orthographic view. */
+.rangeView:not(.botanical) {
+  background: #191821;
+  color: #fff1d5;
+}
+.rangeView:not(.botanical) .reportHeader {
+  background: linear-gradient(105deg, #191a24, #322622);
+  padding: 20px 3%;
+  border-bottom: 1px solid #e1ae6a8c;
+}
+.rangeView:not(.botanical) .reportActions button {
+  background: #1c171570;
+  border: 1px solid #f1d29655;
+}
+.rangeView:not(.botanical) .reportActions button:hover {
+  color: #ffd894;
+}
+.cabinet {
+  --bw: 100%;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.bookWell {
+  position: relative;
+  width: var(--bw);
+  margin-inline: calc((100% - var(--bw)) / 2);
+  aspect-ratio: 3;
+  background: #583321 url(walnut.webp) center/cover;
+  container-type: inline-size;
+}
+.volumeStage,
+.volumeStage canvas,
+.flatSet {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.flatSet {
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  gap: 0.6%;
+}
+.flatSet > div {
+  background-image: url(bindings.webp);
+  width: 7.3%;
+  margin-bottom: 5%;
+  position: relative;
+  box-shadow:
+    0 3px 5px #090105ca,
+    0 0 15px #040202bb;
+  filter: brightness(0.85);
+  border-radius: 8% 8% 9% 9% / 2.6%;
+}
+.flatSet > div::before {
+  position: absolute;
+  inset: 0;
+  content: '';
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0.25cqw 0.3cqw #f7c37340,
+    inset 0 -0.25cqw 0.35cqw #080308ac;
+  background: linear-gradient(
+    90deg,
+    #0b0305c9,
+    transparent 17%,
+    #fff1b213 33%,
+    transparent 58%,
+    #11040035 83%,
+    #0f0403ba
+  );
+}
+.flatSet .unread {
+  filter: brightness(0.64);
+}
+.flatSet .ribbon:after {
+  content: '';
+  position: absolute;
+  inset: 0 12% auto auto;
+  width: 14%;
+  height: 15%;
+  background: linear-gradient(90deg, #8a5320, #ffdd7c, #dfa234, #fcdd82, #ac701a);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+}
+.flatSet .picked {
+  transform: translateY(2%) scale(1.06);
+  filter: none;
+}
+.flatSet span {
+  position: absolute;
+  top: 20%;
+  transform: translateY(-50%);
+  font-weight: 760;
+  font-size: 1.3cqw;
+  color: #ffdfa4;
+  width: 100%;
+  text-align: center;
+}
+.flatSpread,
+.rendered .flatSet {
+  display: none;
+}
+.unbound .bookWell:not(.rendered) .flatSet {
+  visibility: hidden;
+}
+.unbound .bookWell:not(.rendered) .flatSpread {
+  display: flex;
+  position: absolute;
+  inset: 7% 27%;
+  background: url(notebook.webp) center/100% 100%;
+  padding: 3% 5%;
+  gap: 10%;
+  color: #132a41;
+  font-size: 1.6cqw;
+  line-height: 1.5;
+}
+.flatSpread div {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  align-items: center;
+  text-align: center;
+  min-width: 0;
+}
+.flatSpread .dayPrint {
+  width: 95%;
+  flex: none;
+  aspect-ratio: 2;
+  background: url(postcards.webp) 0 0/200% 400%;
+  mask-image: radial-gradient(ellipse, #000 53%, transparent 73%);
+  mix-blend-mode: multiply;
+}
+.flatSpread small {
+  font-size: 0.94em;
+  color: #593922;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bookSelector.chart {
+  width: calc(var(--bw) * 0.571);
+  gap: 0;
+  margin: 0 auto;
+  align-items: stretch;
+  height: 67px;
+  color: #e6dfd4;
+}
+.bookSelector button {
+  min-width: 0;
+  padding: 0 1px;
+  position: relative;
+  isolation: isolate;
+  font-size: 14px;
+  border-radius: 0;
+}
+.bookSelector button:before {
+  content: '';
+  position: absolute;
+  inset: auto 0 100%;
+  height: calc(100% + 38cqw);
+  cursor: pointer;
+}
+.unbound .bookSelector button:before {
+  display: none;
+}
+.unbound .bookWell {
+  cursor: pointer;
+}
+.unbound .bookSelector button:hover {
+  background-color: #ffe3be10;
+  color: #ffe5bf;
+}
+.bookSelector button span {
+  margin: 0;
+  background: none;
+  color: inherit;
+  max-width: 100%;
+  border-radius: 0;
+}
+.bookSelector b {
+  display: block;
+  font-size: 19px;
+}
+.bookSelector button[aria-pressed='true'],
+.cabinet:not(.unbound) .bookSelector button:hover {
+  background: linear-gradient(#d9a2562b, transparent);
+  color: #ffdb92;
+  box-shadow: inset 0 2px #edbf73;
+}
+.bookSelector .bloomed b {
+  color: #f8c870;
+}
+.archiveCaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid #bd925657;
+  padding: 9px 3%;
+  font-size: 14px;
+  gap: 8px;
+  color: #e0dfdf;
+}
+.archiveCaption button {
+  color: #ffda91;
+  font-size: 15px;
+  font-weight: 700;
+  gap: 7px;
+  padding: 0 10px;
+}
+.archiveCaption button:hover {
+  background: #ffffff11;
+  color: white;
+}
+@container viewport (max-width:970px) {
+  .cabinet {
+    --bw: 110%;
+  }
+  .bookSelector button {
+    font-size: 13px;
+  }
+}
+@container viewport (max-width:800px) {
+  .cabinet {
+    --bw: 131%;
+  }
+}
+@container viewport (max-width:650px) {
+  .cabinet {
+    --bw: 164%;
+  }
+  .bookSelector.chart {
+    height: 55px;
+  }
+  .bookSelector button {
+    font-size: clamp(9px, 2.55cqw, 13px);
+  }
+  .bookSelector button:before {
+    height: calc(100% + 48cqw);
+  }
+  .cabinet.unbound {
+    padding-block-start: 7.65%;
+  }
+  .unbound .bookWell {
+    transform: scale(1.28);
+    margin-bottom: 7.65%;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .cabinet {
+      transition: padding-block-start 0.4s ease;
+    }
+    .bookWell {
+      transition:
+        transform 0.4s ease,
+        margin-bottom 0.4s ease;
+    }
+  }
+  .bookSelector b {
+    font-size: 15px;
+  }
+  .archiveCaption {
+    font-size: 11px;
+    gap: 4px;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 8px;
+  }
+  .archiveCaption button {
+    font-size: 13px;
+  }
+  .rangeView:not(.botanical) .reportHeader {
+    padding: 16px 5%;
+  }
+  .rangeView:not(.botanical) .reportHeader strong {
+    font-size: 23px;
+  }
+}
