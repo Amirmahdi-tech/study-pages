@@ -727,7 +727,16 @@ dialog strong {
   .taskBody:hover strong {
     color: var(--accent);
   }
-  button:not(.taskBody, .primary, [aria-pressed='true'], [data-act='profile']):hover {
+  button:not(
+      .taskBody,
+      .primary,
+      .transportKey,
+      .deskHead button,
+      .orbitTools button,
+      .archiveCaption button,
+      [aria-pressed='true'],
+      [data-act='profile']
+    ):hover {
     background: var(--soft);
     color: var(--accent);
   }

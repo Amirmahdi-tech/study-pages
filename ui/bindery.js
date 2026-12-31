@@ -62,7 +62,9 @@ export function signatures() {
     const gathering = Math.sin(39 * u) * 0.002 + Math.sin(85 * u) * 0.001
     p.setY(i, p.getY(i) * (1 + gathering - 0.006 * (1 - u * u)))
     p.setZ(i, p.getZ(i) + 0.064 * (1 - u * u) + gathering * 2)
-    uv.setXY(i, 0.5 + u / 2, v)
+    // On the fore-edge show the paper grain, not the dark gutter at v=0.
+    const foreEdge = geo.attributes.normal.getZ(i) < -0.9
+    uv.setXY(i, 0.5 + u / 2, foreEdge ? 0.5 + p.getY(i) * 0.56 : v)
   }
   geo.computeVertexNormals()
   return geo

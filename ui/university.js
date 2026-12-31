@@ -290,6 +290,7 @@ export function createUniversity(api) {
         for (const [i, slot] of slots.entries())
           plan.tasks.push({
             ...slot,
+            deadline: item.date + 'T' + item.start,
             id: seed + i,
             source: -1,
             priority: 1,
@@ -446,7 +447,13 @@ export function createUniversity(api) {
         if (['exam', 'due'].includes(item.kind) && !item.done && item.date >= api.today) return prepare(item)
         const d = api.selected > item.date ? api.today : api.selected
         const before = d === item.date ? item.start : undefined
-        return editTask({ title: 'مرور ' + item.title.slice(0, 65), day: d, priority: 1, before })
+        return editTask({
+          title: 'مرور ' + item.title.slice(0, 65),
+          day: d,
+          priority: 1,
+          before,
+          deadline: item.date + 'T' + item.start,
+        })
       }
       case 'arrange':
         return arrange()

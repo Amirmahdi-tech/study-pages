@@ -155,9 +155,12 @@ export function academy(api, items, filter, currentOnly, button, syncPanel) {
  ${hidden.length ? `<details><summary>پنهان‌شده‌ها (${fa(hidden.length)})</summary>${hidden.map((e) => button('restore', 'بازگردانی ' + safe(e.title), e.index)).join('<br>')}</details>` : ''}
  </section>
  <aside>${weekSummary}${deadlines}${syncPanel}
- <section class="panel termPrefs"><h2>تقویم ترم</h2>
+ <section class="panel termPrefs">
+ <div class="termHeader"><h2>تقویم ترم</h2>${button('prefs', icon('settings', 18))}</div>
  ${c.from || c.until ? `<p>${c.from ? 'از ' + dated(c.from) : ''} ${c.until ? 'تا ' + dated(c.until) : ''}</p>` : ''}
- <p>ساعت مطالعه · ${digits(c.start)} تا ${digits(c.end)}<br>بین کارها ${fa(c.gap)} دقیقه فاصله</p>
- ${!c.anchor || c.parityUnknown ? '<small class="warn">برای تعیین هفتهٔ زوج و فرد، تاریخ مرجع رو بررسی کن.</small>' : ''}
- ${button('prefs', icon('settings', 17) + 'تنظیم ساعت و تقویم ترم')}<a href="#plan" class="link">برنامهٔ روزانه ${icon('next', 14)}</a></section></aside></div>`
+ <div class="studyHours"><span>ساعت مطالعه</span><bdi dir="ltr">${digits(c.start)} — ${digits(c.end)}</bdi></div>
+ <div class="dayMeter" dir="ltr" aria-hidden="true"><i style="left:${minutes(c.start) / 14.4}%;right:${100 - minutes(c.end) / 14.4}%"></i></div>
+ <div class="studyHours"><span>فاصلهٔ بین کارها</span><b>${fa(c.gap)} دقیقه</b></div>
+ <button data-act="u-prefs" class="termAnchor">${icon('flag', 16)}${!c.anchor || c.parityUnknown ? 'تعیین مرجع هفتهٔ زوج و فرد' : 'تنظیم ساعت و تقویم ترم'}${icon('next', 16)}</button>
+ <a href="#plan" class="link">برنامهٔ روزانه ${icon('next', 14)}</a></section></aside></div>`
 }

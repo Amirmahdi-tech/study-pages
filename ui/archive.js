@@ -73,10 +73,13 @@ export function archiveView(api, days, active, hits) {
     <div class="flatSpread"><div><b>${chosen.name} · ${chosen.date}</b><div class="dayPrint" style="background-position:${(chosen.illustration % 2) * 100}% ${(Math.floor(chosen.illustration / 2) * 100) / 3}%"></div><b>${chosen.amount}</b></div>
     <div><b>${chosen.heading}</b>${chosen.entries.map(([name, time]) => `<small>${safe(name)} · ${safe(time)}</small>`).join('') || `<small>${chosen.missing}</small>`}</div></div>
   </div>
+  <div class="orbitTools" hidden>
+  <button data-act="spin" data-id="-1" aria-label="چرخش به راست">${icon('prev', 20)}</button><span>برای چرخاندن بکش</span>
+  <button data-act="spin" data-id="1" aria-label="چرخش به چپ">${icon('next', 20)}</button></div>
   <div class="chart bookSelector">${books.map((b, i) => `<button data-act="inspect" data-id="${days[i]}" aria-label="${b.name}، ${b.amount}" aria-pressed="${i === active}" class="${b.met ? 'bloomed' : ''}"><span>${b.name}<b>${b.future ? '—' : fa(b.value)}</b></span></button>`).join('')}</div>
  </div>
  ${chosen.planned && chosen.entries.length ? `<span hidden id="dayTasks">${chosen.entries.map(([t, time]) => safe(t) + '، ' + safe(time)).join('، ')}</span>` : ''}
- <div class="archiveCaption"><span>${hits ? fa(hits) + ' روز به هدف رسیدی · زمان به دقیقه' : 'زمان تمرکز به دقیقه'}</span><button data-act="unbind" ${chosen.planned && chosen.entries.length ? 'aria-describedby="dayTasks"' : ''} aria-expanded="false">${icon('book', 17)}<span>باز کردن کتاب ${chosen.name}</span></button></div>`
+ <div class="archiveCaption"><span>${hits ? fa(hits) + ' روز به هدف رسیدی · زمان به دقیقه' : 'زمان تمرکز به دقیقه'}</span><button data-act="jacket" aria-pressed="false" hidden>${icon('cube', 17)}<span>نمای جلد</span></button><button data-act="unbind" ${chosen.planned && chosen.entries.length ? 'aria-describedby="dayTasks"' : ''} aria-expanded="false">${icon('book', 17)}<span>باز کردن کتاب ${chosen.name}</span></button></div>`
 }
 
 // Reuse the renderer when selecting days. On week change, release all resources.
@@ -84,9 +87,23 @@ export function createArchive(api) {
   let stage,
     model,
     cache,
+    preview = false,
     open = false,
     selected = 0
+  function jacket(value = !preview) {
+    if (!model) return
+    if (open) turn()
+    preview = value
+    const button = api.$('[data-act=jacket]')
+    button.setAttribute('aria-pressed', String(preview))
+    button.querySelector('span').textContent = preview ? 'بازگشت به قفسه' : 'نمای جلد'
+    const cabinet = api.$('.cabinet')
+    cabinet.classList.toggle('viewing', preview)
+    cabinet.querySelector('.orbitTools').hidden = !preview
+    model.examine(preview)
+  }
   function turn() {
+    if (preview) jacket(false)
     open = !open
     const button = api.$('[data-act=unbind]')
     api.$('.cabinet').classList.toggle('unbound', open)
@@ -98,7 +115,7 @@ export function createArchive(api) {
     const host = api.$('.volumeStage')
     const books = host ? dayBooks(api, day) : null
     const key = books ? JSON.stringify([books, api.state.quiet]) : null
-    open = false
+    open = preview = false
     if (!host || key !== cache) {
       model?.dispose()
       model = stage = null
@@ -112,7 +129,7 @@ export function createArchive(api) {
       if (open) turn()
     }
     cabinet.onpointermove = (e) => {
-      if (open || e.pointerType === 'touch') return
+      if (open || preview || e.pointerType === 'touch') return
       const r = cabinet.getBoundingClientRect()
       const date = e.target.closest('[data-act=inspect]')?.dataset.id
       model?.hover(days.indexOf(date), 1.6 * ((e.clientX - r.left) / r.width - 0.5))
@@ -122,6 +139,8 @@ export function createArchive(api) {
       host.replaceWith(stage)
       if (model) {
         stage.parentElement.classList.add('rendered')
+        api.$('[data-act=jacket]').hidden = false
+        model.examine(false)
         model.turn(false)
         model.hover(-1, 0)
         model.select(selected)
@@ -138,6 +157,7 @@ export function createArchive(api) {
           return
         }
         model = scene
+        if (model) api.$('[data-act=jacket]').hidden = false
         model?.select(selected)
         if (open) model?.turn(true)
       })
@@ -145,5 +165,5 @@ export function createArchive(api) {
         /* Day selection and the printed spread work without WebGL. */
       })
   }
-  return { turn, attach }
+  return { turn, attach, jacket, spin: (step) => model?.spin(step) }
 }

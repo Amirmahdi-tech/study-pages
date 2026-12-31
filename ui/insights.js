@@ -1,3 +1,4 @@
+import { rhythmView } from './rhythm.js'
 import { archiveView } from './archive.js'
 import { atTehran } from './campus.js'
 import { garden } from './scenes.js'
@@ -97,7 +98,7 @@ export function reportView(api, selected, sessions, botanical) {
     </section>
     ${done.length ? `<section class="panel"><h2>${fa(done.length)} برنامهٔ انجام‌شده در هفته</h2>${done.map(taskRow).join('')}</section>` : ''}
   </div>
-  <aside><section class="panel subjects"><h2>زمان هر درس در هفته</h2>
+  <aside>${rhythmView(api)}<section class="panel subjects"><h2>زمان هر درس در هفته</h2>
    ${subjects.length ? `<div class="subjectStrip" aria-hidden="true">${subjects.map(([, v], i) => `<i style="width:${(100 * v) / total}%;--tone:${i % 6}"></i>`).join('')}</div>${subjects.map(([t, v], i) => `<div class="subjectLine" style="--tone:${i % 6}"><i></i><b>${safe(t)}</b><span>${duration(v)}</span></div>`).join('')}` : '<p>برای ثبت زمان هر درس، در اتاق تمرکز «انتخاب مطالعه» رو بزن و یک نوبت رو کامل کن.</p><a href="#timer" class="link">اتاق تمرکز</a>'}
   </section></aside>
  </div></section>`

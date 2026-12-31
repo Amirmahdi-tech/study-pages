@@ -232,23 +232,99 @@ function folio(book, atlas, right) {
     }
   })
 }
+// Gilt blocking on grained leather. Only gold pigment receives the
+// narrow specular highlight as the volume turns towards the lamp.
 function jacket(book, art) {
-  return painting(512, 768, (c) => {
-    const leather = c.createRadialGradient(196, 311, 35, 256, 403, 495)
-    leather.addColorStop(0, leathers[6 - book.day])
-    leather.addColorStop(1, '#190f09')
-    c.fillStyle = leather
-    c.fillRect(0, 0, 512, 768)
-    grain(c, 512, 768, 14)
-    tooling(c, 512, 768, 21, '#dba457')
-    c.strokeStyle = '#b67e3b'
-    c.lineWidth = 3
-    c.strokeRect(123, 188, 266, 403)
-    engraving(c, book.name, 256, 115, 66, 380)
+  return painting(640, 896, (c) => {
     const i = 6 - book.day
-    c.drawImage(art, boundaries[i] + 2, 260, boundaries[i + 1] - boundaries[i] - 4, 443, 132, 198, 248, 381)
-    engraving(c, book.amount, 256, 665, 46, 380)
+    const stain = c.createRadialGradient(345, 386, 45, 318, 456, 595)
+    stain.addColorStop(0, leathers[i])
+    stain.addColorStop(0.74, leathers[i])
+    stain.addColorStop(1, '#100a05')
+    c.fillStyle = stain
+    c.fillRect(0, 0, 640, 896)
+    grain(c, 640, 896, 17)
+    const edge = c.createLinearGradient(568, 0, 638, 0)
+    ;['#0d040000', '#0703008b', '#ffe0b540', '#08020761'].forEach((v, k) =>
+      edge.addColorStop([0, 0.45, 0.61, 1][k], v),
+    )
+    c.fillStyle = edge
+    c.fillRect(568, 0, 72, 896)
+    c.save()
+    c.scale(0.941, 1)
+    tooling(c, 640, 896, 25, '#e7bc71')
+    const foil = c.createLinearGradient(64, 40, 580, 774)
+    ;['#9b6227', '#fbdb8e', '#b4742c', '#ffe2a0', '#b57e36'].forEach((v, k) => foil.addColorStop(k / 4, v))
+    c.strokeStyle = foil
+    c.fillStyle = foil
+    c.lineWidth = 3
+    for (const [x, y] of [
+      [82, 83],
+      [558, 83],
+      [82, 813],
+      [558, 813],
+    ]) {
+      c.save()
+      c.translate(x, y)
+      for (let j = 0; j < 8; j++) {
+        c.rotate(pi / 4)
+        c.beginPath()
+        c.ellipse(0, 13, 4, 10, 0, 0, pi * 2)
+        c.fill()
+      }
+      c.restore()
+    }
+    for (const r of [0, 7, 22]) {
+      c.beginPath()
+      c.ellipse(320, 461, 188 + r, 237 + r, 0, 0, pi * 2)
+      c.stroke()
+    }
+    c.save()
+    c.beginPath()
+    c.ellipse(320, 461, 185, 234, 0, 0, pi * 2)
+    c.clip()
+    const x = boundaries[i],
+      width = boundaries[i + 1] - x
+    c.drawImage(art, x + 6, 260, width - 12, 439, 127, 207, 386, 507)
+    c.restore()
+    for (let j = 0; j < 96; j++) {
+      const a = (j * pi) / 48
+      c.beginPath()
+      c.arc(320 + 202 * Math.cos(a), 461 + 251 * Math.sin(a), j % 4 ? 1.7 : 3.7, 0, 2 * pi)
+      c.fill()
+    }
+    c.textAlign = 'center'
+    c.direction = 'rtl'
+    c.font = '77px Journal,Vazir'
+    c.fillText(book.name, 320, 154, 386)
+    engraving(c, book.date + '  ·  ' + book.amount, 320, 788, 36, 425)
+    c.restore()
   })
+}
+function gilt(map, keep) {
+  const pigment = keep(
+    painting(map.image.width, map.image.height, (c) => {
+      const { width, height } = map.image
+      c.drawImage(map.image, 0, 0)
+      const image = c.getImageData(0, 0, width, height)
+      for (let i = 0; i < image.data.length; i += 4) {
+        const color = clamp((image.data[i + 1] - 70) / 115)
+        image.data[i] = image.data[i + 1] = image.data[i + 2] = Math.round(color * 255)
+      }
+      c.putImageData(image, 0, 0)
+    }),
+  )
+  pigment.colorSpace = ''
+  return keep(
+    new T.MeshStandardMaterial({
+      map: keep(map),
+      bumpMap: map,
+      bumpScale: 0.019,
+      roughness: 0.43,
+      metalness: 0.36,
+      metalnessMap: pigment,
+    }),
+  )
 }
 export async function mountVolumes(host, books, active, quiet) {
   const [art, atlas] = await Promise.all([
@@ -343,14 +419,14 @@ export async function mountVolumes(host, books, active, quiet) {
       mat.needsUpdate = true
     })
   }
+  const brass = material('#c89752', null, 0.31)
+  brass.metalness = 0.42
   const volumes = books.map((b, i) => {
     const root = new T.Group()
     scene.add(root)
     const leather = material(leathers[6 - i])
-    const spine = material('#ffffff', keep(binding(art, b)), 0.54)
-    spine.bumpMap = spine.map
-    spine.bumpScale = 0.028
-    const front = material('#fbf0e4', keep(jacket(b, art)), 0.66)
+    const spine = gilt(binding(art, b), keep)
+    const front = gilt(jacket(b, art), keep)
     const hinge = new T.Group()
     root.add(hinge)
     hinge.position.set(-0.398, 0, -0.1)
@@ -359,6 +435,13 @@ export async function mountVolumes(host, books, active, quiet) {
     piece(root, leather, board, 0.398, 0.5, -1.15)
     add(root, leather, 0.819, 0.98, 0.2, 0, 0.5, -0.058)
     piece(root, spine, back, 0, 0, 0)
+    // Tooling on the exposed cover corners wraps around the boards.
+    for (const y of [0.036, 0.964]) {
+      add(hinge, brass, 0.077, 0.068, 0.045, 0, y, -2.091)
+      add(hinge, brass, 0.077, 0.014, 0.15, 0, y < 0.5 ? 0.009 : 0.991, -2.04)
+      add(root, brass, 0.077, 0.068, 0.045, 0.398, y, -2.19)
+      add(root, brass, 0.077, 0.014, 0.15, 0.398, y < 0.5 ? 0.009 : 0.991, -2.14)
+    }
     piece(root, thread, band, 0, 0, 0)
     piece(hinge, leather, board, 0, 0.5, -1.05)
     add(hinge, front, 2.036, 0.975, 1, -0.034, 0.5, -1.05, cover).rotation.y = -pi / 2
@@ -384,8 +467,21 @@ export async function mountVolumes(host, books, active, quiet) {
     shadow.rotation.x = -pi / 2
     return { root, hinge, spine, shadow, inside, page, stack, chosen: i === active ? 1 : 0 }
   })
+  engine.shadowMap.enabled = true
+  engine.shadowMap.type = T.PCFSoftShadowMap
   const sun = new T.DirectionalLight(0xffebd2, 2.35)
-  sun.position.set(-4, 6, 6)
+  sun.position.set(-3, 6, 6)
+  sun.castShadow = true
+  sun.shadow.mapSize.set(1024, 1024)
+  sun.shadow.normalBias = 0.013
+  sun.shadow.bias = -0.00035
+  for (const { root } of volumes)
+    root.traverse((obj) => {
+      if (obj.isMesh && obj.material.isMeshStandardMaterial) {
+        obj.castShadow = true
+        obj.receiveShadow = true
+      }
+    })
   const lamp = new T.DirectionalLight(0xffd998, 1.2)
   lamp.position.set(3, 6, -3)
   scene.add(sun, lamp, new T.HemisphereLight(0xfff8e8, 0xffe8ce, 1.85))
@@ -394,6 +490,25 @@ export async function mountVolumes(host, books, active, quiet) {
   scene.add(glint)
   const motion = matchMedia('(prefers-reduced-motion: reduce)')
   let slow = false
+  let inspect = false,
+    zoom = 0,
+    yaw = 1.03,
+    pitch = 0.13,
+    drag
+  canvas.onpointerdown = (e) => {
+    if (!inspect) return
+    canvas.setPointerCapture(e.pointerId)
+    drag = { x: e.clientX, y: e.clientY, yaw, pitch }
+  }
+  canvas.onpointermove = (e) => {
+    if (!inspect || !drag || !canvas.hasPointerCapture(e.pointerId)) return
+    yaw = drag.yaw + ((e.clientX - drag.x) * 5) / host.clientHeight
+    pitch = Math.max(-0.42, Math.min(0.48, drag.pitch + ((e.clientY - drag.y) * 2) / host.clientHeight))
+    request()
+  }
+  canvas.onlostpointercapture = () => {
+    drag = null
+  }
   let selected = active,
     requested = active,
     hover = -1,
@@ -423,13 +538,15 @@ export async function mountVolumes(host, books, active, quiet) {
     const turn = ease((phase - 0.22) / 0.43),
       spread = ease((phase - 0.49) / 0.51),
       lift = ease(phase / 0.39)
+    zoom = approach(zoom, inspect && selected === requested ? 1 : 0)
+    const highlight = Math.max(turn, zoom)
     if (phase) printSpread(books[selected])
-    rotation = approach(rotation, opening ? 0 : angle)
+    rotation = approach(rotation, opening || inspect ? 0 : angle)
     camera.position.set(rotation, 2.59, 15)
     camera.lookAt(0, 1.31, 0)
-    backdrop.material.opacity = 0.74 * turn
-    glint.position.x = -4 + rotation * 3 + turn * 5
-    liftShade.opacity = turn * 0.98
+    backdrop.material.opacity = 0.74 * highlight
+    glint.position.x = -4 + rotation * 3 + highlight * 5
+    liftShade.opacity = highlight * 0.98
     drop.position.x = -0.82 * turn * (1 - spread)
     drop.scale.x = 5 + 3 * spread
     volumes.forEach(({ root, hinge, spine, shadow, inside, page }, i) => {
@@ -438,26 +555,38 @@ export async function mountVolumes(host, books, active, quiet) {
         main = i === selected
       v.chosen = approach(v.chosen, main ? 1 : hover === i ? 0.46 : 0)
       const choose = v.chosen
-      const pull = main ? lift : 0
+      const near = main ? zoom : 0
+      const pull = main ? Math.max(lift, near) : 0
       const show = main ? turn : 0
       const open = main ? spread : 0
-      const x = (3 - i) * 0.932 + Math.sign(selected - i) * (0.15 - 0.095 * turn)
+      const spacing = Math.sign(selected - i) * (0.47 - 0.38 * turn)
+      v.spacing = approach(v.spacing ?? spacing, spacing)
+      const x = (3 - i) * 0.901 + v.spacing + 0.408 * choose * (1 - show)
       const y = b.height
-      const z = 0.6 + 0.82 * choose + 1.99 * pull - 0.15 * (turn - show)
+      const z = 0.6 + 1.04 * choose + 1.99 * pull - 0.15 * (highlight - Math.max(show, near))
       root.position.set(
         x * (1 - show) - 0.98 * show * (1 - open) + 0.1 * open,
         0.044 + 0.032 * choose + 0.025 * show,
         z,
       )
       const width = [1.04, 0.964, 1.035, 1, 0.923, 1.006, 1.028][i]
-      root.scale.set(width + (1 - width) * show, y + (3.24 - y) * show, 1 + 0.21 * show)
-      root.rotation.y = (1 - show) * (0.17 * choose + 0.009 * (3 - i)) + (show * pi) / 2
+      root.scale.set(width + (1 - width) * show, y + (3.24 - y) * show, 0.93 + 0.28 * show)
+      root.rotation.order = 'XYZ'
+      root.rotation.y = (1 - show) * (0.5 * choose + 0.009 * (3 - i)) + (show * pi) / 2
       root.rotation.x = -0.028 * choose * (1 - show) - 0.105 * show
       root.rotation.z = [-0.014, 0.005, 0.013, -0.018, 0.015, -0.013, 0.009][i] * (1 - show)
+      if (near) {
+        // Rotate about the centre of the page block instead of its spine.
+        const axis = new T.Vector3(0, 1.55, -1.13)
+        root.rotation.set(-pitch * near, root.rotation.y * (1 - near) + yaw * near, -0.052 * near, 'YXZ')
+        root.scale.lerp(new T.Vector3(0.93, 3.1, 1.11), near)
+        const centre = new T.Vector3(0, 1.57, 3.1).sub(axis.applyEuler(root.rotation))
+        root.position.lerp(centre, near)
+      }
       hinge.rotation.y = open * pi
       inside.visible = page.visible = open > 0
       for (const sheet of v.stack) sheet.visible = open > 0
-      shadow.position.set(root.position.x, 0.014, z - 0.29)
+      shadow.position.set(root.position.x - 0.39 * choose, 0.014, z - 0.29)
       spine.color.setScalar((b.future ? 0.53 : b.value ? 0.91 : 0.7) + 0.25 * choose)
     })
     // On slow GPUs, draw motion at screen resolution. Render the still
@@ -492,6 +621,20 @@ export async function mountVolumes(host, books, active, quiet) {
   paint(performance.now())
   host.parentElement.classList.add('rendered')
   return {
+    examine(value) {
+      inspect = value
+      if (value) {
+        yaw = 1.04
+        pitch = 0.14
+      }
+      request()
+    },
+    spin(step) {
+      if (inspect) {
+        yaw += (step * pi) / 6
+        request()
+      }
+    },
     select(i) {
       requested = i
       request()
@@ -512,6 +655,7 @@ export async function mountVolumes(host, books, active, quiet) {
       cancelAnimationFrame(frame)
       pages.forEach((mat) => mat.map?.dispose())
       resources.forEach((obj) => obj.dispose())
+      sun.shadow.dispose()
       engine.dispose()
       engine.forceContextLoss()
       canvas.remove()

@@ -1,3 +1,4 @@
+import { overdue, rescueDialog, reservePeak } from './rhythm.js'
 import { createArchive } from './archive.js'
 import { reportView } from './insights.js'
 import { createCompanion } from './companion.js'
@@ -291,7 +292,7 @@ function taskRow(t) {
   return `<div class="task${t.done ? ' done' : ''}">
     <button data-act="toggle" data-id="${t.id}" role="checkbox" aria-checked="${!!t.done}" aria-label="انجام ${safe(t.title)}"><span>${t.done ? icon('check', 16) : ''}</span></button>
     <button class="taskBody" data-act="details" data-id="${t.id}">
-      ${tile(t.source)}
+      <span class="taskMark">${icon(sources[t.source]?.[3] || 'book', 18)}</span>
       <span class="description"><strong>${safe(t.title)}</strong>
       <small>${t.start ? '<bdi dir="ltr">' + toPersianDigits(t.start) + ' – ' + toPersianDigits(minutes(t.start) + t.min === 1440 ? '24:00' : hm(minutes(t.start) + t.min)) + '</bdi>' : sources[t.source]?.[0] || 'مطالعهٔ شخصی'}<i></i>${icon('clock', 14)}${duration(t.min)}${conflict ? '<em class="warn">تداخل</em>' : ''}${t.priority ? ' · مهم' : ''}</small></span>
     </button>
@@ -300,6 +301,10 @@ function taskRow(t) {
   </div>`
 }
 const weekdays = ['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه']
+function rescueLink() {
+  const count = overdue(state, atTehran()).length
+  return `<button class="recovery" data-act="rescue" ${!count && route() !== 'plan' ? 'hidden' : ''}>${icon('reset', 18)}<b>نجات روز</b><span>${count ? fa(count) + ' کار عقب‌افتاده' : 'بررسی کارهای عقب‌افتاده'}</span>${icon('next', 15)}</button>`
+}
 function schedule() {
   const list = tasksOn(selected)
   const title = selected === today ? 'برنامهٔ امروز' : dateText(selected, { day: 'numeric', month: 'long' })
@@ -321,6 +326,7 @@ function schedule() {
       .join('')}</div>
     ${selected !== today ? '<button class="link" data-act="today">بازگشت به امروز</button>' : ''}
     ${route() === 'plan' && list.some((t) => t.suggested) ? '<small class="suggestion">جلسه‌های پیشنهادی با شروع یا ویرایش به برنامه‌ات اضافه می‌شن.</small>' : ''}
+    ${selected === today ? rescueLink() : ''}
     ${university.agenda(selected, list)}
     <button class="addRow" data-act="add">${icon('plus', 19)}افزودن برنامه</button>
   </section>`
@@ -375,7 +381,9 @@ function timerPanel() {
   const t = state.timer
   const task = findTask(t?.id)
   const title = t?.break ? 'زمان استراحت' : 'زمان تمرکز'
-  const run = `<button class="primary" data-act="run">${icon(t?.end ? 'pause' : 'play', 15)}${t?.end ? 'مکث' : t?.remaining ? 'ادامه' : 'شروع'}</button>`
+  const transport = (act, symbol, label) =>
+    `<button class="transportKey" data-act="${act}"><i>${icon(symbol, act === 'run' ? 27 : 21)}</i><span>${label}</span></button>`
+  const run = transport('run', t?.end ? 'pause' : 'play', t?.end ? 'مکث' : t?.remaining ? 'ادامه' : 'شروع')
   const activeTask = task
     ? `<div class="activeTask">${safe(task.title)} ${sources[task.source] ? `<a class="link" href="${lessonURL(sources[task.source][2])}">باز کردن درس</a>` : ''}</div>`
     : ''
@@ -391,7 +399,7 @@ function timerPanel() {
 
   const tools = control('settings', 'تنظیم زمان', 'settings')
   const pop = `<button type="button" data-act="popClock">${icon('pip', 20)}<span>ساعت شناور</span></button>`
-  const reset = control('reset', 'از نو', 'reset', 19)
+  const reset = transport('reset', 'reset', 'از نو')
   const goal = `<a class="dailyAim" href="#stats">${icon('stats', 16)} تمرکز امروز · ${fa(done)} از ${fa(state.goal)} دقیقه ${icon('next', 14)}</a>`
   const classes = `room${state.room} ${t?.break ? 'onBreak' : ''} ${t?.end ? 'ticking' : ''}`
   if (route() !== 'timer')
@@ -405,11 +413,11 @@ function timerPanel() {
     state.room === 2
       ? landscape() + '<img class="hillCat" src="ui/cat.webp" alt="">'
       : `<div class="windowView ${state.rain ? 'rain' : ''}" aria-hidden="true">${Array.from({ length: 18 }, (_, i) => `<i style="left:${(13 * i) % 56}%;bottom:${(7 * i) % 62}%;animation-delay:-${i * 1.7}s"></i>`).join('')}</div>`
-  const controls = `<div class="deskButtons">${run}${reset}</div>`
+  const controls = `<div class="deskButtons">${reset}${run}${transport('mode', t?.break ? 'timer' : 'coffee', (t?.break ? 'تمرکز' : 'استراحت') + ' · ' + fa(t?.break ? state.focus : state.rest) + ' دقیقه')}</div>`
   return `<section class="focusDesk ${classes}">
    <div class="interior">
      ${view}
-     <div class="deskHead"><h1>${icon(t?.break ? 'coffee' : 'timer', 21)}${title}</h1>
+     <div class="deskHead"><h1><i></i>${t?.break ? 'استراحت' : 'اتاق تمرکز'}</h1>
      <div>${pop}${control('immerse', immersive ? 'بازگشت' : 'نمای خلوت', immersive ? 'shrink' : 'expand')}${control('room', 'فضای تمرکز', 'photo')}${tools}</div></div>
      <div class="desktop">${device}</div>
    </div>
@@ -419,7 +427,7 @@ function timerPanel() {
        <small>${status === title ? fa(length) + ' دقیقه' : status}</small>
       </div>
       ${controls}
-      <button data-act="mode">${icon(t?.break ? 'timer' : 'coffee', 20)}${t?.break ? 'بازگشت به تمرکز' : 'استراحت کوتاه'} · ${fa(t?.break ? state.focus : state.rest)} دقیقه</button>
+      <div class="soundGrille" aria-hidden="true"></div>
      </div>
      ${miniature(!t?.end && !t?.remaining, length, t?.break ? 60 : 120, fa)}
      <div class="deskFoot">
@@ -591,10 +599,16 @@ function render() {
 function summary() {
   const list = tasksOn(selected).filter((t) => !t.suggested)
   const done = list.filter((t) => t.done)
-  return `<section class="panel summary">${heading('جمع‌بندی روز', 'stats')}
-  <p>${fa(done.length)} از ${fa(list.length)} برنامهٔ ثبت‌شده انجام شده</p>
-  <progress value="${done.length}" max="${list.length || 1}"></progress>
-  <p>زمان برنامه‌ریزی‌شده برای مطالعه</p><strong>${duration(list.reduce((total, t) => total + t.min, 0))}</strong></section>`
+  const total = list.reduce((sum, t) => sum + t.min, 0)
+  const remaining = total - done.reduce((sum, t) => sum + t.min, 0)
+  return `<section class="panel summary"><div class="sectionHead"><h2>جمع‌بندی روز</h2><b>${fa(done.length)} از ${fa(list.length)} کار</b></div>
+   ${
+     total
+       ? `<div class="progressLedger" aria-hidden="true">${list.map((t) => `<i style="flex:${t.min}" class="${t.done ? 'complete' : ''}"></i>`).join('')}</div>
+   <div class="ledgerLine"><span>برنامهٔ مطالعه</span><b>${duration(total)}</b></div>
+   <div class="ledgerLine"><span>کارهای باقی‌مانده</span><b>${duration(remaining)}</b></div>`
+       : '<p>هنوز مطالعه‌ای برای این روز ثبت نکردی.</p>'
+   }</section>`
 }
 function modal(title, body, submit, action = 'ذخیره') {
   dialog.innerHTML = `<div class="sectionHead"><h2 id="dialog-title">${title}</h2>${control('close', 'بستن', 'close')}</div>
@@ -721,12 +735,19 @@ function timerAction(action, t) {
   const remaining = (rest ? state.rest : state.focus) * 60
   if (action === 'run') {
     if (current?.end) {
-      current.remaining = Math.max(1, Math.ceil((current.end - Date.now()) / 1000))
+      const now = Date.now()
+      if (current.started && now > current.started)
+        current.spans = [...(current.spans || []), [current.started, Math.min(current.end, now)]].slice(-119)
+      current.remaining = Math.max(1, Math.ceil((current.end - now) / 1000))
       delete current.end
-    } else state.timer = { ...current, end: Date.now() + (current?.remaining || remaining) * 1000 }
+    } else {
+      const started = Date.now()
+      state.timer = { ...current, started, end: started + (current?.remaining || remaining) * 1000 }
+    }
   } else if (action === 'startTask') {
     t.suggested = false
-    state.timer = { id: t.id, end: Date.now() + state.focus * 60000 }
+    const started = Date.now()
+    state.timer = { id: t.id, started, end: started + state.focus * 60000 }
     location.hash = 'timer'
   } else state.timer = rest ? { break: true } : null
 }
@@ -737,6 +758,10 @@ function handle(action, id) {
   switch (action) {
     case 'close':
       return dialog.close()
+    case 'rescue':
+      return rescueDialog(app)
+    case 'reservePeak':
+      return reservePeak(app)
     case 'popClock':
       return companion.toggle()
     case 'profile':
@@ -780,6 +805,10 @@ function handle(action, id) {
     case 'theme':
       state.dark = !state.dark
       break
+    case 'spin':
+      return archive.spin(+id)
+    case 'jacket':
+      return archive.jacket()
     case 'unbind':
       return archive.turn()
     case 'plot':
@@ -920,6 +949,10 @@ main.addEventListener(
   { passive: true },
 )
 document.addEventListener('keydown', (e) => {
+  if ($('.viewing') && !dialog.open) {
+    if (e.key === 'Escape') archive.jacket(false)
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') archive.spin(e.key === 'ArrowRight' ? -1 : 1)
+  }
   if (e.key === 'Escape' && $('.unbound') && !dialog.open) archive.turn()
   if (e.key === 'Escape' && immersive && !dialog.open) handle('immerse')
 })
@@ -991,6 +1024,8 @@ setInterval(() => {
   if (line) line.textContent = university.nextUp() || line.dataset.base
 }, 30000)
 function refreshOutlook() {
+  const recovery = $('.recovery')
+  if (recovery && recovery !== document.activeElement) recovery.outerHTML = rescueLink()
   if (route() === 'campus' && !dialog.open && !document.hidden) {
     const fresh = document.createElement('template')
     fresh.innerHTML = university.board()

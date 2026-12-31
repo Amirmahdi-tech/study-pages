@@ -563,23 +563,6 @@
   font-size: 15px;
   font-weight: 630;
 }
-.deskButtons .primary,
-.compactButtons .primary {
-  border: 1px solid #ffe6b4;
-  background: linear-gradient(#ffe8a7, #ffc76c);
-  box-shadow:
-    0 3px #b17329,
-    0 4px 10px #060f2170;
-  color: #352419;
-  min-width: 140px;
-  font-size: 18px;
-}
-:is(.deskClock, .focusDesk) [data-act='reset'] {
-  width: 46px;
-  min-height: 46px;
-  border: 1px solid #ffdf9a7d;
-  color: #ffdfa2;
-}
 .miniature {
   --car: clamp(92px, 11cqw, 142px);
   position: relative;
@@ -692,16 +675,6 @@
   gap: 10px;
   color: white;
 }
-.compactButtons .primary {
-  min-width: 84px;
-  font-size: 15px;
-  padding: 0 10px;
-  min-height: 38px;
-}
-.deskClock [data-act='reset'] {
-  width: 38px;
-  min-height: 38px;
-}
 .deskClock .activeTask {
   padding: 0 5%;
 }
@@ -721,9 +694,6 @@
 @container viewport (max-width:875px) {
   .nowPlaying [data-act='mode'] {
     font-size: 13px;
-  }
-  .deskButtons .primary {
-    min-width: 104px;
   }
   .deskClock .compactScene {
     padding: 10px 6%;
@@ -788,13 +758,6 @@
     grid-row: 1;
     grid-column: 1/-1;
   }
-  .deskButtons .primary {
-    min-width: 148px;
-    min-height: 43px;
-  }
-  .deskButtons [data-act='reset'] {
-    min-height: 43px;
-  }
   .reading {
     font-size: 14px;
   }
@@ -845,10 +808,6 @@
   }
   .compactButtons > div {
     gap: 5px;
-  }
-  .compactButtons .primary {
-    min-width: 70px;
-    font-size: 14px;
   }
   .compactButtons > a {
     font-size: 14px;

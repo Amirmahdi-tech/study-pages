@@ -49,9 +49,17 @@ export function readPersonal(data) {
     : []
 }
 export function logFocus(state) {
-  const { id, end } = state.timer
+  const { id, end, started, spans } = state.timer
   const title = state.tasks.find((t) => t.id === id)?.title || 'تمرکز آزاد'
-  state.sessions = [...(state.sessions || []), { title, end, min: state.focus }].slice(-60)
+  state.sessions = [
+    ...(state.sessions || []),
+    {
+      title,
+      end,
+      min: state.focus,
+      ...(started && spans?.length ? { spans: [...spans, [started, end]] } : {}),
+    },
+  ].slice(-60)
   const date = atTehran(new Date(end)).day
   state.log[date] = (state.log[date] || 0) + state.focus
 }

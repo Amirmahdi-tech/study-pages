@@ -1,0 +1,779 @@
+/* A bakelite transport with a turned brass flywheel. */
+.deskHead h1,
+.deskHead > div {
+  background: #1c1916ed;
+  border: 1px solid #9c805d;
+  border-radius: 7px;
+  box-shadow:
+    inset 0 0 0 3px #261d15,
+    inset 0 0 0 4px #9577516b,
+    0 2px 6px #08030170;
+  color: #ffe3ae;
+  min-height: 44px;
+  padding: 0 16px;
+}
+.deskHead h1 i {
+  width: 8px;
+  height: 8px;
+  background: #dda352;
+  border-radius: 100%;
+  box-shadow:
+    0 0 0 2px #15100c,
+    0 0 0 3px #bc986a;
+}
+.deskHead h1 {
+  gap: 12px;
+  font-size: 16px;
+}
+.ticking .deskHead h1 i {
+  background: #89ecc9;
+  box-shadow:
+    0 0 0 2px #15100c,
+    0 0 0 3px #bc986a,
+    0 0 12px #6ff5c080;
+}
+.deskHead > div {
+  padding: 3px 8px;
+  gap: 0;
+}
+.deskHead button,
+.deskHead [data-act='popClock'] {
+  border: none;
+  background: none;
+  color: inherit;
+  backdrop-filter: none;
+  border-radius: 3px;
+  height: 36px;
+}
+.deskHead button:hover {
+  background: #ffe3ae20;
+}
+.deskHead button + button {
+  border-right: 1px solid #b1916544;
+}
+.focusDesk .nowPlaying {
+  padding: 12px 4%;
+  background:
+    repeating-linear-gradient(0deg, #ffffff04 0 1px, transparent 1px 3px), linear-gradient(#263039, #151c25);
+  box-shadow:
+    inset 0 2px 1px #ffdd9c22,
+    inset 0 -2px 4px #070c12;
+  gap: 12px;
+}
+.focusDesk .deskButtons {
+  gap: 10px;
+  display: grid;
+  grid-template-columns: 92px 85px 92px;
+  align-items: end;
+}
+.deskButtons .transportKey,
+.deskClock .compactButtons .transportKey {
+  background: none;
+  border: none;
+  color: #eee1cc;
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  width: 100%;
+  min-height: 0;
+  padding: 0;
+  gap: 7px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.transportKey i {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 42px;
+  height: 42px;
+  color: #f3d8a3;
+  background: radial-gradient(circle at 50% 82%, #454542, #232625 67%);
+  box-shadow:
+    inset 0 2px 1px #908b7e,
+    inset 0 -2px 2px #141110,
+    0 2px 0 2px #06080b,
+    0 2px 0 3px #837863,
+    0 5px 7px #040404a3;
+  transition: transform 0.15s;
+}
+.transportKey[data-act='run'] i {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  background:
+    repeating-conic-gradient(#fff2bf55 0deg 1.6deg, #25120070 1.7deg 3.8deg),
+    conic-gradient(#bea16c, #ffefbc, #744426, #e4b572, #fff2c5, #90532e, #bea16c);
+  box-shadow:
+    0 0 0 3px #120d0a,
+    0 0 0 4px #a28254,
+    0 4px 4px 4px #070b10;
+  color: #3a210e;
+}
+.transportKey[data-act='run'] i:before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border: 1px solid #fce2a1;
+  border-radius: 50%;
+  background: conic-gradient(from 45deg, #ffeab6, #c38847, #f7d391, #f7e2ad, #c58c48, #ffeab6);
+  box-shadow:
+    0 1px 3px #351f0d,
+    inset 0 0 0 2px #a47746;
+}
+.transportKey svg {
+  z-index: 1;
+}
+.transportKey:hover i {
+  filter: brightness(1.14);
+  transform: translateY(-1px);
+}
+.transportKey:active i {
+  transform: translateY(2px) scale(0.96);
+}
+.deskButtons [data-act='run'] span {
+  color: #ffe3a2;
+  font-weight: 800;
+  font-size: 14px;
+}
+.focusDesk .nowPlaying [data-act='mode'] {
+  font-size: 12px;
+  justify-self: center;
+}
+.soundGrille {
+  justify-self: end;
+  width: min(100%, 140px);
+  height: 48px;
+  background: radial-gradient(circle, #090f16 1.7px, transparent 2px) 0 0/8px 8px;
+  filter: drop-shadow(0 1px #ffffff25);
+}
+.focusDesk .lengths {
+  gap: 0;
+  border: 1px solid #81715e;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.focusDesk .lengths button {
+  border: none;
+  border-radius: 0;
+  min-height: 35px;
+  color: #f4eada;
+  background: #252a31;
+  border-inline-start: 1px solid #0b1015;
+}
+.focusDesk .lengths [aria-pressed='true'] {
+  background: #0c141b;
+  color: #ffcf78;
+  box-shadow: inset 0 -3px #dcab58;
+}
+.compactButtons > div {
+  gap: 14px;
+}
+.compactButtons .transportKey[data-act='run'] i {
+  width: 43px;
+  height: 43px;
+}
+.compactButtons .transportKey i {
+  width: 34px;
+  height: 34px;
+}
+.compactButtons .transportKey svg {
+  width: 17px;
+}
+.compactButtons .transportKey[data-act='run'] i:before {
+  inset: 3px;
+}
+@container viewport (max-width:740px) {
+  .deskHead h1 {
+    padding: 0 10px;
+    font-size: 13px;
+    gap: 7px;
+    min-height: 40px;
+  }
+  .deskHead > div {
+    padding: 2px 4px;
+  }
+  .deskHead button,
+  .deskHead [data-act='popClock'] {
+    width: 35px;
+    min-width: 0;
+    padding: 0;
+  }
+  .soundGrille {
+    display: none;
+  }
+  .focusDesk .nowPlaying {
+    display: flex;
+    flex-direction: column-reverse;
+    padding-top: 14px;
+    gap: 6px;
+  }
+  .focusDesk .reading {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    max-width: 100%;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .focusDesk .deskButtons {
+    grid-template-columns: 87px 76px 87px;
+  }
+  .transportKey[data-act='run'] i {
+    width: 56px;
+    height: 56px;
+  }
+}
+/* Registrar's outgoing mail and study window */
+.register .sync {
+  overflow: hidden;
+  padding: 0;
+}
+.dispatch {
+  position: relative;
+  isolation: isolate;
+  background: #f4e9cf;
+  color: #142d43;
+  padding: 22px 6% 20px;
+  overflow: hidden;
+  border-bottom: 4px solid transparent;
+  border-image: repeating-linear-gradient(
+      -52deg,
+      #984333 0 12px,
+      #f5e8cd 12px 22px,
+      #325870 22px 34px,
+      #f5e8cd 34px 44px
+    )
+    4;
+}
+.dispatch:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: repeating-linear-gradient(114deg, transparent 0 2px, #8b683009 2px 3px);
+}
+.register .dispatch h2 {
+  color: #1e3545;
+  font-size: 20px;
+}
+.register .dispatch p {
+  color: #59452d;
+  font-size: 13px;
+  margin: 2px 0;
+  max-width: 68%;
+}
+.register .dispatch .primary {
+  background: #173951;
+  color: #ffedc8;
+  min-height: 37px;
+  border-radius: 5px;
+  width: max-content;
+  font-size: 14px;
+  gap: 13px;
+  padding: 0 14px;
+}
+.dispatch .duo {
+  width: 69%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: end;
+}
+.dispatch .duo .link {
+  color: #743e2f;
+  font-size: 13px;
+}
+.postage {
+  position: absolute;
+  left: 8%;
+  top: 18%;
+  width: 22%;
+  max-width: 100px;
+  transform: rotate(-9deg);
+  filter: drop-shadow(0 2px 2px #734c2640);
+  z-index: -1;
+}
+.postage i {
+  display: block;
+  aspect-ratio: 0.83;
+  background:
+    linear-gradient(transparent, #06214438),
+    url(postcards.webp) 64% 101% / 480% 400%;
+  border: 7px solid #fffcf1;
+  outline: 2px dotted #f4e9cf;
+  outline-offset: -1px;
+  box-shadow: 0 0 0 1px #9b713e70;
+}
+.postage svg {
+  position: absolute;
+  bottom: -8%;
+  width: 135%;
+  left: -15%;
+  transform: rotate(13deg);
+  color: #743524bd;
+}
+.sync .importTools {
+  margin: 0;
+  padding: 5px 6%;
+  gap: 0;
+}
+.register .sync .importTools button {
+  padding: 12px 0;
+  width: 100%;
+  line-height: 1.6;
+  min-height: 55px;
+  gap: 13px;
+}
+.register .sync .importTools button:first-child {
+  border: none;
+}
+.importTools small {
+  display: block;
+  font-weight: 450;
+  font-size: 12px;
+  color: var(--secondary);
+}
+.importTools svg:last-child,
+.termAnchor svg:last-child {
+  margin-inline-start: auto;
+}
+.sync > small:not(:empty) {
+  display: block;
+  padding: 12px 6% 0;
+  margin: 0;
+}
+.termHeader,
+.studyHours,
+.termAnchor {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.termPrefs .termHeader button {
+  margin: 0;
+  min-height: 36px;
+  width: 36px;
+  justify-content: center;
+}
+.studyHours {
+  font-size: 14px;
+  color: var(--secondary);
+  margin: 10px 0;
+}
+.studyHours bdi,
+.studyHours b {
+  color: var(--ink);
+  font-weight: 750;
+}
+.dayMeter {
+  height: 18px;
+  position: relative;
+  background: var(--line);
+  mask: repeating-linear-gradient(
+    90deg,
+    black 0 calc(100% / 48 - 2px),
+    transparent calc(100% / 48 - 2px) calc(100% / 48)
+  );
+}
+.dayMeter i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: linear-gradient(90deg, #b07737, #dfad59, #4d92a3, #465eae);
+}
+.termAnchor {
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  gap: 9px;
+  font-size: 14px;
+  color: var(--accent);
+  width: 100%;
+  margin-top: 15px;
+  padding: 12px 0 0;
+  text-align: start;
+  font-weight: 700;
+}
+.register .termPrefs > a {
+  font-size: 14px;
+  margin-top: 5px;
+}
+/* 24 equal hourly bins, local time in Tehran. */
+.rhythm strong {
+  display: block;
+  font-size: 23px;
+  margin-top: 8px;
+}
+.hourBars,
+.hourTicks,
+.rhythm details > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 4px;
+}
+.hourBars {
+  height: 67px;
+  margin-top: 16px;
+  background: repeating-linear-gradient(0deg, transparent 0 21px, var(--line) 21px 22px);
+}
+.hourBars i {
+  flex: 1;
+  background: var(--secondary);
+  border-radius: 3px 3px 0 0;
+}
+.hourBars .ink {
+  background: #4097a1;
+}
+.hourBars .peak {
+  background: #d9982e;
+}
+.hourTicks,
+.rhythm p,
+.rhythm summary,
+.rhythm details > div {
+  font-size: 13px;
+  color: var(--secondary);
+  margin: 5px 0;
+}
+.rhythm summary {
+  cursor: pointer;
+}
+.rhythm .link {
+  font-size: 14px;
+  text-align: start;
+}
+.recovery:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 9px;
+  width: 100%;
+  font-size: 14px;
+  color: var(--ink);
+  background: var(--soft);
+  padding: 10px 13px;
+  margin: 12px auto;
+}
+.recovery svg {
+  color: var(--accent);
+}
+.recovery span {
+  font-size: 12px;
+  color: var(--secondary);
+}
+.recovery svg:last-child {
+  margin-inline-start: auto;
+}
+dialog form .rescueItem {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  padding: 12px 0;
+}
+.rescueItem input {
+  width: 19px;
+  height: 19px;
+  accent-color: var(--accent);
+}
+.rescueItem output {
+  font-size: 13px;
+  max-width: 110px;
+  color: var(--accent);
+}
+.rescueItem b,
+.rescueItem small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.rescueCount {
+  font-size: 14px;
+  color: var(--secondary);
+}
+.compactButtons > div {
+  display: grid;
+  grid-template-columns: 46px 38px;
+  justify-content: center;
+  gap: 10px;
+}
+.deskClock .compactButtons {
+  min-width: 98px;
+}
+.archiveCaption [data-act='jacket'] {
+  margin-inline-start: auto;
+}
+.archiveCaption [data-act='jacket'][hidden],
+.orbitTools[hidden],
+.recovery[hidden] {
+  display: none;
+}
+.cabinet.viewing .bookSelector button:before {
+  display: none;
+}
+.viewing canvas {
+  cursor: grab;
+  touch-action: none;
+}
+.viewing canvas:active {
+  cursor: grabbing;
+}
+.orbitTools {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  background: #28221f;
+  color: #edddbf;
+  font-size: 13px;
+}
+.orbitTools button {
+  border-radius: 0;
+  width: 45px;
+  color: #ffda91;
+}
+.orbitTools button:hover {
+  background: #ffffff13;
+}
+@container viewport (max-width:650px) {
+  .archiveCaption:has([data-act='jacket']:not([hidden])) > span {
+    width: 100%;
+    text-align: center;
+  }
+  .archiveCaption [data-act='jacket'] {
+    margin: 0;
+  }
+  .cabinet.viewing {
+    padding-top: 15%;
+  }
+  .viewing .bookWell {
+    transform: scale(1.53);
+    margin-bottom: 15%;
+  }
+}
+@container viewport (max-width:650px) {
+  .cabinet:not(.viewing, .unbound) {
+    --bw: 150%;
+  }
+  .cabinet .bookSelector.chart {
+    width: 94%;
+  }
+}
+.cabinet:not(.viewing, .unbound):has(.rendered) .bookSelector {
+  width: calc(var(--bw) * 0.602);
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+.cabinet:not(.viewing, .unbound):has(.rendered) .bookSelector [aria-pressed='true'] {
+  grid-column: span 2;
+}
+@container viewport (max-width:410px) {
+  .bookSelector button {
+    font-size: clamp(8px, 2.42cqw, 11px);
+  }
+}
+.schedule .planTools {
+  border-block: 1px solid var(--line);
+  gap: 3px;
+  padding-block: 4px;
+  justify-content: space-between;
+}
+.schedule .planTools button {
+  background: transparent;
+  font-weight: 650;
+  gap: 6px;
+  padding: 0 7px;
+}
+.schedule .planTools button:hover {
+  background: var(--soft);
+}
+.schedule .planTools .prefButton {
+  margin: 0;
+}
+.schedule .dayRibbon {
+  background: none;
+  padding-inline: 0;
+}
+.schedule .timeScale span {
+  height: 10px;
+  mask: repeating-linear-gradient(
+    to right,
+    black 0 calc(100% / 62 - 1.4px),
+    transparent calc(100% / 62 - 1.4px) calc(100% / 62)
+  );
+}
+.schedule .timeScale i {
+  border-radius: 1px;
+  background: #239a88;
+}
+.schedule .week button:not([aria-pressed='true']) {
+  background: none;
+  border-radius: 5px;
+}
+.schedule .week button:hover:not([aria-pressed='true']) {
+  background: var(--soft);
+}
+.schedule .week {
+  margin: 15px 0 5px;
+}
+.schedule .week [aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--surface);
+  border-radius: 5px;
+  box-shadow: 0 2px 0 #cc954f;
+}
+.schedule .week [aria-pressed='true'] span {
+  color: inherit;
+}
+:is(.schedule, .campusCard) .eventRow .eventTime {
+  background: transparent;
+  color: var(--ink);
+  border-radius: 0;
+  border-inline-start: 3px solid #4b8bae;
+  justify-items: start;
+  padding: 1px 9px;
+  font-weight: 720;
+}
+:is(.schedule, .campusCard) .eventRow.exam .eventTime {
+  border-color: #ce6868;
+}
+:is(.schedule, .campusCard) .eventRow.due .eventTime {
+  border-color: #d79539;
+}
+:is(.schedule, .campusCard) .eventRow.note .eventTime {
+  border-color: #2d9a85;
+}
+.eventRow .eventTime small {
+  color: var(--secondary);
+}
+@container viewport (max-width:540px) {
+  .schedule .planTools button {
+    font-size: clamp(11px, 3.3cqw, 14px);
+    padding: 0 3px;
+    min-width: 0;
+  }
+  .schedule .planTools .prefButton {
+    width: 30px;
+    min-width: 28px;
+  }
+  .schedule .planTools button:not(.prefButton) svg {
+    display: none;
+  }
+  .recovery:not([hidden]) {
+    font-size: 13px;
+    gap: 6px;
+    padding-inline: 8px;
+  }
+  .recovery span {
+    font-size: 11px;
+  }
+}
+.summary .progressLedger {
+  display: flex;
+  gap: 3px;
+  height: 12px;
+  margin: 15px 0 8px;
+}
+.progressLedger i {
+  background: var(--line);
+  border-radius: 2px;
+  min-width: 0;
+}
+.progressLedger i.complete {
+  background: #259382;
+}
+.summary .sectionHead b {
+  font-size: 14px;
+}
+.summary .ledgerLine {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  gap: 8px;
+}
+.ledgerLine span {
+  color: var(--secondary);
+}
+@container viewport (max-width:370px) {
+  .dispatch p {
+    font-size: 12px;
+  }
+  .register .dispatch .primary {
+    padding-inline: 10px;
+  }
+  .recovery svg:last-child {
+    display: none;
+  }
+}
+.task .taskMark {
+  color: var(--secondary);
+  align-self: stretch;
+  display: grid;
+  place-items: center;
+}
+.task .taskMark svg {
+  width: 19px;
+  height: 19px;
+}
+.task [role='checkbox'] span {
+  border-radius: 5px;
+  border: 1.5px solid var(--secondary);
+}
+.task [data-act='startTask'] {
+  border: 0;
+  background: none;
+  border-radius: 6px;
+}
+.schedule > .addRow {
+  border: none;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  justify-content: start;
+  margin-top: 5px;
+  padding: 10px 0 0;
+}
+.sunHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.gnomon {
+  width: 72px;
+  color: #a06a2d;
+}
+.dark .gnomon {
+  color: #e3b879;
+}
+.rhythm .sunHeader strong {
+  font-size: 20px;
+}
+.rhythm details[open] {
+  border-block: 1px solid var(--line);
+  margin-block: 12px;
+  padding-block: 8px;
+}
+.rhythm .hourBars i {
+  border-radius: 1px;
+}
+@container viewport (max-width:400px) {
+  .gnomon {
+    width: 58px;
+  }
+  .rhythm .sunHeader strong {
+    font-size: 17px;
+  }
+  .task .taskMark {
+    display: none;
+  }
+  .deskButtons .transportKey[data-act='mode'] {
+    font-size: 11px;
+  }
+}
+
+.focusDesk .deskHead button:hover,
+.orbitTools button:hover,
+.archiveCaption button:hover {
+  color: #fff9e6;
+  background-color: #fff2d121;
+}

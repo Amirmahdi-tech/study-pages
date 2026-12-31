@@ -38,15 +38,23 @@ export function createSync(api, button) {
     try {
       local = !!localStorage.getItem('uni_schedule_db')
     } catch {}
-    return `<section class="panel sync"><h2>${icon('sync')}دریافت برنامه</h2>
- <p>${connection ? 'اتصال به ربات فردوسی' : 'ورود کلاس‌ها و مهلت‌ها از ربات فردوسی'}</p>
- ${syncTime ? `<small>آخرین دریافت کلاس‌ها در ربات · ${safe(syncTime)}</small>` : ''}
+    const tool = (action, iconName, title, info) =>
+      button(
+        action,
+        icon(iconName, 20) + '<span>' + title + '<small>' + info + '</small></span>' + icon('next', 16),
+      )
+    return `<section class="panel sync">
+ <div class="dispatch">
+ <div class="postage" aria-hidden="true"><i></i><svg viewBox="0 0 118 60"><g fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="86" cy="30" r="27"/><circle cx="86" cy="30" r="22"/><path d="M68 20h36M68 40h36M69 31h33M2 21Q15 10 32 21T62 21 M2 29Q15 18 32 29T62 29 M2 37Q15 26 32 37T62 37"/></g></svg></div>
+ <h2>دریافت برنامه</h2><p>${connection ? 'ربات فردوسی متصله' : 'کلاس‌ها و مهلت‌های فردوسی'}</p>
+ ${connection ? `<div class="duo">${button('refresh', 'به‌روزرسانی', '', 'primary')}${button('disconnect', 'قطع اتصال')}</div>` : button('link', 'اتصال به ربات ' + icon('next', 15), '', 'primary')}
+ </div>
+ ${syncTime ? `<small>آخرین دریافت ربات · ${safe(syncTime)}</small>` : ''}
  <small class="syncStatus" role="status">${safe(status)}</small>
- ${connection ? `<div class="duo">${button('refresh', 'به‌روزرسانی', '', 'primary')}${button('disconnect', 'قطع اتصال')}</div>` : button('link', 'اتصال به ربات', '', 'primary')}
  <div class="importTools">
- ${button('file', icon('book', 18) + 'ورود فایل UniSchedule یا پشتیبان')}
- ${local ? button('local', 'دریافت ترم فعال از همین مرورگر') : ''}
- ${button('data', icon('settings', 18) + 'پشتیبان و انتقال داده')}
+ ${tool('file', 'upload', 'ورود فایل', 'UniSchedule یا نسخهٔ پشتیبان')}
+ ${local ? tool('local', 'book', 'دریافت ترم فعال', 'از همین مرورگر') : ''}
+ ${tool('data', 'library', 'پشتیبان و انتقال', 'ذخیره و بازیابی برنامه')}
  </div></section>`
   }
   function message(value) {

@@ -254,7 +254,14 @@ const fum = {
       assert.equal(await p.locator('.chart .bloomed').count(), 1)
       assert.equal(await p.locator('.cabinet .chart button').count(), 7)
       const webgl = await p.evaluate(() => !!document.createElement('canvas').getContext('webgl2'))
-      if (webgl) await p.waitForSelector('.bookWell.rendered canvas')
+      if (webgl) {
+        await p.waitForSelector('.bookWell.rendered canvas')
+        await act('jacket')
+        await p.waitForSelector('.viewing .orbitTools')
+        await act('spin')
+        await p.keyboard.press('Escape')
+        assert.equal(await p.getAttribute('[data-act=jacket]', 'aria-pressed'), 'false')
+      }
       await act('unbind')
       assert.equal(await p.locator('.cabinet.unbound').count(), 1)
       if (!webgl) await p.waitForSelector('.flatSpread')
