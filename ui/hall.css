@@ -1,0 +1,556 @@
+/* A shared reading counter, scaled by seat width rather than the window. */
+nav a.seated::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 100%;
+  position: absolute;
+  right: 0;
+  top: 19%;
+  background: #129976;
+  box-shadow: 0 0 0 2px var(--surface);
+}
+@container viewport (min-width:876px) {
+  .bar nav {
+    gap: clamp(12px, 1.5cqw, 25px);
+  }
+}
+@container viewport (min-width:876px) and (max-width:1160px) {
+  .bar nav a {
+    font-size: 14px;
+    gap: 5px;
+  }
+  .bar nav {
+    gap: 12px;
+  }
+  .bar .tools {
+    gap: 3px;
+  }
+}
+@container viewport (min-width:876px) and (max-width:1005px) {
+  .bar nav a svg {
+    display: none;
+  }
+}
+@container viewport (max-width:875px) {
+  .bar nav {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+}
+@container viewport (min-width:621px) and (max-width:755px) {
+  .bar nav a {
+    flex-direction: column;
+  }
+}
+@container viewport (max-width:400px) {
+  .bar nav a {
+    font-size: clamp(9px, 2.63cqw, 11px);
+    white-space: nowrap;
+  }
+}
+.toHall {
+  width: 100%;
+  padding: 15px;
+  color: var(--accent);
+  font-weight: 720;
+}
+.hallPage {
+  container: hall / inline-size;
+}
+.hallTop,
+.hallTop > div,
+.hallControls,
+.hallControls > div,
+.readerInfo,
+.hallRound > div {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.hallTop,
+.hallControls {
+  justify-content: space-between;
+}
+.hallTop {
+  margin: 0 3px 17px;
+}
+.hallTop h1 {
+  font-size: 27px;
+  font-weight: 880;
+}
+.hallTop p,
+.hallPeople .sectionHead button,
+.roster small {
+  font-size: 14px;
+  color: var(--secondary);
+}
+.hallTop button {
+  font-size: 14px;
+  font-weight: 710;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 5px 14px;
+  min-height: 41px;
+  box-shadow: var(--shade);
+}
+.readingHall {
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: 0 9px 26px #2318101a;
+  background: #130f0d;
+  color: #ffebcb;
+}
+.hallStage {
+  --seat: 33.333cqw;
+  position: relative;
+  height: calc(40cqw + 54px);
+  isolation: isolate;
+  background: linear-gradient(#17130f 65%, #4f2a17 73%, #291709 90%, #1a0e0b 100%);
+  overflow: hidden;
+  touch-action: pan-y;
+}
+.hallWindow {
+  position: absolute;
+  inset: 0 0 calc(var(--seat) * 0.26 + 54px);
+  background: #11284a url(reading-room.webp) center 36%/100% 100% no-repeat;
+  box-shadow: inset 0 -35px 45px #10070066;
+}
+.lamps {
+  position: absolute;
+  bottom: 50px;
+  width: 100%;
+  height: calc(var(--seat) * 0.66667);
+  pointer-events: none;
+  direction: ltr;
+}
+.lamps canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.hallSeats {
+  position: absolute;
+  display: flex;
+  inset: 36% 0 0;
+}
+.place {
+  min-width: 0;
+  flex: 1;
+  border-radius: 0;
+  align-items: end;
+  padding-bottom: 12px;
+}
+.place:active {
+  transform: none;
+}
+.place:focus-visible {
+  outline: none;
+}
+.brassTag {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border-radius: 7px;
+  min-height: 54px;
+  max-width: 88%;
+  min-width: 54%;
+  padding: 4px 17px;
+  font-size: 15px;
+  line-height: 1.45;
+  font-weight: 760;
+  position: relative;
+  color: #ffdd9e;
+  border: 1px solid #c99253;
+  background: linear-gradient(145deg, #583825, #321f19 65%);
+  box-shadow:
+    0 3px 5px #000b,
+    inset 0 0 0 3px #2e1b11,
+    inset 0 0 0 4px #d8aa6866;
+  transition:
+    transform 0.24s,
+    color 0.2s;
+}
+.brassTag:before,
+.brassTag:after {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #ffe4a3, #7b421c);
+  position: absolute;
+  top: 45%;
+  box-shadow: 0 1px 2px #110701;
+}
+.brassTag:before {
+  left: 8px;
+}
+.brassTag:after {
+  right: 8px;
+}
+.brassTag span:not(.portrait),
+.roster button span:last-of-type {
+  min-width: 0;
+  text-align: right;
+}
+.brassTag b,
+.brassTag small,
+.roster small,
+.roster strong,
+.hallControls small,
+.hallControls b {
+  display: block;
+}
+.brassTag b,
+.roster strong {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.brassTag small {
+  font-size: 12px;
+  font-weight: 570;
+  color: #fae9cb;
+}
+.brassTag bdi,
+.roster bdi {
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+  padding-right: 4px;
+}
+.brassTag .portrait {
+  width: 33px;
+}
+.seat-reading .brassTag {
+  background: linear-gradient(150deg, #165049, #102521);
+  box-shadow:
+    0 3px 6px #100903,
+    inset 0 0 0 3px #142c27,
+    inset 0 0 0 4px #c9a972ab;
+}
+.place:focus-visible .brassTag,
+.place:enabled:hover .brassTag {
+  outline: 2px solid #ffe197;
+  outline-offset: 2px;
+  transform: translateY(-3px);
+}
+.place:disabled {
+  cursor: default;
+}
+.sail {
+  position: absolute;
+  top: 39%;
+  width: 40px;
+  height: 48px;
+  border: 1px solid #ffe1a655;
+  color: #ffedc9;
+  background: #130d0bd9;
+}
+.sail.right {
+  right: 12px;
+}
+.sail.left {
+  left: 12px;
+}
+.sail:hover {
+  background: #523525;
+}
+.tableIndex {
+  display: flex;
+  gap: 4px;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(#26150f, #1a0f0a);
+  border-top: 1px solid #6f4327;
+  border-bottom: 1px solid #875332;
+  padding: 6px 0;
+}
+.tableIndex button {
+  border-radius: 6px;
+  color: #cca987;
+  font-size: 14px;
+  position: relative;
+  min-height: 32px;
+}
+.tableIndex [aria-pressed='true'],
+.tableIndex button:hover {
+  color: #fff0c9;
+  background: #603a24;
+}
+.tableIndex button:is(.seat-reading, .seat-ready, .seat-rest, .seat-pause):after {
+  content: '';
+  border-radius: 100%;
+  width: 5px;
+  height: 5px;
+  position: absolute;
+  background: #ffc976;
+  bottom: 1px;
+}
+.tableIndex button.seat-reading:after {
+  background: #7ff5cf;
+}
+.hallControls {
+  background: #12232c;
+  padding: 17px 26px;
+  min-height: 87px;
+  gap: 12px;
+}
+.hallControls > div {
+  gap: 13px;
+}
+.hallControls small {
+  color: #c3d5dc;
+  font-size: 14px;
+}
+.hallControls button,
+.hallControls a {
+  padding: 7px 13px;
+  font-size: 15px;
+  min-height: 42px;
+  border-radius: 10px;
+  font-weight: 700;
+}
+.hallControls button:hover,
+.hallControls a:hover {
+  background: #ffffff14;
+}
+.hallControls > button:last-child,
+.hallKeys button:last-child {
+  background: #ffe0a4;
+  color: #291a09;
+  padding-inline: 19px;
+}
+.hallControls > button:last-child:hover,
+.hallKeys button:last-child:hover {
+  background: #ffedc7;
+}
+.hallControls time {
+  font: 700 33px/1.2 Vazir;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 1px;
+}
+.hallControls .myPlace {
+  padding: 0;
+  text-align: right;
+}
+.hallKeys button[data-act='settings'] {
+  padding-inline: 6px;
+}
+.hallRound > div {
+  background: #12232c;
+  padding: 16px 22px;
+  min-height: 86px;
+  font-size: 15px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.hallRound .link {
+  margin-right: auto;
+  background: #ffdf9c;
+  color: #291a09;
+  padding: 5px 15px;
+  border-radius: 10px;
+}
+.hallControls:empty {
+  display: none;
+}
+.lamps {
+  display: flex;
+}
+.lamps i {
+  flex: 1;
+  background: url(desk-still.webp) 50% 50%/300% 100%;
+}
+.lamps .still-empty {
+  background-position: 100% 50%;
+}
+.lamps .still-reading {
+  background-position: 0% 50%;
+}
+.hallPeople {
+  margin-top: 24px;
+}
+.roster {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 25px;
+}
+.roster button {
+  border-radius: 0;
+  border-bottom: 1px solid var(--line);
+  padding: 12px 2px;
+  gap: 12px;
+  justify-content: start;
+  text-align: right;
+}
+.roster svg {
+  margin-right: auto;
+  color: var(--secondary);
+}
+.roster button:hover,
+.hallPeople button:hover,
+.hallTop button:hover {
+  color: var(--accent);
+}
+.paperFlight {
+  position: absolute;
+  pointer-events: none;
+  color: #fff2c8;
+  filter: drop-shadow(0 3px 3px #0005);
+}
+.paperFlight svg {
+  fill: #e9d0a1;
+  stroke: #fff8e4;
+}
+#hallLink {
+  margin: 14px 0 4px;
+}
+.readerInfo {
+  margin-bottom: 14px;
+}
+#cheer {
+  margin-top: 15px;
+}
+#aliasError:empty {
+  display: none;
+}
+@container hall (max-width:870px) {
+  .hallControls {
+    padding: 14px 16px;
+  }
+  .hallControls > div {
+    gap: 8px;
+  }
+  .hallControls small,
+  .hallControls button {
+    font-size: 13px;
+  }
+  .roster {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .hallTop {
+    gap: 8px;
+  }
+  .hallTop > div {
+    gap: 6px;
+  }
+  .hallTop h1 {
+    font-size: 23px;
+  }
+  .hallTop p {
+    font-size: 13px;
+  }
+  .hallKeys button {
+    padding-inline: 7px;
+  }
+  .brassTag {
+    font-size: 14px;
+    gap: 6px;
+    max-width: 94%;
+  }
+}
+@container hall (max-width:609.99px) {
+  .hallTop > div {
+    display: block;
+  }
+  .hallTop button {
+    padding: 4px 9px;
+    font-size: 13px;
+    gap: 5px;
+  }
+  .hallTop {
+    margin-inline: 0;
+    margin-bottom: 12px;
+  }
+  .hallTop h1 {
+    font-size: 22px;
+  }
+  .hallStage {
+    --seat: min(100cqw, 440px);
+    height: calc(var(--seat) * 0.99 + 48px);
+  }
+  .hallWindow {
+    background-size: cover;
+    background-position: 50% top;
+  }
+  .hallControls {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 13px;
+    padding: 14px;
+  }
+  .hallControls > div:has(time),
+  .hallKeys {
+    justify-content: space-between;
+  }
+  .hallControls b {
+    font-size: 15px;
+  }
+  .hallKeys button:last-child {
+    flex: auto;
+    padding-inline: 8px;
+  }
+  .sail {
+    width: 34px;
+    min-width: 34px;
+    height: 41px;
+    top: 32%;
+  }
+  .sail.right {
+    right: 8px;
+  }
+  .sail.left {
+    left: 8px;
+  }
+  .tableIndex {
+    gap: 0;
+    padding: 4px;
+  }
+  .tableIndex button {
+    min-width: 0;
+    width: 8.33%;
+    font-size: 13px;
+  }
+  .brassTag {
+    min-width: 54%;
+    font-size: 16px;
+  }
+  .roster {
+    grid-template-columns: 1fr;
+  }
+  .hallRound > div {
+    font-size: 14px;
+    padding: 10px;
+  }
+  .hallRound > div svg {
+    display: none;
+  }
+}
+@container hall (max-width:345px) {
+  .hallTop p {
+    font-size: 11px;
+  }
+  .hallTop button {
+    font-size: 12px;
+    padding: 4px 7px;
+  }
+  .hallControls small {
+    font-size: 12px;
+  }
+  .hallKeys button,
+  .hallKeys {
+    gap: 4px;
+  }
+}
+.brassTag i {
+  display: none;
+}
+:is(.seat-reading, .seat-pause) .brassTag i {
+  display: block;
+  position: absolute;
+  bottom: 2px;
+  inset-inline: 6px;
+  height: 2px;
+  background: linear-gradient(to left, #99fada var(--progress, 0%), transparent 0);
+}

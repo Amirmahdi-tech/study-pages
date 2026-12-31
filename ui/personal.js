@@ -50,18 +50,20 @@ export function readPersonal(data) {
 }
 export function logFocus(state) {
   const { id, end, started, spans } = state.timer
-  const title = state.tasks.find((t) => t.id === id)?.title || 'تمرکز آزاد'
+  const min = state.timer.groupMinutes || state.focus
+  const title =
+    state.tasks.find((t) => t.id === id)?.title || (state.timer.groupMinutes ? 'مطالعهٔ گروهی' : 'تمرکز آزاد')
   state.sessions = [
     ...(state.sessions || []),
     {
       title,
       end,
-      min: state.focus,
+      min,
       ...(started && spans?.length ? { spans: [...spans, [started, end]] } : {}),
     },
   ].slice(-60)
   const date = atTehran(new Date(end)).day
-  state.log[date] = (state.log[date] || 0) + state.focus
+  state.log[date] = (state.log[date] || 0) + min
 }
 
 const milestones = [1, 3, 7, 14, 30, 60]

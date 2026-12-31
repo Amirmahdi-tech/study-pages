@@ -729,6 +729,7 @@ dialog strong {
   }
   button:not(
       .taskBody,
+      .readingHall button,
       .primary,
       .transportKey,
       .deskHead button,

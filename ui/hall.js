@@ -1,0 +1,514 @@
+// A link-only room keeps its identifier in the fragment, out of page requests.
+export const hallRoute = () => /^#hall(?:\/[a-f0-9]{32})?$/.test(location.hash)
+const status = { ready: 'پشت میز', reading: 'در حال مطالعه', pause: 'مکث', rest: 'استراحت' }
+const errors = {
+  taken: 'این صندلی همین الان پر شد. یکی دیگه رو انتخاب کن.',
+  invalid: 'نام مستعار معتبر نیست.',
+  gone: 'هم‌درس از این صندلی رفته.',
+  slow: 'کمی صبر کن و دوباره امتحان کن.',
+  busy: 'وضعیت قرار تغییر کرده.',
+}
+const labels = [
+  'آبان',
+  'سپیدار',
+  'باران',
+  'مهتاب',
+  'سرو',
+  'شب‌بو',
+  'دریا',
+  'بهار',
+  'نارون',
+  'افرا',
+  'برف',
+  'پاییز',
+]
+const places = Array.from({ length: 12 }, (_, i) => i + 1)
+const motion = () =>
+  !document.documentElement.classList.contains('quiet') &&
+  !matchMedia('(prefers-reduced-motion: reduce)').matches
+const socketBase = () =>
+  document.querySelector('meta[name="hall-server"]')?.content ||
+  (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host
+
+export function createHall(api, face, clock, begin) {
+  const { $, fa, icon, safe, notify, modal } = api
+  let room = 'public',
+    visible = false,
+    member,
+    users = [],
+    round,
+    offset = 0,
+    ready = false,
+    waiting = false
+  let socket,
+    retry,
+    retries = 0,
+    sent = '',
+    pending,
+    scene,
+    loading = false,
+    observer,
+    columns = 3,
+    first = 1,
+    point,
+    consent
+  const now = () => Date.now() + offset
+  const at = (n) => users.find((m) => m.seat === n)
+  const mode = () =>
+    api.state.timer?.break
+      ? 'rest'
+      : api.state.timer?.end
+        ? 'reading'
+        : api.state.timer?.remaining
+          ? 'pause'
+          : 'ready'
+  const duration = () =>
+    api.state.timer?.break ? api.state.rest : api.state.timer?.groupMinutes || api.state.focus
+  const signature = () =>
+    JSON.stringify([api.state.timer?.end, api.state.timer?.remaining, mode(), duration()])
+  function timer() {
+    const t = api.state.timer
+    const left = t?.end ? t.end - Date.now() : (t?.remaining || 0) * 1000
+    return { mode: mode(), minutes: duration(), left: Math.max(0, Math.min(duration() * 60000, left)) }
+  }
+  const send = (data) => {
+    if (!socket || socket.readyState !== WebSocket.OPEN) {
+      notify('اتصال به سالن برقرار نیست.')
+      return false
+    }
+    socket.send(JSON.stringify(data))
+    return true
+  }
+  function join(record) {
+    if (pending) return
+    if (send({ type: 'join', ...record, ...timer() })) {
+      pending = record
+      sent = signature()
+    }
+  }
+  function disconnect() {
+    clearTimeout(retry)
+    if (socket) {
+      socket.onclose = socket.onmessage = null
+      socket.close()
+      socket = null
+    }
+    ready = waiting = false
+    users = []
+    pending = round = consent = null
+  }
+  function connect() {
+    if (socket || (!visible && !member)) return
+    clearTimeout(retry)
+    waiting = true
+    function lost() {
+      disconnect()
+      refresh()
+      if (visible || member) retry = setTimeout(connect, Math.min(30000, 2000 * 2 ** retries++))
+    }
+    try {
+      socket = new WebSocket(socketBase() + '/reading/' + room)
+    } catch {
+      return lost()
+    }
+    socket.onclose = lost
+    socket.onmessage = ({ data }) => {
+      const event = JSON.parse(data)
+      switch (event.type) {
+        case 'roster': {
+          const reconnect = !ready && member
+          ready = true
+          waiting = false
+          retries = 0
+          offset = event.now - Date.now()
+          users = event.users
+          if ($('#cheer') && $('#cheer').dataset.reader !== at(+$('#cheer').dataset.seat)?.name)
+            $('dialog').close()
+          round = event.round
+          if (reconnect) join(member)
+          if (event.mine && !pending && !member) send({ type: 'leave' })
+          if (event.mine && pending && pending.seat === event.mine) {
+            member = pending
+            pending = null
+            reveal(member.seat)
+          }
+          if (round && consent && !consent.start && at(event.mine)?.accepted) consent = round
+          refresh()
+          break
+        }
+        case 'error':
+          if (pending && !event.mine) {
+            member = null
+            if (!visible) disconnect()
+          }
+          pending = null
+          if (event.reason === 'busy' || (event.reason === 'slow' && !round)) consent = null
+          notify(errors[event.reason] || 'دوباره امتحان کن.')
+          refresh()
+          break
+        case 'expired':
+          member = consent = null
+          notify('صندلی بعد از ۱۵ دقیقه بی‌فعالیتی آزاد شد.')
+          if (!visible) disconnect()
+          refresh()
+          break
+        case 'begin':
+          if (
+            consent &&
+            member &&
+            event.minutes === consent.minutes &&
+            (!consent.start || event.start === consent.start) &&
+            mode() === 'ready'
+          ) {
+            consent = null
+            begin(event.minutes, Math.min(Date.now(), event.start - offset))
+            notify('قرار مطالعه شروع شد.')
+          }
+          break
+        case 'cheer':
+          notify(event.name + ' برات یک موشک کاغذی فرستاد. خسته نباشی!')
+          fly()
+          break
+        case 'sent':
+          notify('موشک تشویق رسید!')
+          fly()
+      }
+    }
+  }
+  function fly() {
+    if (!visible || !motion()) return
+    const plane = document.createElement('span')
+    plane.className = 'paperFlight'
+    plane.innerHTML = icon('send', 35)
+    $('.hallStage').append(plane)
+    plane.animate(
+      [
+        { left: '-8%', bottom: '8%', rotate: '32deg' },
+        { left: '45%', bottom: '60%', rotate: '57deg' },
+        { left: '106%', bottom: '74%', rotate: '10deg' },
+      ],
+      { duration: 1900, easing: 'ease-in-out' },
+    ).onfinish = () => plane.remove()
+  }
+  function reveal(n) {
+    first = n - ((n - 1) % columns)
+  }
+  function view() {
+    return `<section class="hallTop"><div><h1>قرائت‌خانه</h1><p id="hallStatus" role="status"></p></div>
+    <button data-act="h-invite">${icon('send', 18)} دعوت از دوست</button></section>
+    <section class="readingHall">
+    <div class="hallStage">
+      <div class="hallWindow"></div><div class="lamps"></div>
+      <div class="hallSeats"></div>
+      <button class="sail right" data-act="h-scroll" data-id="-1" aria-label="صندلی‌های قبلی">${icon('prev')}</button>
+      <button class="sail left" data-act="h-scroll" data-id="1" aria-label="صندلی‌های بعدی">${icon('next')}</button>
+    </div>
+    <div class="tableIndex" role="group" aria-label="نمای صندلی‌ها"></div>
+    <div class="hallRound" role="status"></div><div class="hallControls"></div></section>
+    <section class="hallPeople"></section>`
+  }
+  function attach(active) {
+    visible = active
+    observer?.disconnect()
+    if (active) {
+      const destination = location.hash.split('/')[1] || 'public'
+      if (room !== destination) {
+        disconnect()
+        member = null
+        room = destination
+        first = 1
+      }
+      const stage = $('.hallStage')
+      const size = () => {
+        const count = stage.clientWidth < 610 ? 1 : 3
+        if (columns !== count) {
+          columns = count
+          reveal(member?.seat || first)
+          refresh()
+        }
+      }
+      size()
+      observer = new ResizeObserver(size)
+      observer.observe(stage)
+      stage.ontouchstart = (e) => (point = e.touches[0])
+      stage.ontouchend = (e) => {
+        if (!point) return
+        const dx = e.changedTouches[0].clientX - point.clientX
+        if (Math.abs(dx) > 52 && Math.abs(e.changedTouches[0].clientY - point.clientY) < 40)
+          scroll(dx > 0 ? 1 : -1)
+        point = null
+      }
+      if (!scene && !loading) {
+        loading = true
+        import('./desks.js')
+          .then(({ desks }) => {
+            if (visible) {
+              scene = desks()
+              refresh()
+            }
+          })
+          .catch(() => {})
+          .finally(() => (loading = false))
+      }
+      if (scene) scene.mount(stage)
+      connect()
+    } else {
+      scene?.dispose()
+      scene = null
+      if (!member) disconnect()
+    }
+    if ((member || pending) && ready && sent !== signature()) {
+      sent = signature()
+      if (mode() !== 'ready') consent = null
+      send({ type: 'clock', ...timer() })
+    }
+    refresh()
+  }
+  function update(selector, content) {
+    const box = $(selector)
+    const focus = box.contains(document.activeElement) && document.activeElement.dataset
+    if (box._content === content) return
+    box._content = content
+    box.innerHTML = content
+    if (focus?.act)
+      box
+        .querySelector(`[data-act="${focus.act}"]${focus.id ? '[data-id="' + focus.id + '"]' : ''}`)
+        ?.focus({ preventScroll: true })
+  }
+  function refresh() {
+    const link = $('nav [href^="#hall"]')
+    link.href = room === 'public' ? '#hall' : '#hall/' + room
+    link.classList.toggle('seated', !!member && ready)
+    document.querySelectorAll('.toHall').forEach((a) => (a.href = link.href))
+    if (!visible) return
+    const occupied = users.filter((m) => m.mode === 'reading').length
+    update(
+      '#hallStatus',
+      `${room === 'public' ? 'سالن عمومی' : 'سالن با لینک'} · ${ready ? (users.length ? fa(users.length) + ' نفر · ' + fa(occupied) + ' در حال مطالعه' : 'هر ۱۲ صندلی آزاده') : waiting ? 'در حال اتصال…' : 'ارتباط قطع شده'}`,
+    )
+    const seats = places.slice(first - 1, first + columns - 1)
+    const stage = $('.hallStage')
+    if (scene) {
+      scene.mount(stage)
+      scene.show(
+        seats.map((n) => ({ n, mode: at(n)?.mode })),
+        motion(),
+      )
+    }
+    update(
+      '.hallSeats',
+      seats
+        .map((n) => {
+          const m = at(n)
+          return `<button data-act="h-seat" data-id="${n}" class="place seat-${m?.mode || ''}" ${ready ? '' : 'disabled'}>
+      <span class="brassTag"><i aria-hidden="true"></i>${m ? face(m.face) + `<span><b>${safe(m.name)}${member?.seat === n ? ' (تو)' : ''}</b><small>${status[m.mode]} <bdi data-elapsed="${n}"></bdi></small></span>` : (ready ? icon(member ? 'pin' : 'plus', 18) : '') + 'صندلی ' + fa(n)}</span></button>`
+        })
+        .join(''),
+    )
+    update(
+      '.tableIndex',
+      places
+        .map(
+          (n) =>
+            `<button data-act="h-reveal" data-id="${n}" aria-label="صندلی ${fa(n)}، ${status[at(n)?.mode] || 'خالی'}" aria-pressed="${seats.includes(n)}" class="seat-${at(n)?.mode || ''}">${fa(n)}</button>`,
+        )
+        .join(''),
+    )
+    if (!scene)
+      update(
+        '.lamps',
+        seats
+          .map((n) => `<i class="still-${at(n)?.mode || 'empty'}"></i>`)
+          .reverse()
+          .join(''),
+      )
+    controls()
+    const self = at(member?.seat)
+    const idle = mode() === 'ready'
+    update(
+      '.hallRound',
+      round
+        ? `<div>${icon('hall')}<strong>قرار ${fa(round.minutes)} دقیقه‌ای · <bdi data-count></bdi></strong> <span>${fa(users.filter((m) => m.accepted).length)} نفر آماده</span>
+    ${self && idle ? `<button class="link" data-act="h-accept" data-id="${round.start}">${self.accepted ? 'انصراف' : 'من هم هستم'}</button>` : !self ? 'اول یک صندلی بگیر.' : 'زمان‌سنج تو مشغوله.'}</div>`
+        : '',
+    )
+    const peers = users.slice().sort((a, b) => a.seat - b.seat)
+    update(
+      '.hallPeople',
+      peers.length
+        ? `<div class="sectionHead"><h2>هم‌درس‌ها</h2>${member ? `<button data-act="h-leave">${icon('close', 16)}ترک صندلی</button>` : ''}</div><div class="roster">${peers.map((m) => `<button data-act="h-peer" data-id="${m.seat}">${face(m.face)}<span><strong>${safe(m.name)}${member?.seat === m.seat ? ' (تو)' : ''}</strong><small>صندلی ${fa(m.seat)} · ${status[m.mode]} <bdi data-elapsed="${m.seat}"></bdi></small></span>${icon('next', 15)}</button>`).join('')}</div>`
+        : '',
+    )
+    tick()
+  }
+  function controls() {
+    if (!ready)
+      return update(
+        '.hallControls',
+        `<span>${waiting ? 'در انتظار اتصال به سالن…' : 'سالن در دسترس نیست. زمان‌سنج شخصی همچنان کار می‌کنه.'}</span>${member ? '<button data-act="h-leave">ترک صندلی</button>' : ''}<a href="#timer">اتاق تمرکز</a>${!waiting ? '<button data-act="h-retry">تلاش دوباره</button>' : ''}`,
+      )
+    const open = places.find((n) => !at(n))
+    if (!member)
+      return update(
+        '.hallControls',
+        `<div>${icon('hall', 28)}<span><b>${open ? 'کنار پنجره جا بگیر' : 'همهٔ صندلی‌ها پر شدن'}</b><small>${open ? 'صندلی دلخواهت رو لمس کن یا اولین جای خالی رو بگیر.' : 'از منوی دعوت، یک سالن جدا بساز.'}</small></span></div>
+    ${open ? `<button data-act="h-seat" data-id="${open}">اولین جای خالی ${icon('next', 16)}</button>` : ''}`,
+      )
+    if (round && mode() === 'ready') return update('.hallControls', '')
+    const current = mode()
+    const running = api.state.timer?.end
+    update(
+      '.hallControls',
+      `<div><button class="myPlace" data-act="h-reveal" data-id="${member.seat}">${face(member.face)}<span><b>صندلی ${fa(member.seat)}</b><small>${status[current]}</small></span></button>
+    <time dir="ltr">${clock()}</time></div>
+    <div class="hallKeys">
+    ${current === 'ready' && !round ? `<button data-act="h-round">${icon('hall', 18)}قرار گروهی</button>` : ''}
+    <button data-act="settings" aria-label="تنظیم زمان">${icon('settings', 19)}</button>
+    <button data-act="${current === 'rest' && !running && !api.state.timer.remaining ? 'mode' : 'run'}">${icon(running ? 'pause' : 'play', 17)}${running ? 'مکث' : api.state.timer?.remaining ? 'ادامه' : current === 'rest' ? 'تمرکز' : 'شروع مطالعه'}</button></div>`,
+    )
+  }
+  function tick() {
+    if (!visible) return
+    for (const el of document.querySelectorAll('[data-elapsed]')) {
+      const m = at(+el.dataset.elapsed)
+      if (!m || !['pause', 'reading'].includes(m.mode)) {
+        if (el.textContent) el.textContent = ''
+        continue
+      }
+      const total = m.minutes * 60000
+      const elapsed = total - m.left + (m.mode === 'reading' ? now() - m.at : 0)
+      const text = clock(Math.floor(Math.min(total, Math.max(0, elapsed)) / 1000))
+      if (el.textContent !== text) {
+        el.textContent = text
+        el.closest('.brassTag')?.style.setProperty(
+          '--progress',
+          Math.min(100, Math.max(0, (100 * elapsed) / total)) + '%',
+        )
+      }
+    }
+    if (round && $('[data-count]'))
+      $('[data-count]').textContent =
+        fa(Math.max(0, Math.ceil((round.start - now()) / 1000))) + ' ثانیه تا شروع'
+  }
+  function scroll(direction) {
+    first = ((first - 1 + direction * columns + 12) % 12) + 1
+    refresh()
+  }
+  function seat(n) {
+    if (at(n)) return peer(n)
+    modal(
+      'صندلی ' + fa(n),
+      `<label>نام مستعار<input name="alias" maxlength="22" required value="${safe(member?.name || labels[n - 1])}" autofocus></label>
+      <p>فقط نام مستعار، تصویرک پروفایل و وضعیت و زمان این نوبت رو با حاضران به اشتراک می‌ذاری. تا وقتی صندلی رو ترک نکردی یا صفحه رو نبستی، توی بخش‌های دیگه هم حضورت دیده می‌شه.</p>
+      <p role="alert" id="aliasError"></p>`,
+      ({ alias }) => {
+        if (!/^[\p{L}\p{M}\p{N} ‌_-]{1,22}$/u.test(alias.trim()) || !/[\p{L}\p{N}]/u.test(alias)) {
+          $('#aliasError').textContent = 'برای نام فقط حروف، عدد، فاصله، خط تیره و زیرخط بنویس.'
+          return false
+        }
+        join({ seat: n, name: alias.trim(), face: api.state.face })
+      },
+      member ? 'جابه‌جایی' : 'نشستن پشت میز',
+    )
+  }
+  function peer(n) {
+    const m = at(n)
+    if (!m) return
+    reveal(n)
+    refresh()
+    if (n === member?.seat)
+      return $(round && mode() === 'ready' ? '.hallRound' : '.hallControls').scrollIntoView({
+        block: 'nearest',
+      })
+    modal(
+      'صندلی ' + fa(n),
+      `<div class="readerInfo">${face(m.face)}<b>${safe(m.name)}</b></div>
+      <p>${status[m.mode]}${['reading', 'pause'].includes(m.mode) ? ' · <bdi data-elapsed="' + n + '"></bdi> از ' + fa(m.minutes) + ' دقیقه' : ''}</p>
+      ${member ? `<button class="link" id="cheer" data-seat="${n}" data-reader="${safe(m.name)}">${icon('send', 18)}فرستادن موشک تشویق</button>` : 'برای تشویق، اول یک صندلی بگیر.'}`,
+    )
+    if ($('#cheer'))
+      $('#cheer').onclick = () => {
+        send({ type: 'cheer', seat: n, name: m.name })
+        $('dialog').close()
+      }
+    tick()
+  }
+  function invite() {
+    const url = new URL(location.pathname, location.href)
+    url.hash = room === 'public' ? 'hall' : 'hall/' + room
+    modal(
+      'دعوت از دوست',
+      `<p>${room === 'public' ? 'با این لینک وارد سالن عمومی می‌شید.' : 'هر کسی این لینک رو داشته باشه می‌تونه وارد سالن بشه.'}</p>
+    <input aria-label="لینک سالن" dir="ltr" readonly value="${safe(url.href)}" id="hallLink">
+    <div class="actions"><button class="primary" id="copyHall">کپی لینک</button>
+    <button id="changeHall">${room === 'public' ? 'ساخت سالن جدا' : 'رفتن به سالن عمومی'}</button></div>
+    ${member ? '<p>با عوض کردن سالن، صندلی فعلی آزاد می‌شه و زمان‌سنج ادامه پیدا می‌کنه.</p>' : ''}`,
+    )
+    $('#copyHall').onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(url.href)
+        if ($('#copyHall')) $('#copyHall').textContent = 'کپی شد'
+      } catch {
+        $('#hallLink')?.select()
+        if ($('#copyHall')) $('#copyHall').textContent = 'لینک رو کپی کن'
+      }
+    }
+    $('#changeHall').onclick = () => {
+      const key = Array.from(crypto.getRandomValues(new Uint8Array(16)), (v) =>
+        v.toString(16).padStart(2, '0'),
+      ).join('')
+      if (room === 'public') window.addEventListener('hashchange', invite, { once: true })
+      location.hash = room === 'public' ? 'hall/' + key : 'hall'
+    }
+  }
+  function handle(action, id) {
+    switch (action) {
+      case 'invite':
+        return invite()
+      case 'seat':
+        return seat(+id)
+      case 'peer':
+        return peer(+id)
+      case 'reveal':
+        reveal(+id)
+        return refresh()
+      case 'scroll':
+        return scroll(+id)
+      case 'retry':
+        connect()
+        return refresh()
+      case 'leave':
+        if (ready) send({ type: 'leave' })
+        member = pending = consent = null
+        refresh()
+        return notify(api.state.timer?.end ? 'صندلی آزاد شد. زمان‌سنج شخصی ادامه داره.' : 'صندلی آزاد شد.')
+      case 'round': {
+        const minutes = api.state.focus
+        return modal(
+          'قرار گروهی',
+          `<p>۲۰ ثانیه به هم‌درس‌ها فرصت می‌دی همراهت بشن. بعدش زمان‌سنج ${fa(minutes)} دقیقه‌ای تو و هر کس که پذیرفته شروع می‌شه، حتی اگر تنها باشی.</p>`,
+          () => {
+            if (!member || round || !ready || mode() !== 'ready') return notify('شرایط قرار تغییر کرده.')
+            consent = { minutes }
+            send({ type: 'round', minutes })
+          },
+          'شروع شمارش معکوس',
+        )
+      }
+      case 'accept': {
+        if (!round || round.start !== +id || !member) return
+        const yes = !at(member.seat)?.accepted
+        consent = yes ? round : null
+        send({ type: 'accept', yes, start: +id })
+      }
+    }
+  }
+  window.addEventListener('pagehide', () => {
+    member = null
+    disconnect()
+  })
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) attach(hallRoute())
+  })
+  return { view, attach, tick, handle }
+}

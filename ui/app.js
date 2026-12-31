@@ -1,3 +1,4 @@
+import { createHall, hallRoute } from './hall.js'
 import { overdue, rescueDialog, reservePeak } from './rhythm.js'
 import { createArchive } from './archive.js'
 import { reportView } from './insights.js'
@@ -20,6 +21,8 @@ import {
 import { toPersianDigits } from './uni/jalali.js'
 const $ = (selector) => document.querySelector(selector)
 const paths = {
+  hall: 'M2 19h20M5 19v-4M19 19v-4M8 13h8M12 13v6M5 10a3 3 0 1 0 0-6 3 3 0 1 0 0 6M19 10a3 3 0 1 0 0-6 3 3 0 1 0 0 6M2 15v-1q0-2 3-2M22 15v-1q0-2-3-2',
+  send: 'M22 2 2 10l8 4 4 8 8-20ZM10 14 22 2',
   leaf: 'M20 3Q5 3 5 13Q5 20 11 20Q21 20 20 3ZM3 22L15 9',
   pin: 'M19 10c0 5-7 12-7 12S5 15 5 10a7 7 0 1 1 14 0ZM14.5 10a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0',
   upload: 'M4 15v5h16v-5M12 16V3M6 9l6-6 6 6',
@@ -82,6 +85,7 @@ const tabs = {
   plan: 'برنامه‌ریزی',
   campus: 'دانشگاه',
   timer: 'تمرکز',
+  hall: 'قرائت‌خانه',
   library: 'کتابخانه',
   stats: 'آمار مطالعه',
 }
@@ -213,6 +217,13 @@ function readSaved(raw) {
       value.rest > 60
     )
       return null
+    if (
+      value.timer?.groupMinutes &&
+      (!Number.isInteger(value.timer.groupMinutes) ||
+        value.timer.groupMinutes < 1 ||
+        value.timer.groupMinutes > 120)
+    )
+      return null
     readPersonal(value)
     return value
   } catch {
@@ -246,7 +257,8 @@ const dialog = $('dialog')
 const main = $('main')
 const tasksOn = (d) => state.tasks.filter((t) => t.day === d)
 const findTask = (id) => state.tasks.find((t) => t.id === Number(id))
-const route = () => (Object.hasOwn(titles, location.hash.slice(1)) ? location.hash.slice(1) : 'home')
+const route = () =>
+  hallRoute() ? 'hall' : Object.hasOwn(titles, location.hash.slice(1)) ? location.hash.slice(1) : 'home'
 let timeout
 function notify(text) {
   $('#notice').textContent = text
@@ -343,6 +355,7 @@ function library() {
     <h1>کتابخانهٔ من</h1>
     <label>${icon('search')}<input type="search" id="bookQuery" aria-label="جستجو در کتابخانه" placeholder="جستجو…"></label>
   </section>
+  <a class="toHall" href="#hall">${icon('hall')}مطالعهٔ جمعی در قرائت‌خانه ${icon('next', 16)}</a>
   <section class="books" aria-label="درس‌ها و زنگ تفریح">${sources.map(sourceRow).join('')}</section>
   <p class="empty" role="status" hidden>درسی با این عبارت پیدا نشد.</p>`
 }
@@ -372,7 +385,7 @@ function clock(seconds = secondsLeft()) {
   return [Math.floor(seconds / 60), seconds % 60].map((x) => String(x).padStart(2, '0')).join(':')
 }
 function clockPaint() {
-  const total = (state.timer?.break ? state.rest : state.focus) * 60
+  const total = (state.timer?.break ? state.rest : state.timer?.groupMinutes || state.focus) * 60
   const seconds = secondsLeft()
   drawTime(clock(seconds), seconds, total)
 }
@@ -395,7 +408,7 @@ function timerPanel() {
       ? 'در حال مکث'
       : title
   const presets = t?.break ? [5, 10, 15] : [15, 25, 50]
-  const length = t?.break ? state.rest : state.focus
+  const length = t?.break ? state.rest : t?.groupMinutes || state.focus
 
   const tools = control('settings', 'تنظیم زمان', 'settings')
   const pop = `<button type="button" data-act="popClock">${icon('pip', 20)}<span>ساعت شناور</span></button>`
@@ -481,7 +494,7 @@ function updateClock() {
     state.timer = null
     save()
     render()
-    companion.sync(60 * (t.break ? state.rest : state.focus))
+    companion.sync(60 * (t.break ? state.rest : t.groupMinutes || state.focus))
     notify(t.break ? 'استراحت تموم شد.' : 'زمان تمرکز تموم شد. وقت استراحته!')
   }
   const value = clock($('[data-act="distance"]')?.valueAsNumber * 60 || secondsLeft())
@@ -489,6 +502,7 @@ function updateClock() {
   document.querySelectorAll('time').forEach((el) => {
     if (el.textContent !== value) el.textContent = value
   })
+  hall.tick()
   companion.paint()
   const title = (state.timer?.end ? value + ' | ' : '') + titles[route()] + ' | درس‌برگ'
   if (document.title !== title) document.title = title
@@ -538,6 +552,12 @@ const archive = createArchive(app)
 const personal = createPersonal(app, mini)
 const university = createUniversity(app)
 const weekly = createWeek(app)
+const hall = createHall(app, personal.face, clock, (minutes, started) => {
+  if (state.timer?.end || state.timer?.remaining || state.timer?.break) return
+  state.timer = { groupMinutes: minutes, started, end: started + minutes * 60000 }
+  save()
+  render()
+})
 function render() {
   weekly.beforeRender()
   const page = route()
@@ -565,16 +585,21 @@ function render() {
     home: () =>
       `${hero()}${mini ? timerPanel() : ''}<div class="columns">${schedule()}<aside>${mini ? '' : timerPanel()}${university.tools()}${shelf()}</aside></div>`,
     library,
+    hall: hall.view,
     campus: university.board,
     week: weekly.view,
     plan: () =>
       `<div class="columns">${schedule()}<aside>${timerPanel()}${university.tools()}${summary()}</aside></div>`,
     stats: report,
     profile: personal.profile,
-    timer: () => timerPanel() + personal.sessions(),
+    timer: () =>
+      timerPanel() +
+      `<a class="toHall" href="#hall">${icon('hall')}مطالعهٔ جمعی در قرائت‌خانه ${icon('next', 16)}</a>` +
+      personal.sessions(),
   }
   main.className = `wrap ${page}Page`
   main.innerHTML = (temporary ? '<p>حافظهٔ مرورگر در دسترس نیست. تغییرها موقت‌اند.</p>' : '') + pages[page]()
+  hall.attach(page === 'hall')
   weekly.afterRender()
   archive.attach(reportDay)
   atmosphere($('.hero,.libraryIntro'))
@@ -585,7 +610,7 @@ function render() {
     $('#bookQuery').dispatchEvent(new Event('input', { bubbles: true }))
     if (active.id === 'bookQuery') $('#bookQuery').focus({ preventScroll: true })
   }
-  if (!mini && state.timer && page !== 'timer')
+  if (!mini && state.timer && page !== 'timer' && page !== 'hall')
     main.insertAdjacentHTML(
       'beforeend',
       `<a class="floating" href="#timer">${icon('timer', 17)}<time dir="ltr">${clock()}</time></a>`,
@@ -752,6 +777,7 @@ function timerAction(action, t) {
   } else state.timer = rest ? { break: true } : null
 }
 function handle(action, id) {
+  if (action.startsWith('h-')) return hall.handle(action.slice(2), id)
   if (action.startsWith('u-')) return university.handle(action.slice(2), id)
   const t = findTask(id)
   const step = action === 'prev' ? -7 : 7

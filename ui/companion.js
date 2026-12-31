@@ -140,7 +140,7 @@ export function createCompanion(api, { clock, secondsLeft, updateClock, findTask
     ) {
       time.textContent = value
       doc.title = value + ' · ' + status
-      const total = finished || (t?.break ? rest : focus) * 60
+      const total = finished || (t?.break ? rest : t?.groupMinutes || focus) * 60
       drawTime(value, seconds, total, doc)
       const progress = doc.querySelector('.trackProgress')
       progress.firstElementChild.textContent = clock(total - seconds)
