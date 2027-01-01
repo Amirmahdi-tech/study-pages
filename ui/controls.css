@@ -520,3 +520,60 @@ dialog [data-act='close'] {
     border-radius: 12px;
   }
 }
+#issueLink {
+  width: 100%;
+  margin: 16px 0 28px;
+}
+.agentList {
+  margin-top: var(--gap);
+  padding: 3% 4%;
+}
+.agentList p,
+.grant small {
+  color: var(--secondary);
+  font-size: 14px;
+}
+.grant {
+  border-top: 1px solid var(--line);
+  padding: 20px 0 8px;
+  margin-top: 16px;
+  overflow-wrap: anywhere;
+}
+.grant header,
+.grantActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.grant header {
+  justify-content: space-between;
+}
+.grantActions {
+  margin-top: 12px;
+}
+.grantActions button {
+  min-height: 44px;
+  border-radius: 13px;
+  padding: 8px 14px;
+  background: var(--faint);
+  font-size: 14px;
+}
+.grantActions button.primary {
+  background: var(--blue);
+}
+.grantActions button:hover {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.agentProposal {
+  background: var(--faint);
+  padding: 16px;
+  margin-top: 14px;
+  border-radius: 15px;
+}
+.agentProposal span {
+  display: block;
+}
+#copyAgent {
+  margin: 14px 0;
+}

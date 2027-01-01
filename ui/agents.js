@@ -1,5 +1,4 @@
-// This UI rehearses permissions only. It has no access to the planner state
-// or credentials. The draft is deliberately outside backups and bot sync.
+import { mountLinks } from './mcp.js'
 const storageKey = 'darsbarg-agent-draft-v1'
 const scopes = [
   [
@@ -79,11 +78,11 @@ export function agentPage({ icon }) {
   return `<a href="#profile" class="agentBack link">${icon('prev', 17)}تنظیمات من</a>
  <section class="agentIntro">
   <div><h1>دسترسی ایجنت‌ها <bdi>MCP</bdi></h1>
-  <p>پیش‌نمایش محلی · سرور متصل نیست</p>
-  <p>قبل از راه‌اندازی سرور، با درخواست‌های نمونه ببین هر انتخاب چه اطلاعاتی رو در اختیار ایجنت می‌ذاره.</p></div>${diagram()}
+  <p>هر دستیار، یک لینک با دسترسی مشخص</p>
+  <p>برای هر دستیار انتخاب کن چه چیزهایی ببیند. تغییر برنامه فقط با تأیید تو ثبت می‌شود.</p></div>${diagram()}
  </section>
  <div class="agentDesk panel">
-  <section><div class="sectionHead"><h2>پیش‌نویس دسترسی‌ها</h2><button class="link" data-act="clearAccess">بستن همه</button></div>
+  <section><div class="sectionHead"><h2>دسترسی لینک جدید</h2><button class="link" data-act="clearAccess">پاک کردن انتخاب‌ها</button></div>
   ${scopes
     .map(
       ([key, symbol, label, hint]) => `<label class="scope">
@@ -94,14 +93,21 @@ export function agentPage({ icon }) {
     .join('')}
   <div class="agentSave"><small role="status"></small><button data-act="exportAccess">${icon('down', 18)}دریافت پیش‌نویس JSON</button></div>
   </section>
-  <section class="rehearsal"><h2>آزمایش درخواست</h2>
+  <section class="rehearsal"><h2>ساخت لینک MCP</h2>
+  <label>نام دستیار<input id="agentName" maxlength="32" placeholder="دستیار مطالعه"></label>
+  <label>مدت دسترسی<select id="agentLife"><option value="1">یک ساعت</option><option value="6">۶ ساعت</option><option value="24">یک روز</option></select></label>
+  <p>فقط داده‌های انتخابی روی Cloudflare ذخیره می‌شوند. برنامه و وقت آزاد برای ۱۴ روز پیش رو و آمار برای ۱۴ روز گذشته است. ارسال دوباره دستی است. لینک و داده‌ها هنگام انقضا یا لغو حذف می‌شوند.</p>
+  <button class="primary" id="issueLink">ساخت لینک خصوصی</button>
+  <h2>آزمایش مجوزها</h2>
    <label>درخواست نمونه<select id="example">${scopes.map(([key, , , , q]) => `<option value="${key}">${q}</option>`).join('')}</select></label>
    <output class="verdict" aria-live="polite"></output>
-   <p>همهٔ مثال‌ها ساختگی‌اند. نام، عکس، یادداشت‌ها و اطلاعات اتصال ربات در پیش‌نویس نیستند. هیچ درخواستی ارسال نمی‌شه.</p>
+   <p>همهٔ مثال‌ها ساختگی‌اند. نام، عکس، یادداشت‌ها و اطلاعات اتصال ربات در پیش‌نویس نیستند. این آزمایش اطلاعاتی ارسال نمی‌کند.</p>
   </section>
- </div>`
+ </div>
+ <section class="panel agentList"><div class="sectionHead"><h2>لینک‌ها و پیشنهادهای من</h2><button class="link" id="checkAgents">بررسی پیام‌ها</button></div><p id="linkInfo" role="status"></p><div id="agentLinks"></div></section>`
 }
-export function connectAgents(main, icon) {
+export function connectAgents(main, api) {
+  const { icon } = api
   const example = main.querySelector('#example')
   if (!example) return
   let draft = loadDraft()
@@ -152,4 +158,7 @@ export function connectAgents(main, icon) {
     setTimeout(() => URL.revokeObjectURL(url), 1000)
   }
   update(false)
+  mountLinks(api, Object.fromEntries(scopes.map(([k, , label]) => [k, label])), () =>
+    Object.keys(draft).filter((k) => draft[k]),
+  )
 }

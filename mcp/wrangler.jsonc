@@ -1,0 +1,11 @@
+{
+  "name":"darsbarg-mcp",
+  "main":"index.js",
+  "compatibility_date":"2026-04-01",
+  "workers_dev":true,
+  "preview_urls":false,
+  "observability":{"enabled":false},
+  "ratelimits":[{"name":"CREATES","namespace_id":"731840","simple":{"limit":10,"period":60}}],
+  "durable_objects":{"bindings":[{"name":"LINKS","class_name":"Link"}]},
+  "migrations":[{"tag":"v1","new_sqlite_classes":["Link"]}]
+}

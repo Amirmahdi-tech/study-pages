@@ -266,7 +266,7 @@ export function createPersonal(api, mini) {
     ${setting('u-prefs', 'plan', 'ساعت مطالعه', toPersianDigits(s.campus.start) + ' تا ' + toPersianDigits(s.campus.end))}
     ${setting('journalStyle', 'book', 'طرح دفتر', classic ? 'سفر با قطار' : 'رصدخانه')}
     ${setting('place', 'photo', 'منظرهٔ خانه', places[sceneryIndex(s)])}
-    <a class="agentSettings" href="#agents">${icon('graph')}<span>دسترسی ایجنت‌ها <bdi>MCP</bdi><small>پیش‌نمایش محلی</small></span>${icon('next', 17)}</a>
+    <a class="agentSettings" href="#agents">${icon('graph')}<span>دسترسی ایجنت‌ها <bdi>MCP</bdi><small>ساخت لینک و بررسی پیشنهادها</small></span>${icon('next', 17)}</a>
     ${setting('u-data', 'sync', 'پشتیبان و بازیابی', 'روی دستگاه یا ربات')}
     <a class="link" href="${mini ? 'index.html' : 'telegram.html'}#profile">${mini ? 'نسخهٔ وب' : 'نسخهٔ مینی‌اپ تلگرام'}${icon('next', 15)}</a>
     </section><section class="postPreview panel">

@@ -1,11 +1,11 @@
-import { agentPage, connectAgents } from './agents.js'
+import { agentPage, connectAgents } from './agents.js?v=mcp1'
 import { flight, fly, updateFlight } from './flight.js'
 import { createHall, hallRoute } from './hall.js?v=ham-miz-1'
 import { connectDial, overdue, rescueDialog, reservePeak } from './rhythm.js'
 import { createArchive } from './archive.js'
 import { reportView } from './insights.js'
 import { createCompanion } from './companion.js'
-import { createPersonal, readPersonal, logFocus } from './personal.js'
+import { createPersonal, readPersonal, logFocus } from './personal.js?v=mcp1'
 import { createWeek } from './week.js'
 import { instrument, drawTime, miniature } from './instruments.js'
 import { atmosphere, celebrate, landscape } from './scenes.js'
@@ -591,7 +591,7 @@ function render() {
   weekly.afterRender()
   archive.attach(reportDay)
   if (page === 'stats') connectDial(app)
-  if (page === 'agents') connectAgents(main, icon)
+  if (page === 'agents') connectAgents(main, app)
   fly(app)
   atmosphere($('.libraryIntro'))
   clockPaint()
@@ -640,7 +640,7 @@ function modal(title, body, submit, action = 'ذخیره') {
   if (!dialog.open) dialog.showModal()
   else dialog.querySelector('[autofocus],button')?.focus()
 }
-function editor(t) {
+function editor(t, afterSave) {
   const date = t.day
   modal(
     t.id ? 'ویرایش برنامه' : 'افزودن برنامه',
@@ -677,12 +677,13 @@ function editor(t) {
         day,
         suggested: false,
       }
-      if (t.id) Object.assign(t, updated)
+      if (t.id) Object.assign(findTask(t.id) || t, updated)
       else {
         state.tasks = state.tasks.filter((item) => item.day !== day || !item.suggested)
         state.tasks.push(updated)
       }
       selected = day
+      if (typeof afterSave === 'function') afterSave()
       notify('برنامه ذخیره شد.')
     },
     'ذخیره برنامه',
