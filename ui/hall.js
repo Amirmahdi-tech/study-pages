@@ -30,9 +30,12 @@ const places = Array.from({ length: 12 }, (_, i) => i + 1)
 const motion = () =>
   !document.documentElement.classList.contains('quiet') &&
   !matchMedia('(prefers-reduced-motion: reduce)').matches
-const socketBase = () =>
-  document.querySelector('meta[name="hall-server"]')?.content ||
-  (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host
+// Pages serves both the default project address and the owner's custom
+// domain. A configured hall server takes precedence on either host.
+const endpoint = document.querySelector('meta[name="hall-server"]')?.content.trim()
+const personalDesk =
+  !endpoint && (location.hostname.endsWith('.github.io') || location.hostname === 'amirmahdifarjadi.me')
+const socketBase = endpoint || (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host
 
 export function createHall(api, face, clock, begin) {
   const { $, fa, icon, safe, notify, modal } = api
@@ -81,7 +84,7 @@ export function createHall(api, face, clock, begin) {
   }
   function cardFields() {
     return `<label>فعالیت روی پلاک میز<select name="subject">${topics.map((topic, i) => `<option value="${i}" ${member?.subject === i ? 'selected' : ''}>${topic}</option>`).join('')}</select></label>
-    <label class="checkline"><input type="checkbox" name="quiet" ${member?.quiet ? 'checked' : ''}>مزاحم نشو · تشویق دریافت نکن</label>`
+    ${personalDesk ? '' : `<label class="checkline"><input type="checkbox" name="quiet" ${member?.quiet ? 'checked' : ''}>مزاحم نشو · تشویق دریافت نکن</label>`}`
   }
   function goalFields() {
     if (mode() !== 'ready') return ''
@@ -105,13 +108,16 @@ export function createHall(api, face, clock, begin) {
     if (!member) return
     modal(
       'روی میز من',
-      goalFields() + cardFields() + '<small>فقط نوع فعالیت و علامت سکوت روی میزت دیده می‌شن.</small>',
+      goalFields() +
+        cardFields() +
+        (personalDesk ? '' : '<small>فقط نوع فعالیت و علامت سکوت روی میزت دیده می‌شن.</small>'),
       (data) => {
         if (!member || !ready) return
         storeGoal(data)
         const fields = { subject: +data.subject, quiet: !!data.quiet }
         Object.assign(member, fields)
-        send({ type: 'card', ...fields })
+        if (personalDesk) refresh()
+        else send({ type: 'card', ...fields })
       },
     )
     bindGoal()
@@ -129,7 +135,7 @@ export function createHall(api, face, clock, begin) {
     return `<div class="deskSlip">
        <button class="deskGoal" data-act="h-card">${icon('flag', 17)}<span>${safe(goal || (current === 'ready' ? 'انتخاب هدف نوبت' : 'تنظیم پلاک میز'))}</span>${icon('pen', 14)}</button>
        ${lesson ? `<a href="${lesson}" target="_blank" rel="noopener">${icon('book', 17)}باز کردن درس</a>` : ''}
-       <button data-act="h-quiet" aria-pressed="${m.quiet}">${icon(m.quiet ? 'silent' : 'bell', 18)} مزاحم نشو</button>
+       ${personalDesk ? `<button data-act="h-leave">${icon('close', 16)}ترک صندلی</button>` : `<button data-act="h-quiet" aria-pressed="${m.quiet}">${icon(m.quiet ? 'silent' : 'bell', 18)} مزاحم نشو</button>`}
        ${!m.accepted && current !== 'rest' ? `<button data-act="h-away">${icon('coffee', 17)}۵ دقیقه تنفس</button>` : ''}
      </div>`
   }
@@ -161,6 +167,12 @@ export function createHall(api, face, clock, begin) {
     return true
   }
   function join(record) {
+    if (personalDesk) {
+      member = { ...record, away: member?.away || 0 }
+      reveal(record.seat)
+      refresh()
+      return
+    }
     if (pending) return
     if (send({ type: 'join', ...record, ...timer() })) {
       pending = record
@@ -179,6 +191,10 @@ export function createHall(api, face, clock, begin) {
     pending = round = consent = null
   }
   function connect() {
+    if (personalDesk) {
+      ready = true
+      return
+    }
     if (socket || (!visible && !member)) return
     clearTimeout(retry)
     waiting = true
@@ -188,7 +204,7 @@ export function createHall(api, face, clock, begin) {
       if (visible || member) retry = setTimeout(connect, Math.min(30000, 2000 * 2 ** retries++))
     }
     try {
-      socket = new WebSocket(socketBase() + '/reading/' + room)
+      socket = new WebSocket(socketBase + '/reading/' + room)
     } catch {
       return lost()
     }
@@ -282,7 +298,7 @@ export function createHall(api, face, clock, begin) {
   }
   function view() {
     return `<section class="hallTop"><div><h1>هم‌میز</h1><p id="hallStatus" role="status"></p></div>
-    <button data-act="h-invite">${icon('send', 18)} دعوت از دوست</button></section>
+    ${personalDesk ? '' : `<button data-act="h-invite">${icon('send', 18)} دعوت از دوست</button>`}</section>
     <section class="readingHall">
     <div class="hallStage ${near ? 'closeDesk' : ''}">
       ${environment.windowArt()}<div class="lamps"></div>
@@ -300,7 +316,7 @@ export function createHall(api, face, clock, begin) {
     visible = active
     observer?.disconnect()
     if (active) {
-      const destination = location.hash.split('/')[1] || 'public'
+      const destination = personalDesk ? 'public' : location.hash.split('/')[1] || 'public'
       if (room !== destination) {
         disconnect()
         member = null
@@ -355,7 +371,7 @@ export function createHall(api, face, clock, begin) {
       scene = null
       if (!member) disconnect()
     }
-    if ((member || pending) && ready && sent !== signature()) {
+    if (!personalDesk && (member || pending) && ready && sent !== signature()) {
       sent = signature()
       if (mode() !== 'ready') consent = null
       send({ type: 'clock', ...timer() })
@@ -379,10 +395,18 @@ export function createHall(api, face, clock, begin) {
     link.classList.toggle('seated', !!member && ready)
     document.querySelectorAll('.toHall,.readerDoor').forEach((a) => (a.href = link.href))
     if (!visible) return
+    // The timer remains the only clock in personal mode. Never try the
+    // static host as a WebSocket relay or populate it with fake peers.
+    if (personalDesk) {
+      if (member?.away && (member.away <= now() || ['reading', 'rest'].includes(mode()))) member.away = 0
+      users = member ? [{ ...member, ...timer(), at: now() }] : []
+    }
     const occupied = users.filter((m) => m.mode === 'reading').length
     update(
       '#hallStatus',
-      `${room === 'public' ? 'سالن عمومی' : 'سالن با لینک'} · ${ready ? (users.length ? fa(users.length) + ' نفر · ' + fa(occupied) + ' در حال مطالعه' : 'هر ۱۲ صندلی آزاده') : waiting ? 'در حال اتصال…' : 'ارتباط قطع شده'}`,
+      personalDesk
+        ? 'مطالعهٔ شخصی · فقط روی این دستگاه'
+        : `${room === 'public' ? 'سالن عمومی' : 'سالن با لینک'} · ${ready ? (users.length ? fa(users.length) + ' نفر · ' + fa(occupied) + ' در حال مطالعه' : 'هر ۱۲ صندلی آزاده') : waiting ? 'در حال اتصال…' : 'ارتباط قطع شده'}`,
     )
     const seats = places.slice(first - 1, first + columns - 1)
     const stage = $('.hallStage')
@@ -434,7 +458,7 @@ export function createHall(api, face, clock, begin) {
     ${self && idle ? `<button class="link" data-act="h-accept" data-id="${round.start}">${self.accepted ? 'انصراف' : 'من هم هستم'}</button>` : !self ? 'اول یک صندلی بگیر.' : self.away ? 'در حال تنفسی.' : 'زمان‌سنج تو مشغوله.'}</div>`
         : '',
     )
-    const peers = users.slice().sort((a, b) => a.seat - b.seat)
+    const peers = personalDesk ? [] : users.slice().sort((a, b) => a.seat - b.seat)
     update(
       '.hallPeople',
       peers.length
@@ -471,13 +495,14 @@ export function createHall(api, face, clock, begin) {
       `<div><button class="myPlace" data-act="h-reveal" data-id="${member.seat}">${face(member.face)}<span><b>صندلی ${fa(member.seat)}</b><small>${status[current]}</small></span></button>
     <time dir="ltr">${clock()}</time></div>
     <div class="hallKeys">
-    ${current === 'ready' && !round ? `<button data-act="h-round">${icon('hall', 18)}قرار گروهی</button>` : ''}
+    ${!personalDesk && current === 'ready' && !round ? `<button data-act="h-round">${icon('hall', 18)}قرار گروهی</button>` : ''}
     <button data-act="settings" aria-label="تنظیم زمان">${icon('settings', 19)}</button>
     <button data-act="${current === 'rest' && !running && !api.state.timer.remaining ? 'mode' : 'run'}">${icon(running ? 'pause' : 'play', 17)}${running ? 'مکث' : api.state.timer?.remaining ? 'ادامه' : current === 'rest' ? 'تمرکز' : 'شروع مطالعه'}</button></div>`,
     )
   }
   function tick() {
     if (!visible) return
+    if (personalDesk && member?.away && member.away <= now()) return refresh()
     for (const el of document.querySelectorAll('[data-return]')) {
       const value = clock(Math.max(0, Math.ceil((+el.dataset.return - now()) / 1000)))
       if (value !== el.textContent) el.textContent = value
@@ -514,7 +539,7 @@ export function createHall(api, face, clock, begin) {
       `<label>نام مستعار<input name="alias" maxlength="22" required value="${safe(member?.name || labels[n - 1])}" autofocus></label>
       ${goalFields()}${cardFields()}
       <label class="checkline"><input type="checkbox" name="remember" ${api.state.favoriteSeat === n ? 'checked' : ''}>این صندلی رو به خاطر بسپار</label>
-      <small>نام مستعار، تصویرک، نوع فعالیت انتخابی، وضعیت و زمان نوبت تا ترک میز یا بستن صفحه دیده می‌شن. هدف و عنوان درس خصوصی می‌مونن.</small>
+      <small>${personalDesk ? 'این میز شخصی است. در نسخهٔ فعلی امکان دعوت و حضور هم‌زمان دوستان وجود ندارد.' : 'نام مستعار، تصویرک، نوع فعالیت انتخابی، وضعیت و زمان نوبت تا ترک میز یا بستن صفحه دیده می‌شن. هدف و عنوان درس خصوصی می‌مونن.'}</small>
       <p role="alert" id="aliasError"></p>`,
       (data) => {
         const { alias } = data
@@ -640,6 +665,10 @@ export function createHall(api, face, clock, begin) {
         if (!member) return
         const yes = !at(member.seat)?.away
         if (yes && mode() === 'reading') api.handle('run')
+        if (personalDesk) {
+          member.away = yes ? now() + 300000 : 0
+          return refresh()
+        }
         return send({ type: 'away', yes })
       }
       case 'quiet':
@@ -660,7 +689,7 @@ export function createHall(api, face, clock, begin) {
         connect()
         return refresh()
       case 'leave':
-        if (ready) send({ type: 'leave' })
+        if (!personalDesk && ready) send({ type: 'leave' })
         member = pending = consent = null
         refresh()
         return notify(api.state.timer?.end ? 'صندلی آزاد شد. زمان‌سنج شخصی ادامه داره.' : 'صندلی آزاد شد.')
@@ -699,5 +728,5 @@ export function createHall(api, face, clock, begin) {
   window.addEventListener('pageshow', (event) => {
     if (event.persisted) attach(hallRoute())
   })
-  return { view, attach, tick, handle, assignment, completed }
+  return { view, attach, tick, handle, assignment, completed, personalDesk }
 }

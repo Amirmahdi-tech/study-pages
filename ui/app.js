@@ -337,7 +337,7 @@ function library() {
     <h1>کتابخانهٔ من</h1>
     <label>${icon('search')}<input type="search" id="bookQuery" aria-label="جستجو در کتابخانه" placeholder="جستجو…"></label>
   </section>
-  <a class="toHall" href="#hall">${icon('hall')}مطالعهٔ جمعی در هم‌میز ${icon('next', 16)}</a>
+  <a class="toHall" href="#hall">${icon('hall')}${hall.personalDesk ? 'میز مطالعهٔ من' : 'مطالعهٔ جمعی در هم‌میز'} ${icon('next', 16)}</a>
   <section class="books" aria-label="درس‌ها و زنگ تفریح">${sources.map(sourceRow).join('')}</section>
   <p class="empty" role="status" hidden>درسی با این عبارت پیدا نشد.</p>`
 }
@@ -582,7 +582,7 @@ function render() {
     agents: () => agentPage({ icon }),
     timer: () =>
       timerPanel() +
-      `<a class="toHall" href="#hall">${icon('hall')}مطالعهٔ جمعی در هم‌میز ${icon('next', 16)}</a>` +
+      `<a class="toHall" href="#hall">${icon('hall')}${hall.personalDesk ? 'میز مطالعهٔ من' : 'مطالعهٔ جمعی در هم‌میز'} ${icon('next', 16)}</a>` +
       personal.sessions(),
   }
   main.className = `wrap ${page}Page`
