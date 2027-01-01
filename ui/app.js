@@ -1,6 +1,6 @@
 import { agentPage, connectAgents } from './agents.js'
 import { flight, fly, updateFlight } from './flight.js'
-import { createHall, hallRoute } from './hall.js'
+import { createHall, hallRoute } from './hall.js?v=ham-miz-1'
 import { connectDial, overdue, rescueDialog, reservePeak } from './rhythm.js'
 import { createArchive } from './archive.js'
 import { reportView } from './insights.js'
