@@ -2,7 +2,7 @@ import { createAmbience } from './ambience.js'
 
 const topics = ['نمایش نده', 'مطالعه', 'حل تمرین', 'مرور', 'پژوهش', 'آمادگی آزمون']
 // A link-only room keeps its identifier in the fragment, out of page requests.
-export const hallRoute = () => /^#hall(?:\/[a-f0-9]{32})?$/.test(location.hash)
+export const hallRoute = () => /^#hall(?:\/(?:solo|[a-f0-9]{32}))?$/.test(location.hash)
 const status = { ready: 'پشت میز', reading: 'در حال مطالعه', pause: 'مکث', rest: 'استراحت' }
 const errors = {
   quiet: 'این هم‌درس فعلاً تشویق دریافت نمی‌کنه.',
@@ -33,13 +33,14 @@ const motion = () =>
 // Pages serves both the default project address and the owner's custom
 // domain. A configured hall server takes precedence on either host.
 const endpoint = document.querySelector('meta[name="hall-server"]')?.content.trim()
-const personalDesk =
+const staticOnly =
   !endpoint && (location.hostname.endsWith('.github.io') || location.hostname === 'amirmahdifarjadi.me')
 const socketBase = endpoint || (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host
 
 export function createHall(api, face, clock, begin) {
   const { $, fa, icon, safe, notify, modal } = api
-  let room = 'public',
+  let personalDesk = staticOnly,
+    room = 'public',
     visible = false,
     member,
     users = [],
@@ -297,8 +298,9 @@ export function createHall(api, face, clock, begin) {
     first = n - ((n - 1) % columns)
   }
   function view() {
+    personalDesk = staticOnly || location.hash === '#hall/solo'
     return `<section class="hallTop"><div><h1>هم‌میز</h1><p id="hallStatus" role="status"></p></div>
-    ${personalDesk ? '' : `<button data-act="h-invite">${icon('send', 18)} دعوت از دوست</button>`}</section>
+    ${personalDesk ? (staticOnly ? '' : `<button data-act="h-live">${icon('hall', 18)} سالن گروهی</button>`) : `<button data-act="h-invite">${icon('send', 18)} دعوت از دوست</button>`}</section>
     <section class="readingHall">
     <div class="hallStage ${near ? 'closeDesk' : ''}">
       ${environment.windowArt()}<div class="lamps"></div>
@@ -316,11 +318,13 @@ export function createHall(api, face, clock, begin) {
     visible = active
     observer?.disconnect()
     if (active) {
-      const destination = personalDesk ? 'public' : location.hash.split('/')[1] || 'public'
+      const destination = personalDesk ? 'solo' : location.hash.split('/')[1] || 'public'
       if (room !== destination) {
         disconnect()
         member = null
         room = destination
+        offset = 0
+        retries = 0
         first = 1
       }
       if (entering && !member && api.state.favoriteSeat) first = api.state.favoriteSeat
@@ -391,7 +395,7 @@ export function createHall(api, face, clock, begin) {
   }
   function refresh() {
     const link = $('nav [href^="#hall"]')
-    link.href = room === 'public' ? '#hall' : '#hall/' + room
+    link.href = staticOnly || room === 'public' ? '#hall' : '#hall/' + room
     link.classList.toggle('seated', !!member && ready)
     document.querySelectorAll('.toHall,.readerDoor').forEach((a) => (a.href = link.href))
     if (!visible) return
@@ -471,7 +475,7 @@ export function createHall(api, face, clock, begin) {
     if (!ready)
       return update(
         '.hallControls',
-        `<span>${waiting ? 'در انتظار اتصال به سالن…' : 'سالن در دسترس نیست. زمان‌سنج شخصی همچنان کار می‌کنه.'}</span>${member ? '<button data-act="h-leave">ترک صندلی</button>' : ''}<a href="#timer">اتاق تمرکز</a>${!waiting ? '<button data-act="h-retry">تلاش دوباره</button>' : ''}`,
+        `<span>${waiting ? 'در حال اتصال به سالن…' : 'سالن در دسترس نیست. زمان‌سنج شخصی همچنان کار می‌کنه.'}</span>${member ? '<button data-act="h-leave">ترک صندلی</button>' : ''}<a href="#hall/solo">مطالعهٔ شخصی</a>${!waiting ? '<button data-act="h-retry">تلاش دوباره</button>' : ''}`,
       )
     const preferred = api.state.favoriteSeat
     const open = preferred && !at(preferred) ? preferred : places.find((n) => !at(n))
@@ -539,7 +543,7 @@ export function createHall(api, face, clock, begin) {
       `<label>نام مستعار<input name="alias" maxlength="22" required value="${safe(member?.name || labels[n - 1])}" autofocus></label>
       ${goalFields()}${cardFields()}
       <label class="checkline"><input type="checkbox" name="remember" ${api.state.favoriteSeat === n ? 'checked' : ''}>این صندلی رو به خاطر بسپار</label>
-      <small>${personalDesk ? 'این میز شخصی است. در نسخهٔ فعلی امکان دعوت و حضور هم‌زمان دوستان وجود ندارد.' : 'نام مستعار، تصویرک، نوع فعالیت انتخابی، وضعیت و زمان نوبت تا ترک میز یا بستن صفحه دیده می‌شن. هدف و عنوان درس خصوصی می‌مونن.'}</small>
+      <small>${personalDesk ? 'این میز فقط روی همین دستگاه دیده می‌شود.' : 'نام مستعار، تصویرک، نوع فعالیت انتخابی، وضعیت و زمان نوبت تا ترک میز یا بستن صفحه دیده می‌شن. هدف و عنوان درس خصوصی می‌مونن.'}</small>
       <p role="alert" id="aliasError"></p>`,
       (data) => {
         const { alias } = data
@@ -674,6 +678,9 @@ export function createHall(api, face, clock, begin) {
       case 'quiet':
         if (!member) return
         return send({ type: 'card', subject: member.subject, quiet: !member.quiet })
+      case 'live':
+        location.hash = 'hall'
+        return
       case 'invite':
         return invite()
       case 'seat':
@@ -728,5 +735,15 @@ export function createHall(api, face, clock, begin) {
   window.addEventListener('pageshow', (event) => {
     if (event.persisted) attach(hallRoute())
   })
-  return { view, attach, tick, handle, assignment, completed, personalDesk }
+  return {
+    view,
+    attach,
+    tick,
+    handle,
+    assignment,
+    completed,
+    get personalDesk() {
+      return personalDesk
+    },
+  }
 }

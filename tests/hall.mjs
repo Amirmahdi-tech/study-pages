@@ -11,6 +11,19 @@ try {
     const p = await browser.newPage({ viewport: { width, height: 850 } })
     p.on('pageerror', (e) => errors.push(e))
     p.setDefaultTimeout(5000)
+    if (process.env.TEST_HALL_SERVER) {
+      await p.addInitScript((url) => {
+        const observer = new MutationObserver(() => {
+          if (!document.head) return
+          observer.disconnect()
+          const meta = document.createElement('meta')
+          meta.name = 'hall-server'
+          meta.content = url
+          document.head.append(meta)
+        })
+        observer.observe(document, { childList: true, subtree: true })
+      }, process.env.TEST_HALL_SERVER)
+    }
     await p.goto('http://127.0.0.1:3000/' + path + '#hall')
     await p.waitForSelector('.place:enabled')
     return p
