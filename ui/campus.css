@@ -1,0 +1,381 @@
+.planTools,
+.gaps,
+.marks,
+.placement,
+.previewEntries {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.planTools {
+  margin: 14px auto 6px;
+}
+.planTools button,
+.gaps > * {
+  border-radius: 12px;
+  font-size: 14px;
+  background: var(--faint);
+  color: var(--secondary);
+  min-height: 40px;
+  padding: 3px 14px;
+}
+.planTools button:first-child {
+  color: var(--accent);
+  background: var(--soft);
+  font-weight: 750;
+}
+.planTools .prefButton {
+  margin-right: auto;
+  padding: 0;
+  min-width: 40px;
+}
+.holiday {
+  color: var(--secondary);
+}
+.error,
+.warn {
+  color: #b21c34;
+  font-style: normal;
+  overflow-wrap: anywhere;
+}
+.dark .error,
+.dark .warn {
+  color: #ffb8bf;
+}
+.campusCard p,
+.sync p,
+.termPrefs p {
+  color: var(--secondary);
+  font-size: 15px;
+  margin: 12px 0;
+}
+.sync .primary,
+.onboard {
+  margin-top: 12px;
+  width: 100%;
+  min-height: 44px;
+}
+.onboard {
+  color: var(--accent);
+  background: var(--soft);
+  font-size: 14px;
+  font-weight: 700;
+  border-radius: 12px;
+  padding: 10px;
+}
+.syncStatus:not(:empty) {
+  margin-top: 10px;
+  color: var(--accent);
+  font-weight: 600;
+}
+.importTools {
+  display: grid;
+  gap: 4px;
+  margin-top: 14px;
+}
+.importTools button {
+  justify-content: start;
+  font-size: 14px;
+  color: var(--ink);
+  min-height: 42px;
+  text-align: right;
+  gap: 10px;
+}
+.importTools svg {
+  color: var(--accent);
+}
+.term details {
+  margin-top: 20px;
+  color: var(--secondary);
+  cursor: pointer;
+}
+.eventRow {
+  position: relative;
+  display: flex;
+  gap: 16px;
+  padding: 15px 5px;
+  width: 100%;
+  text-align: right;
+  justify-content: start;
+  border-radius: 0;
+}
+.eventRow + .eventRow,
+.eventRow + .task,
+.task + .eventRow {
+  border-top: 1px solid var(--line);
+}
+.eventRow > svg {
+  color: var(--secondary);
+}
+.eventRow small,
+.eventRow strong,
+.previewEntries div {
+  overflow-wrap: anywhere;
+}
+.eventRow .eventTime {
+  min-width: 93px;
+  display: grid;
+  justify-items: center;
+  border-radius: 13px;
+  background: var(--soft);
+  color: var(--accent);
+  padding: 5px 8px;
+  font-size: 14px;
+  font-weight: 800;
+}
+.eventTime small {
+  color: inherit;
+  font-weight: 650;
+}
+.eventRow.exam .eventTime {
+  background: #fce7ee;
+  color: #ac3359;
+}
+.eventRow.due .eventTime {
+  background: #fff1d6;
+  color: #904b0c;
+}
+.eventRow.note .eventTime {
+  background: #deefe9;
+  color: #166453;
+}
+.eventRow.cancelled strong {
+  text-decoration: line-through;
+  color: var(--secondary);
+}
+.eventRow.cancelled .eventTime {
+  background: var(--faint);
+  color: var(--secondary);
+}
+.duo,
+.newItems {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.duo > * {
+  min-width: 0;
+}
+.newItems button {
+  background: var(--soft);
+  min-height: 58px;
+}
+.marks button {
+  padding: 6px 10px;
+  font-size: 14px;
+  min-height: 38px;
+  flex: 1;
+}
+.marks {
+  gap: 2px;
+}
+.checkline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.checkline input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+.gaps {
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.gaps > * {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+}
+.placement {
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 15px;
+}
+.placement bdi {
+  flex: none;
+  color: var(--accent);
+}
+.previewEntries {
+  align-items: start;
+  flex-direction: column;
+  max-height: 200px;
+  overflow: auto;
+}
+.campusCard .eventTime {
+  min-width: 69px;
+  font-size: 12px;
+}
+.campusCard .eventRow {
+  gap: 10px;
+}
+.campusCard strong {
+  font-size: 14px;
+}
+.campusCard small {
+  font-size: 12px;
+}
+@container viewport (max-width:1000px) {
+  nav {
+    gap: 13px;
+  }
+  nav a {
+    font-size: 14px;
+  }
+}
+@container viewport (max-width:875px) {
+  nav {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0;
+  }
+  nav a {
+    font-size: 12px;
+  }
+  nav [href='#timer'] svg {
+    margin-top: 0;
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
+    color: inherit;
+    width: 21px;
+    height: 21px;
+    border-radius: 0;
+  }
+  .upNext {
+    max-width: 55%;
+  }
+}
+@container viewport (max-width:600px) {
+  .upNext {
+    max-width: 59%;
+  }
+  .planTools {
+    gap: 6px;
+    margin: 10px 0 3px;
+  }
+  .planTools button {
+    font-size: 13px;
+    padding: 0 11px;
+    min-height: 38px;
+  }
+  .eventRow {
+    gap: 10px;
+    padding: 13px 0;
+  }
+  .eventRow .eventTime {
+    font-size: 12px;
+    min-width: 81px;
+  }
+  nav a {
+    font-size: clamp(10px, 2.85cqw, 12px);
+  }
+  .duo label {
+    font-size: 13px;
+  }
+  .duo input {
+    padding-inline: 7px;
+  }
+}
+@container viewport (max-width:365px) {
+  .planTools button {
+    font-size: 12px;
+    padding: 0 7px;
+    gap: 4px;
+  }
+  nav a {
+    font-size: 10px;
+    white-space: nowrap;
+  }
+}
+.blocks {
+  display: grid;
+  gap: 10px;
+}
+#notice {
+  pointer-events: none;
+}
+@container viewport (max-width:390px) {
+  .planTools {
+    gap: 4px;
+  }
+  .planTools button {
+    font-size: 12px;
+    padding: 0 7px;
+  }
+  .planTools button svg {
+    width: 15px;
+  }
+}
+@container viewport (max-width:350px) {
+  .planTools button:nth-child(2) svg {
+    display: none;
+  }
+  .planTools .prefButton {
+    min-width: 31px;
+  }
+}
+dialog button.primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.dayRibbon {
+  display: block;
+  width: 100%;
+  padding: 9px 12px 11px;
+  margin: 12px auto 3px;
+  background: var(--faint);
+  font-size: 13px;
+}
+.ribbonLabel,
+.timeScale {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.ribbonLabel {
+  justify-content: space-between;
+  color: var(--ink);
+  font-weight: 700;
+}
+.timeScale {
+  font-size: 12px;
+  color: var(--secondary);
+  margin-top: 4px;
+}
+.timeScale span {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--line);
+  position: relative;
+  overflow: hidden;
+  flex: 1;
+}
+.timeScale i {
+  position: absolute;
+  inset-block: 0;
+  border-radius: 3px;
+  background: #18b488;
+}
+.gaps .freeSlot {
+  font-size: 14px;
+  min-height: 40px;
+  background: var(--soft);
+  color: var(--accent);
+  gap: 5px;
+  padding: 4px 9px;
+  cursor: pointer;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .timeScale i {
+    animation: fillGap 0.38s ease-out;
+    transform-origin: left;
+  }
+  @keyframes fillGap {
+    from {
+      transform: scaleX(0.02);
+    }
+  }
+}

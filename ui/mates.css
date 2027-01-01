@@ -1,0 +1,933 @@
+.hallWindow.view0 {
+  background-image: url(autumn.webp);
+}
+.hallWindow.view2 {
+  filter: brightness(0.83) saturate(0.78);
+}
+.weather {
+  position: absolute;
+  inset: 0 14%;
+  overflow: hidden;
+  mask-image: linear-gradient(transparent, #000 18%, #000 75%, transparent);
+}
+.weather i {
+  position: absolute;
+  left: var(--x);
+  top: 0;
+  opacity: 0;
+  pointer-events: none;
+  width: 10px;
+  height: 8px;
+}
+.view0 .weather i {
+  background: #d07619;
+  border-radius: 0 85% 0 85%;
+  box-shadow: inset 0 2px #ffcf4b;
+}
+.view1 .weather i {
+  border-radius: 100%;
+  background: #ffe9a1;
+  box-shadow: 0 0 7px 2px #ffe7a1;
+  width: 3px;
+  height: 3px;
+}
+.view2 .weather i {
+  height: 14%;
+  width: 1px;
+  background: linear-gradient(transparent, #d9e9ff);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.quiet) .weather i {
+    animation: maple calc(7s * var(--speed)) var(--delay) linear infinite;
+  }
+  html:not(.quiet) .view1 .weather i {
+    animation-name: motes;
+  }
+  html:not(.quiet) .view2 .weather i {
+    animation-name: outsideRain;
+    animation-duration: calc(0.6s * var(--speed));
+  }
+}
+@keyframes maple {
+  0% {
+    top: 0;
+    opacity: 0;
+    transform: rotate(25deg);
+  }
+  23% {
+    opacity: 0.93;
+    transform: translateX(-28px) rotate(165deg) rotateX(55deg);
+  }
+  55% {
+    transform: translateX(35px) rotate(300deg) rotateX(5deg);
+  }
+  80% {
+    opacity: 0.8;
+    transform: translateX(2px) rotate(355deg) rotateX(70deg);
+  }
+  100% {
+    top: 100%;
+    transform: translateX(23px) rotate(424deg);
+  }
+}
+@keyframes motes {
+  0% {
+    top: 98%;
+  }
+  25%,
+  62% {
+    opacity: 0.88;
+  }
+  40% {
+    opacity: 0.22;
+    transform: translateX(20px);
+  }
+  100% {
+    top: 35%;
+    transform: translateX(-18px);
+  }
+}
+@keyframes outsideRain {
+  from {
+    opacity: 0.24;
+    top: -15%;
+    transform: skewX(-12deg);
+  }
+  to {
+    top: 100%;
+    opacity: 0.86;
+    transform: translateX(-68px) skewX(-12deg);
+  }
+}
+.environmentTools {
+  position: absolute;
+  top: 15px;
+  left: 15px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  background: #16120fe8;
+  color: #ffe5bb;
+  border-radius: 10px;
+  border: 1px solid #f0cd8b8c;
+  box-shadow: 0 2px 4px #13060044;
+}
+.environmentTools button {
+  padding: 0 9px;
+  font-size: 13px;
+  min-height: 39px;
+  gap: 6px;
+}
+.environmentTools button:hover {
+  background: #fff2;
+}
+.environmentTools button + button {
+  border-right: 1px solid #bf956c80;
+  border-radius: 0 10px 10px 0;
+}
+.environmentTools [aria-pressed='true'] {
+  color: #94ffe3;
+}
+
+.windowChoices {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+}
+.windowChoices button {
+  min-width: 0;
+  flex: 1;
+  display: grid;
+  grid-template-columns: 100%;
+  font-size: 13px;
+  text-align: center;
+  font-weight: 720;
+}
+.windowChoices i {
+  display: block;
+  border-radius: 11px;
+  aspect-ratio: 1.18;
+  background: url(autumn.webp) center/cover;
+}
+.windowChoices button[data-id='1'] i {
+  background-image: url(reading-room.webp);
+}
+.windowChoices button[data-id='2'] i {
+  background-image:
+    repeating-linear-gradient(103deg, transparent 0 12px, #d6f1ff66 13px, transparent 14px),
+    linear-gradient(#142c4777, #24466577), url(reading-room.webp);
+}
+.windowChoices [aria-pressed='true'] {
+  color: var(--accent);
+}
+.windowChoices [aria-pressed='true'] i {
+  outline: 2px solid;
+  outline-offset: 2px;
+}
+.mixerTitle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 18px 0 12px;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+.mixerTitle button {
+  color: var(--accent);
+  font-size: 14px;
+}
+.mixer label {
+  grid-template-columns: 7.5em 1fr 24px;
+  align-items: center;
+  font-size: 14px;
+  margin-bottom: 9px;
+}
+.mixer input {
+  padding: 0;
+  accent-color: var(--accent);
+}
+#ambienceDone {
+  margin-top: 14px;
+  width: 100%;
+}
+.planSlip {
+  display: grid;
+  gap: 8px;
+  padding: 9px 13px 12px;
+}
+.planSlip label {
+  font-size: 14px;
+}
+.planSlip label:has(:disabled) {
+  display: none;
+}
+.deskSlip,
+.reviewSlip {
+  background: #182f39;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  color: #fff1d8;
+  border-top: 1px solid #b5d0df29;
+  padding: 7px 24px;
+}
+.deskSlip button,
+.reviewSlip button {
+  padding: 5px 8px;
+  font-size: 14px;
+  color: #e4ebec;
+  border-radius: 6px;
+}
+.deskSlip button:hover,
+.reviewSlip button:hover {
+  background: #ffffff12;
+}
+.deskSlip button[aria-pressed='true'],
+.reviewSlip button {
+  color: #ffdb90;
+}
+.deskSlip .deskGoal,
+.reviewSlip span {
+  margin-left: auto;
+  min-width: 0;
+  max-width: 52%;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+.deskGoal span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.brassTag b svg {
+  display: inline-block;
+  margin-left: 5px;
+  vertical-align: middle;
+}
+.hallControls [data-return] {
+  font-size: 22px;
+  font-weight: 780;
+  direction: ltr;
+}
+[data-return] {
+  font-variant-numeric: tabular-nums;
+}
+@container hall (max-width:700px) {
+  .deskSlip,
+  .reviewSlip {
+    gap: 3px;
+    padding: 6px 13px;
+    justify-content: space-between;
+  }
+  .deskSlip .deskGoal,
+  .reviewSlip span {
+    max-width: 100%;
+    width: 100%;
+    justify-content: start;
+  }
+  .deskSlip .deskGoal svg:last-child {
+    margin-right: auto;
+  }
+  .deskSlip button,
+  .reviewSlip button {
+    font-size: 13px;
+  }
+  .environmentTools {
+    left: 9px;
+    top: 9px;
+  }
+  .environmentTools button {
+    font-size: 11px;
+    padding: 0 7px;
+    min-height: 40px;
+    min-width: 38px;
+  }
+  .weather {
+    inset-inline: 2%;
+  }
+}
+
+/* A two-page journal. On narrow screens the popup illustration rests above the owner's page. */
+.travelBook.observatory {
+  background-image: url(orbit-journal.webp);
+  padding: 5.6% 11.9% 7.8% 11.7%;
+  min-height: min(39cqw, 510px);
+  grid-template-columns: 1fr 1fr;
+  gap: 4%;
+  align-items: stretch;
+  container: openBook / inline-size;
+}
+.observatory .bookPage {
+  padding: 0 4%;
+}
+.bookTools {
+  display: flex;
+  gap: 4px;
+}
+.bookTools button {
+  min-height: 32px;
+}
+.observatory .bookOwner .identity {
+  gap: 7%;
+  margin: 4% 0 5%;
+}
+.observatory .inkSummary {
+  padding: 5% 0 0;
+}
+.observatory .bookOwner h1 {
+  font-size: clamp(27px, 4.5cqw, 44px);
+}
+.observatory .bookOwner h1.longName {
+  font-size: clamp(21px, 3cqw, 30px);
+}
+.observatory .bookOwner .identity p,
+.observatory .handNote {
+  font-size: clamp(13px, 1.66cqw, 16px);
+}
+.observatory .inkSummary b {
+  font-size: clamp(16px, 2.4cqw, 22px);
+}
+.observatory .bookHead b {
+  font-size: clamp(16px, 2cqw, 20px);
+}
+.paperSky {
+  position: absolute;
+  left: 10%;
+  top: 9%;
+  width: 39%;
+  height: 75%;
+  pointer-events: none;
+}
+.giltStars {
+  position: absolute;
+  inset: 0;
+}
+.giltStars i {
+  position: absolute;
+  width: 3%;
+  aspect-ratio: 1;
+  background: #fff0a9;
+  clip-path: polygon(50% 0, 60% 38%, 100% 50%, 60% 62%, 50% 100%, 40% 62%, 0% 50%, 40% 38%);
+}
+.orbitGoal {
+  position: absolute;
+  bottom: 1.5%;
+  right: 5%;
+  font-size: clamp(12px, 1.62cqw, 16px);
+  color: #234139;
+  font-weight: 780;
+  pointer-events: auto;
+  gap: 7px;
+}
+.orbitGoal:hover {
+  color: #663018;
+}
+.observatory .turnPage {
+  display: flex;
+  position: absolute;
+  bottom: 16.8%;
+  left: 13%;
+  color: #704322;
+  font-weight: 780;
+  font-size: clamp(12px, 1.6cqw, 16px);
+  min-height: 32px;
+  z-index: 1;
+}
+.observatory:not(.reverse) :is(.bookLog, .turnPage span + span),
+.observatory.reverse :is(.turnPage span:first-child, .paperSky) {
+  display: none;
+}
+.observatory .bookLog {
+  padding: 2.5% 3.5% 5.5%;
+  position: absolute;
+  top: 6.6%;
+  bottom: 14.4%;
+  right: 50%;
+  left: 8.9%;
+  color: #1d374e;
+  border: 1px solid #cba979;
+  background: linear-gradient(88deg, #f9eedc, #ffefda 93%, #d7b895);
+  box-shadow:
+    -3px 4px 7px #68412159,
+    inset 0 0 0 4px #f9ebd4,
+    inset 0 0 0 5px #cea977;
+}
+.observatory .bookLog .watercolor {
+  min-height: 0;
+}
+.observatory .written button {
+  font-size: clamp(12px, 1.55cqw, 16px);
+}
+.observatory .bookLog h2 {
+  font-size: clamp(15px, 2cqw, 20px);
+  margin-bottom: 8px;
+}
+.observatory .bestInk {
+  font-size: clamp(12px, 1.65cqw, 15px);
+}
+.observatory.reverse .turnPage {
+  left: 13.2%;
+  bottom: 15.4%;
+}
+.observatory .inkStamp {
+  font-size: clamp(10px, 1.4cqw, 13px);
+}
+.observatory .inkStamp strong {
+  font-size: clamp(14px, 2cqw, 19px);
+}
+.observatory .inkSummary > div:first-child {
+  font-size: clamp(12px, 1.5cqw, 14px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.quiet) .giltStars i {
+    animation: glisten 4.6s infinite;
+  }
+  html:not(.quiet) .observatory .bookLog {
+    animation: unfoldLog 0.58s cubic-bezier(0.19, 0.68, 0.22, 1);
+  }
+  html:not(.quiet) .journal .sprig {
+    animation: sproutPage 0.55s ease-out both;
+  }
+}
+@keyframes glisten {
+  0%,
+  45%,
+  100% {
+    transform: scale(0.2);
+    opacity: 0.35;
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.45) rotate(90deg);
+  }
+}
+@keyframes unfoldLog {
+  from {
+    transform: perspective(1100px) rotateY(97deg);
+  }
+}
+@keyframes sproutPage {
+  from {
+    transform: scale(0.7) translateY(3px);
+    opacity: 0.3;
+  }
+}
+@container viewport (min-width:731px) and (max-width:1010px) {
+  .observatory .turnPage {
+    font-size: 12px;
+    bottom: 16%;
+    left: 12%;
+  }
+  .observatory .orbitGoal {
+    font-size: 12px;
+    right: 3%;
+  }
+  .orbitGoal svg {
+    width: 24px;
+    height: 24px;
+  }
+  .observatory .inkStamp {
+    padding: 6px 9px;
+  }
+  .observatory .inkSummary {
+    gap: 3px;
+  }
+  .observatory .bookPage {
+    padding-inline: 3%;
+  }
+  .observatory .bookLog {
+    padding: 2.5% 3.2% 7%;
+  }
+}
+@container viewport (max-width:730px) {
+  .travelBook.observatory,
+  .travelBook.observatory.reverse {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 520px;
+    padding: 0 0 13px;
+    gap: 0;
+    background: #f9e9cd;
+    color: #183959;
+    border: 4px solid #443424;
+    outline: 1px solid #c0995e;
+    outline-offset: -10px;
+    box-shadow:
+      inset 0 0 14px #905e2744,
+      0 6px 14px #28201618;
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .observatory .paperSky {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1.64;
+    background: url(orbit-journal.webp) 14.7% 23%/244% auto no-repeat;
+  }
+  .observatory .orbitGoal {
+    bottom: 1%;
+    left: 0;
+    right: 0;
+    justify-content: center;
+    font-size: 13px;
+    min-height: 32px;
+    background: linear-gradient(0deg, #f9e9cd 55%, #f9e9cde6 80%, transparent);
+  }
+  .observatory .orbitGoal svg {
+    width: 21px;
+    height: 21px;
+  }
+  .observatory .bookPage {
+    padding: 1% 7% 2%;
+    margin: 0;
+  }
+  .observatory .bookHead b {
+    font-size: 16px;
+  }
+  .observatory .bookOwner .identity {
+    gap: 8%;
+    margin: 3% 0;
+  }
+  .observatory .bookOwner .snapshot {
+    width: 26%;
+    max-width: 98px;
+  }
+  .observatory .bookOwner h1 {
+    font-size: clamp(25px, 7.5cqw, 33px);
+  }
+  .observatory .bookOwner .identity p {
+    margin-top: 2px;
+  }
+  .observatory .inkStamp {
+    padding: 5px 11px;
+  }
+  .observatory .inkSummary {
+    padding-top: 4%;
+  }
+  .observatory .turnPage,
+  .observatory.reverse .turnPage {
+    position: static;
+    align-self: flex-end;
+    font-size: 13px;
+    margin: 0 6%;
+  }
+  .observatory.reverse .bookLog {
+    position: static;
+    background: none;
+    border: 0;
+    box-shadow: none;
+    min-height: 380px;
+    padding: 6% 7% 2%;
+  }
+  .observatory .bookLog h2 {
+    font-size: 18px;
+  }
+  .observatory .written button {
+    font-size: 14px;
+  }
+  .observatory .watercolor {
+    min-height: 150px;
+  }
+}
+.journal .heat {
+  background: linear-gradient(#fff8e8, #f6ead4);
+  border: 1px solid #dacaab;
+  border-radius: 15px;
+  padding: 10px 7px 6px;
+  gap: 3px;
+}
+.journal .heat small {
+  font-weight: 730;
+  color: #5b4932;
+  padding-bottom: 6px;
+}
+.journal .heat button {
+  min-height: 62px;
+  background: none;
+  color: #57442b;
+  flex-direction: column;
+  gap: 0;
+  border-radius: 7px;
+  font-size: 13px;
+  border-top: 1px solid #d7c39f66;
+}
+.journal .heat .sprig {
+  position: static;
+  width: 100%;
+  height: 48px;
+  transform-origin: bottom center;
+  transition: scale 0.22s;
+}
+.journal .heat button[aria-current] {
+  outline: 1.5px solid #9c5425;
+  outline-offset: -1px;
+}
+.journal .heat button:hover .sprig {
+  scale: 1.13;
+}
+.journal .heat button:hover {
+  color: #3e321f;
+  background-color: #edddbd;
+}
+.journal .heatKey {
+  justify-content: center;
+  margin-top: 10px;
+}
+.journal .sectionHead h2 {
+  font-size: clamp(16px, 2.3cqw, 21px);
+}
+@container viewport (max-width:570px) {
+  .journal .heat {
+    padding-inline: 4px;
+    gap: 2px;
+  }
+  .journal .heat button {
+    font-size: 12px;
+  }
+  .journal .heat .sprig {
+    height: 37px;
+  }
+  .journal .heat small {
+    font-size: clamp(8px, 2.47cqw, 12px);
+  }
+}
+.roster strong svg {
+  display: inline-block;
+  vertical-align: middle;
+  margin-left: 5px;
+}
+.deskSlip a {
+  color: #ffe0a4;
+  font-size: 14px;
+  margin-inline: 5px;
+  min-height: 36px;
+}
+.readerPass {
+  color: #fff6dd;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 17px;
+  background: #112638;
+  box-shadow: 0 5px 18px #162e4711;
+  padding: 18px 23px 13px;
+}
+.readerPass:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(100deg, #10263636, #102433e8 53%, #102333 90%),
+    url(academy.webp) left center/cover;
+  z-index: -2;
+}
+.readerPass:after {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border: 1px solid #dcbc7599;
+  border-radius: 12px;
+  pointer-events: none;
+}
+.passHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.passHeading h2 {
+  font-size: 18px;
+}
+.passHeading h2 svg,
+.readerDoor {
+  color: #ffda92;
+}
+.passHeading button {
+  font-size: 13px;
+  padding: 0 9px;
+  color: #ffe7b9;
+  border: 1px solid #e5c88777;
+  background: #0e1d2dd9;
+  border-radius: 7px;
+}
+.passHeading button:hover {
+  color: #172738;
+}
+.visitTally {
+  display: grid;
+  margin-top: 12px;
+}
+.visitTally b {
+  font-weight: 750;
+  font-size: 18px;
+}
+.visitTally span {
+  font-size: 13px;
+}
+.readerDoor {
+  font-size: 14px;
+  font-weight: 730;
+  min-height: 38px;
+}
+.readerDoor:hover {
+  color: #fff;
+}
+@container viewport (max-width:400px) {
+  .readerPass {
+    padding: 16px;
+  }
+  .passHeading button {
+    font-size: 12px;
+  }
+  .passHeading h2 {
+    font-size: 16px;
+    gap: 6px;
+  }
+  .deskSlip a,
+  .deskSlip button {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .deskSlip button {
+    padding-inline: 4px;
+  }
+}
+
+.reviewSlip {
+  min-height: 98px;
+  justify-content: space-between;
+  gap: 8px;
+}
+.reviewSlip button[data-act='h-finished'] {
+  background: #ffe0a4;
+  color: #2b1c09;
+  padding-inline: 16px;
+}
+.reviewSlip button[data-act='h-finished']:hover {
+  background: #fff1cf;
+}
+@container hall (max-width:700px) {
+  .reviewSlip > svg {
+    display: none;
+  }
+  .reviewSlip span {
+    font-size: 14px;
+  }
+  .reviewSlip {
+    padding: 13px 16px;
+  }
+}
+@container viewport (min-width:731px) and (max-width:900px) {
+  .observatory .bookLog .written button {
+    min-height: 34px;
+  }
+  .observatory .bookLog h2 {
+    line-height: 26px;
+  }
+}
+/* The study hall uses the same camera position in daylight and in rain. */
+.hallWindow.view3,
+.windowChoices button[data-id='3'] i {
+  background-image: url(courtyard.webp);
+}
+.hallWindow.view4,
+.windowChoices button[data-id='4'] i {
+  background-image: url(rain-hall.webp);
+}
+.hallWindow:is(.view3, .view4) {
+  background-size: cover;
+  background-position: 50% 47%;
+}
+.view3 .weather,
+.view4 .weather {
+  container-type: size;
+}
+.view3 .weather {
+  inset: 0 6%;
+  mask-image: linear-gradient(130deg, transparent 15%, #000 45% 75%, transparent);
+}
+.view3 .weather i {
+  background: #fff1ad;
+  border-radius: 50%;
+  height: 2px;
+  width: 2px;
+  box-shadow: 0 0 4px 2px #f5d68a88;
+}
+.view4 .weather {
+  inset: 0 36% 21%;
+  border-radius: 55% 55% 0 0;
+}
+.view4 .weather i {
+  background: linear-gradient(transparent, #abcff56b);
+  width: 1px;
+  height: 8%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.quiet) .view3 .weather i {
+    animation: specks calc(10s * var(--speed)) var(--delay) linear infinite;
+  }
+  html:not(.quiet) .view4 .weather i {
+    animation: trail calc(2s * var(--speed)) var(--delay) ease-in infinite;
+  }
+}
+@keyframes specks {
+  0% {
+    transform: translate(0, 92cqh);
+    opacity: 0;
+  }
+  25%,
+  75% {
+    opacity: 0.76;
+  }
+  50% {
+    transform: translate(3cqw, 54cqh);
+    opacity: 0.23;
+  }
+  100% {
+    transform: translate(-2cqw, 10cqh);
+    opacity: 0;
+  }
+}
+@keyframes trail {
+  0% {
+    transform: translateY(-12cqh);
+    opacity: 0;
+  }
+  28%,
+  66% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translateY(96cqh);
+    opacity: 0;
+  }
+}
+.windowChoices button {
+  grid-column: span 2;
+  line-height: 1.4;
+}
+.windowChoices button:nth-child(-n + 2) {
+  grid-column: span 3;
+  grid-row: 1;
+}
+.windowChoices i {
+  aspect-ratio: 1.6;
+}
+.windowChoices button:nth-child(-n + 2) i {
+  aspect-ratio: 1.9;
+}
+.closeDeskToggle {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  color: #ffe7c6;
+  font-size: 13px;
+  gap: 7px;
+  min-height: 42px;
+  padding: 0 13px;
+  background: #16120fec;
+  border: 1px solid #e4ba70a8;
+  box-shadow: 0 3px 8px #13090245;
+}
+.closeDeskToggle:hover,
+.closeDeskToggle[aria-pressed='true'] {
+  color: #ffe1a8;
+  background: #412c1a;
+}
+.hallStage .environmentTools {
+  z-index: 1;
+}
+.hallStage.closeDesk {
+  height: calc(min(60cqw, 706px) + 58px);
+}
+.closeDesk .lamps {
+  height: min(54cqw, 636px);
+}
+.closeDesk .hallWindow {
+  bottom: 15%;
+  filter: blur(3px) brightness(0.77);
+}
+.closeDesk .brassTag {
+  min-width: 210px;
+}
+.closeDesk .sail {
+  top: 44%;
+}
+.hallStage.closeDesk .lamps:has(i) {
+  height: min(55cqw, 650px);
+}
+.hallStage.closeDesk .lamps i {
+  background-image: url(desk-near.webp);
+}
+.hallWindow:is(.view1, .view2, .view4) ~ .lamps i:not(.still-reading) {
+  filter: brightness(0.76);
+}
+@container hall (max-width:609.99px) {
+  .view4 .weather {
+    inset: 0 20% 21%;
+  }
+  .closeDeskToggle {
+    top: 9px;
+    right: 9px;
+    padding-inline: 10px;
+    font-size: 12px;
+  }
+  .hallStage.closeDesk {
+    height: calc(min(90cqw, 490px) + 52px);
+  }
+  .closeDesk .lamps {
+    height: min(71cqw, 415px);
+  }
+  .hallStage .sail {
+    top: 20%;
+  }
+}
+@container viewport (max-width:365px) {
+  .closeDeskToggle {
+    gap: 4px;
+    padding-inline: 7px;
+  }
+}

@@ -2,8 +2,8 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#081411">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
 <meta name="description" content="مرور تعاملی و فارسی مبانی علوم ریاضی ۱ و ۲؛ هشت فصل نظریهٔ مجموعه‌ها، منطق، رابطه، شمارایی، کاردینال و ترتیبی.">
 <title>مبانی | آزمایشگاه مفاهیم ریاضی</title>
 <style>
@@ -128,12 +128,17 @@ img,svg,canvas{max-width:100%}
   *,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}
 }
 </style>
+<link rel="icon" href="ui/book.svg">
+<link rel="stylesheet" href="ui/theme.css">
+<link rel="stylesheet" href="ui/lesson.css">
+<link rel="stylesheet" href="ui/math.css">
 </head>
-<body>
+<body class="lesson math-page">
+<script src="ui/lesson.js" data-source="0"></script>
 <a class="skip" href="#lessons">رفتن به درس‌ها</a>
 <header class="topbar"><div class="topinner"><a class="brand" href="#home" aria-label="مبانی، رفتن به خانه"><span class="brandmark">∈</span><span>مبانی<small>آزمایشگاه مفاهیم ریاضی</small></span></a><nav class="topnav" aria-label="ناوبری اصلی"><a href="#lessons">درس‌ها</a><a href="#review">مرور و آزمون</a><a href="#sources">دربارهٔ منبع</a><a href="#glossary">واژه‌نامه</a></nav><div class="progress-mini" aria-label="پیشرفت دوره"><div class="progress-label"><span>پیشرفت</span><b id="progressText">۰ از ۸</b></div><div class="track"><i id="progressBar"></i></div></div><button class="btn" id="reviewTop">شروع آزمون مرور</button></div></header>
 <main id="home">
-<section class="hero"><div><div class="eyebrow">یادگیری مفهومی · تمرین فعال · مرور ماندگار</div><h1>ریاضی را<br><span>از پایه</span> بفهم.</h1><p>یک مرور تعاملی و مرحله‌به‌مرحله بر مبانی منطق و نظریهٔ مجموعه‌ها؛ از گزاره‌ها و توابع تا شمارایی، اعداد اصلی و ترتیب‌ها. هر فصل با یک ایدهٔ کلیدی، نمونهٔ حل‌شده، دام رایج و آزمون کوتاه همراه است.</p><div class="hero-cta"><button class="btn" id="startLearning">از فصل اول شروع کن <span aria-hidden="true">←</span></button><a class="btn secondary" href="#lessons">دیدن نقشهٔ راه</a><span class="hero-note">۸ فصل · دو مسیر پیشنهادی · پیشرفت ذخیره می‌شود</span></div></div>
+<section class="hero"><div><h1>مبانی علوم ریاضی <span>۱ و ۲</span></h1><p>از منطق و نظریهٔ مجموعه‌ها تا شمارایی و اعداد ترتیبی. در هر فصل یک مثال حل‌شده رو دنبال کن و با تمرین و آزمون کوتاه خودت رو بسنج.</p><div class="hero-cta"><button class="btn" id="startLearning">از فصل اول شروع کن <span aria-hidden="true">←</span></button><a class="btn secondary" href="#lessons">دیدن نقشهٔ راه</a><span class="hero-note">۸ فصل · دو مسیر پیشنهادی · پیشرفت ذخیره می‌شود</span></div></div>
 <div class="hero-art" role="img" aria-label="نمودار آموزشی: عناصر مجموعه‌ها و رابطهٔ شمول"><span class="art-tag one">عضویت · ∈</span><span class="art-tag two">شمول · ⊆</span><svg viewBox="0 0 440 300" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="blob" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#72b9a5"/><stop offset="1" stop-color="#277a78"/></linearGradient></defs><circle cx="220" cy="150" r="100" fill="#e7f2eb" stroke="#5a9a8b" stroke-width="2"/><circle cx="192" cy="154" r="64" fill="url(#blob)" opacity=".83"/><circle cx="245" cy="154" r="64" fill="#df9375" opacity=".83"/><text x="163" y="92" fill="#315e58" font-size="17" font-family="Georgia">A</text><text x="273" y="92" fill="#82533f" font-size="17" font-family="Georgia">B</text><text x="146" y="159" fill="white" font-size="13" font-family="Georgia">1</text><text x="181" y="134" fill="white" font-size="13" font-family="Georgia">2</text><text x="211" y="177" fill="white" font-size="13" font-family="Georgia">3</text><text x="244" y="142" fill="white" font-size="13" font-family="Georgia">4</text><text x="287" y="161" fill="white" font-size="13" font-family="Georgia">5</text><path d="M91 242h258" stroke="#caa34d" stroke-width="1.5" stroke-dasharray="4 5"/><text x="219" y="266" text-anchor="middle" fill="#e8f1ed" font-size="13" font-family="Tahoma">اشتراک، اجتماع و تفاضل</text><circle cx="327" cy="68" r="4" fill="#caa34d"/><circle cx="105" cy="73" r="3" fill="#277a78"/><circle cx="347" cy="208" r="3" fill="#df9375"/></svg></div></section>
 <div class="container">
 <div class="course-note"><span class="badge">یادداشت برنامه</span><div><b>تقسیم پیشنهادی برای دو درس</b> — برای نظم یادگیری، فصل‌های ۱ تا ۴ در «مبانی علوم ریاضی ۱» و فصل‌های ۵ تا ۸ در «مبانی علوم ریاضی ۲» چیده شده‌اند. این فقط یک پیشنهاد آموزشی است؛ نگاشت رسمی یا مصوب دانشگاهی نیست و ممکن است برنامهٔ هر دانشگاه تفاوت داشته باشد.</div></div>

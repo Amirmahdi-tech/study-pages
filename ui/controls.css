@@ -1,0 +1,522 @@
+/* Hit areas and inset row highlights shared by both app shells. */
+:root {
+  --tap: 40px;
+}
+@media (pointer: coarse) {
+  :root {
+    --tap: 44px;
+  }
+}
+:where(a, button, summary):focus-visible {
+  outline-offset: 2px;
+}
+.tools button:not([data-act='profile']) {
+  width: var(--tap);
+  height: var(--tap);
+}
+.tools [data-act='profile'] {
+  border-radius: 50%;
+  border: 0;
+  padding: 0;
+  min-width: var(--tap);
+  min-height: var(--tap);
+}
+.stepper button,
+.report .stepper button,
+.weekHeading .weekRange button:not([data-act='date']),
+dialog [data-act='close'] {
+  min-width: var(--tap);
+  min-height: var(--tap);
+}
+:is(.sectionHead, .selectedTools, .options, .termPrefs) a.link,
+.dailyAim,
+.compactButtons > a,
+.reading [data-act='pick'],
+.facadeActions > *,
+.schedule .planTools button,
+.clockActions button,
+.wkModes button {
+  min-height: var(--tap);
+  border-radius: 12px;
+}
+.compactButtons > a:hover {
+  color: #ffe0a2;
+}
+.task button:is([data-act='toggle'], [data-act='edit'], [data-act='startTask']),
+.mini .task button[data-act='edit'] {
+  min-width: var(--tap);
+  min-height: var(--tap);
+  border-radius: 12px;
+}
+.task button[data-act='startTask'] {
+  border-radius: 50%;
+}
+.task .description {
+  overflow-wrap: anywhere;
+}
+.task .taskBody {
+  min-height: 44px;
+}
+.schedule .planTools .prefButton {
+  min-width: var(--tap);
+}
+.schedule .week button {
+  border-radius: 13px;
+}
+.homePage .schedule .week button[aria-pressed='true'] {
+  background: transparent;
+  box-shadow: none;
+  color: var(--accent);
+}
+.schedule .addRow,
+.register .termAnchor,
+.eventRow,
+.register .sync .importTools button {
+  border: 0;
+  border-radius: 14px;
+  padding: 12px 10px;
+  margin-block: 3px;
+  min-height: 48px;
+}
+.eventRow + .eventRow,
+.task + .eventRow {
+  border-top: none;
+}
+.schedule .addRow,
+.register .termAnchor {
+  margin-top: 10px;
+  background: var(--faint);
+  padding: 9px 13px;
+}
+:is(.schedule, .register, .campusCard) button:is(.addRow, .eventRow, .termAnchor):hover,
+.register .sync .importTools button:hover {
+  background: var(--soft);
+  color: var(--accent);
+}
+.register .registerTabs button {
+  border-radius: 12px;
+  padding-block: 10px;
+  margin-block: 5px;
+}
+.registerTabs button[aria-pressed='true']:after {
+  bottom: -6px;
+}
+.registerTabs button:hover {
+  background: transparent;
+  color: var(--accent);
+}
+.options button,
+.options .agentSettings {
+  display: flex;
+  width: 100%;
+  justify-content: start;
+  text-align: start;
+  padding: 10px 12px;
+  gap: 13px;
+  margin: 3px 0;
+  border: none;
+  border-radius: 15px;
+  min-height: 60px;
+  font-weight: 700;
+}
+.options :is(button, .agentSettings) svg:first-child {
+  color: var(--accent);
+}
+.options :is(button, .agentSettings) svg:last-child {
+  margin-inline-start: auto;
+  color: var(--secondary);
+}
+.options :is(button, .agentSettings):is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--accent) 9%, var(--surface));
+  color: var(--ink);
+}
+.options :is(button, .agentSettings):hover svg:last-child {
+  color: var(--accent);
+}
+.options .link {
+  margin: 6px 12px 0;
+}
+.options h2 {
+  padding-inline: 10px;
+}
+.options .agentSettings bdi {
+  font: 650 13px system-ui;
+  color: var(--secondary);
+  margin-inline: 4px;
+}
+.travelBook .bookTools button,
+.observatory .turnPage,
+.observatory .orbitGoal {
+  min-height: var(--tap);
+}
+.travelBook .writeNote {
+  border-radius: 10px;
+  padding-inline: 7px;
+}
+.travelBook .writeNote:hover {
+  background: #7d552415;
+}
+.focusDesk .deskHead button,
+.focusDesk .deskHead [data-act='popClock'] {
+  min-width: var(--tap);
+  min-height: var(--tap);
+  border-radius: 8px;
+  border: 0;
+}
+.focusDesk .lengths {
+  border-radius: 13px;
+  padding: 3px;
+  gap: 3px;
+}
+.focusDesk .lengths button {
+  border: 0;
+  border-radius: 10px;
+  min-height: var(--tap);
+  background: transparent;
+}
+.focusDesk .lengths button[aria-pressed='true'] {
+  background: #ffe0a1;
+  color: #34220e;
+  box-shadow: none;
+}
+.focusDesk .lengths button:hover:not([aria-pressed='true']) {
+  background: #ffffff14;
+  color: #ffe9c1;
+}
+.cabinet .bookSelector button {
+  border-radius: 0 0 14px 14px;
+}
+.bookSelector button:focus-visible,
+.gardenPlot .chart button:focus-visible,
+.lengths button:focus-visible {
+  outline-offset: -3px;
+}
+.gardenPlot .chart button {
+  border-radius: 14px;
+}
+.railView [data-act='w-fold'],
+.hallStage [data-act='h-scroll'],
+.environmentTools button {
+  min-width: var(--tap);
+  min-height: var(--tap);
+}
+.tableIndex button {
+  min-height: 38px;
+}
+@container viewport (max-width:600px) {
+  .task {
+    gap: 2px;
+  }
+  .task button:is([data-act='toggle'], [data-act='edit'], [data-act='startTask']),
+  .mini .task button[data-act='edit'] {
+    min-width: 37px;
+    min-height: 44px;
+  }
+  .schedule .sectionHead {
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .schedule .stepper {
+    gap: 0;
+  }
+  .schedule .stepper button[data-act='date'] {
+    padding-inline: 3px;
+  }
+  .schedule .planTools .prefButton {
+    width: 36px;
+    min-width: 36px;
+  }
+  .planTools button {
+    min-height: 44px;
+  }
+  .focusDesk .deskHead button,
+  .focusDesk .deskHead [data-act='popClock'] {
+    min-width: 36px;
+    min-height: 38px;
+  }
+  .weekHeading .weekRange button:not([data-act='date']) {
+    min-width: 36px;
+  }
+
+  .options button,
+  .options .agentSettings {
+    padding-inline: 10px;
+  }
+}
+@container viewport (max-width:390px) {
+  .schedule .stepper button,
+  .report .stepper button {
+    min-width: 40px;
+  }
+  .insightHead .stepper {
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+  .schedule .eventRow {
+    padding-inline: 5px;
+  }
+  .focusDesk .deskHead button,
+  .focusDesk .deskHead [data-act='popClock'] {
+    padding-inline: 5px;
+  }
+  .focusDesk .deskHead > div {
+    padding-inline: 3px;
+  }
+}
+
+/* Keep hover inside the perforations and rails of the ticket artwork. */
+.weekPage .ticketEnd {
+  border-radius: 0 0 12px 12px;
+}
+.weekPage .railDay {
+  border-radius: 12px;
+}
+.weekPage .ticketEnd:hover {
+  background: color-mix(in srgb, var(--print) 7%, var(--paper));
+  color: var(--ink);
+}
+.hallSeats .place {
+  border-radius: 16px;
+}
+.aerostat button[hidden] {
+  display: none;
+}
+
+/* A local, disconnected draft of agent permissions */
+.agentBack {
+  margin-bottom: 10px;
+  min-height: 44px;
+}
+.agentIntro {
+  border-radius: var(--radius);
+  background: #0e2b39;
+  color: #fff3d9;
+  padding: 20px 5%;
+  margin-bottom: var(--gap);
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1fr 40%;
+  gap: 6%;
+}
+.agentIntro h1 {
+  font-size: clamp(23px, 2.6cqw, 34px);
+}
+.agentIntro bdi {
+  color: #f4cd87;
+  font: 620 0.68em system-ui;
+  letter-spacing: 0.04em;
+}
+.agentIntro p {
+  color: #d0e0e9;
+  line-height: 1.9;
+  font-size: 15px;
+}
+.agentIntro h1 + p {
+  color: #a2f0d8;
+  font-weight: 750;
+  margin: 8px 0 3px;
+}
+.bridge {
+  width: 100%;
+  max-width: 410px;
+  justify-self: center;
+  color: #466576;
+}
+.bridge .permitted {
+  color: #70dfa9;
+}
+.bridge .pulse {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bridge .permitted .pulse {
+    display: block;
+    stroke: #fff4b5;
+    stroke-width: 3px;
+    stroke-dasharray: 6 55;
+    animation: trace 1.6s linear infinite;
+  }
+  @keyframes trace {
+    to {
+      stroke-dashoffset: 61;
+    }
+  }
+}
+.agentDesk {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 6%;
+  padding: 3% 4%;
+}
+.agentDesk h2 {
+  font-size: 19px;
+}
+.agentDesk .sectionHead {
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+.agentDesk button {
+  min-height: 44px;
+  padding-inline: 10px;
+}
+.scope {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 12px;
+  cursor: pointer;
+  font-weight: 750;
+  border-radius: 14px;
+}
+.scope:hover {
+  background: var(--faint);
+}
+.scope svg {
+  color: var(--accent);
+}
+.scope small {
+  margin-top: 3px;
+}
+.scope input {
+  appearance: none;
+  flex: none;
+  width: 46px;
+  height: 27px;
+  background: var(--secondary);
+  border-radius: 20px;
+  padding: 3px;
+  border: none;
+  margin-inline-start: auto;
+  cursor: pointer;
+}
+.scope input:before {
+  content: '';
+  width: 21px;
+  height: 21px;
+  display: block;
+  background: white;
+  border-radius: 50%;
+  transition: transform 0.2s;
+}
+.scope input:checked {
+  background: #157969;
+}
+.scope input:checked:before {
+  transform: translateX(-19px);
+}
+.agentSave {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.agentSave button {
+  background: var(--soft);
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 730;
+}
+.rehearsal {
+  padding-right: 9%;
+  border-right: 1px solid var(--line);
+  min-width: 0;
+}
+.rehearsal label {
+  margin-top: 18px;
+  color: var(--secondary);
+  font-size: 14px;
+}
+.rehearsal select {
+  min-height: 48px;
+}
+.verdict {
+  display: block;
+  padding: 16px 18px;
+  margin: 20px 0;
+  background: var(--faint);
+  color: var(--secondary);
+  border-radius: 14px;
+  font-size: 15px;
+}
+.verdict b {
+  color: var(--ink);
+  margin-bottom: 8px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.verdict[data-mode='read'] {
+  background: #dff4ef;
+  color: #12523c;
+}
+.verdict[data-mode='ask'] {
+  background: #fff0d7;
+  color: #7c4a0a;
+}
+.verdict:not([data-mode='deny']) b {
+  color: inherit;
+}
+.rehearsal p {
+  color: var(--secondary);
+  font-size: 14px;
+  line-height: 1.9;
+}
+@container viewport (max-width:760px) {
+  .agentDesk {
+    display: block;
+    padding: 18px;
+  }
+  .agentIntro {
+    display: flex;
+    flex-direction: column;
+    padding: 18px;
+    gap: 10px;
+  }
+  .agentIntro p {
+    font-size: 14px;
+  }
+  .bridge {
+    width: 240px;
+    max-width: 100%;
+  }
+  .scope {
+    padding: 12px 2px;
+    gap: 10px;
+  }
+  .scope small {
+    font-size: 12px;
+  }
+  .agentDesk h2 {
+    font-size: 16px;
+  }
+  .agentDesk .link {
+    font-size: 13px;
+  }
+  .rehearsal {
+    padding: 20px 0 0;
+    margin-top: 24px;
+    border: 0;
+    border-top: 1px solid var(--line);
+  }
+}
+.mode-passes .railDays .railDay:not(.flap) {
+  border-radius: 12px;
+  min-height: 40px;
+}
+@container viewport (max-width:475px) {
+  .tableIndex {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    padding: 6px 10px;
+    gap: 4px;
+  }
+  .tableIndex button {
+    min-height: 40px;
+    width: 100%;
+    border-radius: 12px;
+  }
+}

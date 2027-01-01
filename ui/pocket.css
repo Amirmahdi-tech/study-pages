@@ -1,0 +1,309 @@
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  background: #0d1828;
+  color: #fff;
+  height: 100%;
+  font:
+    600 14px Vazir,
+    sans-serif;
+  color-scheme: dark;
+}
+.pocket {
+  --glow: #ffda98;
+  --shade: #402c29;
+  --art: url(cabin.webp);
+}
+.pocket.room1 {
+  --glow: #a7d9ff;
+  --shade: #193452;
+  --art: url(moonlight.webp);
+}
+.pocket.room2 {
+  --glow: #ffecc0;
+  --shade: #28444b;
+  --art: url(valley-day.webp);
+}
+.pocket main {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-height: 100%;
+  height: 100%;
+  background: linear-gradient(var(--shade) 40%, #091320);
+}
+.pocketArt {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  padding: 6px 4% 0;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 0;
+}
+.pocketArt:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(transparent 60%, var(--shade)),
+    var(--art) 15% center/cover;
+}
+.pocketTools,
+footer,
+.transport,
+.trackName,
+button,
+.trackProgress {
+  display: flex;
+  align-items: center;
+}
+.pocketTools {
+  position: absolute;
+  top: 8px;
+  left: 9px;
+  gap: 5px;
+  direction: ltr;
+  z-index: 3;
+}
+.pocketFace {
+  width: min(56vw, calc(175vh - 248px));
+  filter: drop-shadow(0 3px 6px #160805aa);
+}
+.pocketPanel {
+  display: grid;
+  gap: 9px;
+  min-width: 0;
+  padding: 6px 16px 12px;
+}
+.trackName,
+footer {
+  justify-content: space-between;
+  gap: 10px;
+}
+.trackName strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 16px;
+  letter-spacing: -0.2px;
+}
+.trackName small {
+  font-size: 12px;
+  color: var(--glow);
+  white-space: nowrap;
+}
+.trackProgress {
+  gap: 10px;
+  font:
+    600 12px Arial,
+    sans-serif;
+  color: #f1f2f4;
+  font-variant-numeric: tabular-nums;
+}
+.trackProgress div {
+  flex: 1;
+  background: #ffffff35;
+  border-radius: 20px;
+  height: 4px;
+}
+.trackProgress i {
+  background: var(--glow);
+  height: 100%;
+  display: block;
+  border-radius: 20px;
+  position: relative;
+}
+.trackProgress i:before {
+  content: '';
+  position: absolute;
+  right: -3px;
+  top: -2px;
+  width: 8px;
+  height: 8px;
+  background: inherit;
+  border-radius: 50%;
+}
+button {
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  color: white;
+  cursor: pointer;
+  width: 33px;
+  height: 33px;
+  justify-content: center;
+}
+.pocketTools button {
+  background: #061525a8;
+  backdrop-filter: blur(6px);
+  border: 1px solid #ffffff38;
+}
+.pocketTools button:not([data-cmd='close']) {
+  display: none;
+}
+.transport {
+  gap: clamp(5px, 3vw, 16px);
+}
+.transport svg {
+  stroke-width: 2.5px;
+}
+button[data-cmd='run'] {
+  background: #fff9ec;
+  color: #132135;
+  width: 44px;
+  height: 44px;
+  box-shadow: 0 4px 9px #06132226;
+}
+button:hover {
+  background: #ffffff20;
+}
+button[data-cmd='run']:hover {
+  background: var(--glow);
+}
+button:focus-visible {
+  outline: 2px solid #ffcb6d;
+}
+.sizeHint {
+  position: absolute;
+  bottom: 4px;
+  left: 8px;
+  background: #122335;
+  padding: 6px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+}
+.quiet * {
+  animation: none !important;
+  transition: none !important;
+}
+@media (min-height: 350px) and (max-aspect-ratio: 1/1) {
+  .pocketArt {
+    margin: 12px 12px 0;
+    border-radius: 16px;
+  }
+  .pocketArt:before {
+    background-position: 19% center;
+  }
+  .pocketFace {
+    width: 100%;
+    max-width: calc(135vh - 288px);
+    margin-inline: auto;
+  }
+  .pocketPanel {
+    padding: 12px 22px 19px;
+    gap: 16px;
+  }
+  .trackName strong {
+    font-size: 19px;
+  }
+  .transport {
+    gap: 20px;
+  }
+  button[data-cmd='run'] {
+    width: 54px;
+    height: 54px;
+  }
+}
+@media (max-height: 260px), (min-aspect-ratio: 2/1) {
+  .pocket main {
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: 52% 48%;
+    background:
+      linear-gradient(105deg, transparent 4%, var(--shade) 60%, #0c192b),
+      var(--art) 16% 60% / cover;
+    direction: ltr;
+  }
+  .pocketArt:before {
+    display: none;
+  }
+  .pocketTools {
+    top: 5px;
+    left: 6px;
+  }
+  .pocketTools button {
+    width: 26px;
+    height: 26px;
+  }
+  .pocketFace {
+    width: min(100%, 147vh);
+    margin: auto;
+  }
+  .pocketArt {
+    padding: 25px 6px 4px 10px;
+  }
+  .pocketPanel {
+    direction: rtl;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    gap: 8px;
+    padding: 6px 10px 6px 0;
+  }
+  .trackName {
+    flex-wrap: wrap;
+    gap: 0 8px;
+  }
+  .trackName strong {
+    font-size: 14px;
+  }
+  .trackName small {
+    font-size: 11px;
+  }
+  .trackProgress {
+    gap: 6px;
+    font-size: 10px;
+  }
+  .transport {
+    gap: 1px;
+  }
+  footer {
+    gap: 0;
+  }
+  button {
+    width: 28px;
+    height: 28px;
+    padding: 3px;
+  }
+  button[data-cmd='run'] {
+    width: 34px;
+    height: 34px;
+  }
+}
+@media (max-width: 310px) and (max-height: 260px), (max-height: 112px) {
+  .trackName small,
+  .trackProgress,
+  .transport button:not([data-cmd='run']) {
+    display: none;
+  }
+  .pocketPanel {
+    gap: 4px;
+  }
+}
+@media (max-height: 90px) {
+  .trackName {
+    display: none;
+  }
+  .pocketArt {
+    padding: 2px;
+  }
+  .pocketTools {
+    display: none;
+  }
+}
+@media (max-width: 217px) {
+  footer .transport button:not([data-cmd='run']) {
+    display: none;
+  }
+  .trackName small {
+    display: none;
+  }
+  .pocketPanel {
+    padding-inline: 5px;
+  }
+}

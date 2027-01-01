@@ -1,0 +1,464 @@
+.swatch {
+  background-size: cover;
+  background-position: left center;
+}
+.place0 {
+  background-image: url(land.webp);
+}
+.dark .place0 {
+  background-image: url(night.webp);
+}
+.place1,
+.hero.place1 {
+  background-image: url(campus.webp);
+}
+.place2,
+.hero.place2 {
+  background-image: url(valley-day.webp);
+}
+.dark .place2,
+.dark .hero.place2 {
+  background-image: url(valley-night.webp);
+}
+/* Portrait sheet, profile and preference dialogs */
+.portrait {
+  display: block;
+  flex: none;
+  width: 40px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: url(portraits.webp) left top/202% 202%;
+}
+.portrait.f0 {
+  background: url(avatar.webp) center/cover;
+}
+.f2 {
+  background-position: right top;
+}
+.f3 {
+  background-position: left bottom;
+}
+.f4 {
+  background-position: right bottom;
+}
+[aria-current] .portrait {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.swatches {
+  display: flex;
+  justify-content: space-around;
+  gap: 8px;
+}
+.swatches label {
+  position: relative;
+  justify-items: center;
+  align-items: center;
+  cursor: pointer;
+  flex: 1;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.swatches input {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  opacity: 0;
+  height: 100%;
+  cursor: pointer;
+}
+.swatches span {
+  width: 100%;
+  border: 2px solid var(--surface);
+  box-shadow: 0 0 0 1px var(--line);
+}
+.swatch {
+  height: 75px;
+  border-radius: 14px;
+}
+.swatches label:is(:hover, :has(:checked)) span {
+  box-shadow: 0 0 0 3px var(--accent);
+}
+.swatches input:focus-visible + span {
+  outline: 3px solid #ffb72b;
+  outline-offset: 3px;
+}
+.profilePage .columns {
+  grid-template-columns: minmax(0, 1.55fr) minmax(304px, 1fr);
+}
+.options {
+  gap: 0;
+}
+.options h2 {
+  margin-bottom: 8px;
+}
+.options button {
+  width: 100%;
+  justify-content: start;
+  text-align: right;
+  gap: 14px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  font-weight: 700;
+}
+.options button > svg:first-child {
+  color: var(--accent);
+}
+.options button svg:last-child {
+  margin-right: auto;
+}
+.options small {
+  display: block;
+  font-weight: 500;
+  color: var(--secondary);
+}
+.options a {
+  margin-top: 16px;
+}
+.score {
+  display: flex;
+  justify-content: space-around;
+  gap: 4px;
+  text-align: center;
+  color: var(--secondary);
+  font-size: 14px;
+  margin: 18px 0 24px;
+}
+.score b {
+  display: block;
+  color: var(--ink);
+  font-size: 19px;
+}
+.heat {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 7px;
+  text-align: center;
+}
+.heat small,
+.heatKey {
+  color: var(--secondary);
+  font-size: 13px;
+}
+.heat button {
+  position: relative;
+  min-width: 0;
+  min-height: 46px;
+  background: var(--faint);
+  font-weight: 700;
+  font-size: 16px;
+}
+.heat button[aria-current] {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.heat button svg {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+}
+.heat .level1,
+.heatKey i:first-child {
+  background: #cff6e9;
+  color: #10463c;
+}
+.heat .level2,
+.heatKey i:nth-child(2) {
+  background: #8ee2c9;
+  color: #063f37;
+}
+.heat .level3,
+.heatKey i:nth-child(3) {
+  background: #47c1a7;
+  color: #072c27;
+}
+.heat .level4,
+.heatKey i:nth-child(4) {
+  background: #117669;
+  color: #fff;
+}
+.heatKey,
+.heatKey span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.heatKey {
+  justify-content: space-between;
+  margin-top: 17px;
+}
+.heatKey i {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+}
+@container viewport (max-width:875px) {
+  .profilePage .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@container viewport (max-width:600px) {
+  .profilePage h2 {
+    font-size: 16px;
+  }
+  .heat {
+    gap: 5px;
+  }
+  .heat button {
+    font-size: 14px;
+    min-height: 38px;
+    border-radius: 9px;
+  }
+  .heat button svg {
+    width: 9px;
+    top: 0;
+    left: 1px;
+  }
+  .heat small {
+    font-size: clamp(9px, 2.65cqw, 13px);
+  }
+  .score {
+    font-size: 12px;
+  }
+  .score b {
+    font-size: 15px;
+  }
+  .journal a,
+  .heatKey {
+    font-size: 12px;
+  }
+  .swatches label {
+    font-size: 12px;
+  }
+  .portrait {
+    width: 35px;
+  }
+}
+/* Train compartment with a brass and enamel instrument */
+.room0 .windowView,
+.swatch.room0 {
+  background-image: url(cabin.webp);
+}
+.room1 .windowView,
+.swatch.room1 {
+  background-image: url(moonlight.webp);
+}
+.swatch.room2 {
+  background-image: url(valley-day.webp);
+}
+.windowView i {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  opacity: 0;
+  background: #fff9ca;
+  box-shadow: 0 0 7px 1px #ffe178;
+  border-radius: 50%;
+}
+.pickList {
+  display: grid;
+  gap: 6px;
+}
+.pickList button {
+  padding: 10px;
+  text-align: right;
+  justify-content: start;
+  gap: 14px;
+}
+.pickList strong {
+  margin-left: auto;
+}
+.pickList button svg:last-child {
+  color: var(--accent);
+}
+.sessions {
+  max-width: 1180px;
+  margin: var(--gap) auto;
+}
+.sessions p {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 13px 0;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+}
+.sessions b {
+  margin-left: auto;
+  overflow-wrap: anywhere;
+}
+.sessions span,
+.sessions small {
+  white-space: nowrap;
+  color: var(--secondary);
+}
+.sessions .sectionHead {
+  margin-bottom: 12px;
+}
+.immersive .top,
+.immersive .deskFoot,
+.immersive .miniature,
+.immersive .sessions,
+.immersive .deskHead :is([data-act='room'], [data-act='settings']) {
+  display: none;
+}
+.immersive .timerPage {
+  display: grid;
+  align-items: center;
+  min-height: 100dvh;
+  padding: 12px 0;
+  width: 96%;
+}
+@container viewport (max-width:800px) {
+  .sessions {
+    max-width: 550px;
+  }
+  .sessions h2 {
+    font-size: 16px;
+  }
+  .sessions p {
+    font-size: 13px;
+    gap: 10px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .windowView i {
+    animation: motes 10s ease-in-out infinite;
+  }
+  .portrait {
+    transition: transform 0.35s cubic-bezier(0.17, 0.9, 0.38, 1.3);
+  }
+  .tools button:hover .portrait,
+  .swatches label:hover .portrait {
+    transform: perspective(175px) rotateY(-20deg) rotate(-7deg) scale(1.11);
+  }
+  @keyframes motes {
+    0% {
+      transform: translate(0, 18px);
+    }
+    43% {
+      opacity: 0.8;
+    }
+    100% {
+      opacity: 0;
+      transform: translate(-27px, -85px);
+    }
+  }
+}
+.profileDiary {
+  display: grid;
+  gap: var(--gap);
+  min-width: 0;
+}
+.album small {
+  color: var(--secondary);
+}
+.collection {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 17px;
+  margin-top: 16px;
+}
+.collection button {
+  min-width: 0;
+  filter: drop-shadow(1px 3px 3px #1a28472e);
+  transform: rotate(-2deg);
+}
+.collection button:nth-child(even) {
+  transform: rotate(2deg);
+}
+.collection button:is(:hover, :focus-visible) {
+  transform: perspective(350px) translateY(-4px) rotateY(9deg);
+}
+.print,
+.largeStamp {
+  background: #fff8eb;
+  color: #433732;
+  width: 100%;
+  padding: 9px 10px 6px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  gap: 4px;
+  mask:
+    radial-gradient(circle at 50% 0, transparent 2px, #000 2.6px) 0 0/8px 100% round,
+    radial-gradient(circle at 50% 100%, transparent 2px, #000 2.6px) 0 0/8px 100% round,
+    radial-gradient(circle at 0 50%, transparent 2px, #000 2.6px) 0 0/100% 8px round,
+    radial-gradient(circle at 100% 50%, transparent 2px, #000 2.6px) 0 0/100% 8px round;
+  mask-composite: intersect;
+}
+.stampArt {
+  background: url(postcards.webp) 0 0/204% 408%;
+  width: 100%;
+  display: block;
+  aspect-ratio: 2;
+}
+.largeStamp {
+  padding: 12px;
+}
+.waiting .print {
+  background: #ebeff4;
+  color: #40546b;
+}
+.waiting .stampArt {
+  filter: grayscale(0.85);
+  opacity: 0.72;
+}
+.earned .print svg {
+  color: #117669;
+  stroke-width: 3;
+}
+@container viewport (max-width:500px) {
+  .collection {
+    gap: 10px;
+  }
+  .print {
+    font-size: 11px;
+    padding: 7px;
+  }
+  .print svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+.rain:after,
+.rain:before {
+  content: '';
+  position: absolute;
+  inset: 14% 15% 30% 12%;
+  border-radius: 8%;
+  background-image: repeating-linear-gradient(
+    106deg,
+    #bde5ff00 30%,
+    #dbf2ff82 33%,
+    #dbf2ff00 36%,
+    #dbf2ff00 100%
+  );
+  background-size: 49px 136px;
+  opacity: 0.38;
+  mask: radial-gradient(ellipse, #000 20%, transparent 72%) 0 0/80px 46px;
+}
+.rain:before {
+  background-size: 31px 90px;
+  mask-size: 57px 32px;
+  opacity: 0.28;
+}
+.rain i {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rain:after {
+    animation: rainfall 1.35s linear infinite;
+  }
+  .rain:before {
+    animation: rainfall 1.9s linear infinite;
+  }
+  @keyframes rainfall {
+    to {
+      mask-position: -80px 460px;
+    }
+  }
+}
