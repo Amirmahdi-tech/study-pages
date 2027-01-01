@@ -3,6 +3,7 @@
 import * as T from './vendor/three.js'
 
 import * as bindery from './bindery.js'
+import { sample } from './marquetry.js'
 import { boundaries } from './archive.js'
 const pi = Math.PI
 const leathers = ['#492234', '#713514', '#0e422e', '#142d53', '#741627', '#094a4f', '#8c3a15']
@@ -234,7 +235,7 @@ function folio(book, atlas, right) {
 }
 // Gilt blocking on grained leather. Only gold pigment receives the
 // narrow specular highlight as the volume turns towards the lamp.
-function jacket(book, art) {
+function jacket(book, art, hide) {
   return painting(640, 896, (c) => {
     const i = 6 - book.day
     const stain = c.createRadialGradient(345, 386, 45, 318, 456, 595)
@@ -243,7 +244,21 @@ function jacket(book, art) {
     stain.addColorStop(1, '#100a05')
     c.fillStyle = stain
     c.fillRect(0, 0, 640, 896)
-    grain(c, 640, 896, 17)
+    if (hide) {
+      c.save()
+      c.globalCompositeOperation = 'soft-light'
+      sample(c, hide, 1, 640, 896, 'grayscale(1) brightness(215%)')
+      c.restore()
+    }
+    grain(c, 640, 896, 11)
+    c.save()
+    c.setLineDash([5, 5])
+    c.lineWidth = 1.65
+    c.strokeStyle = '#311302'
+    c.strokeRect(12, 13, 577, 871)
+    c.strokeStyle = '#ffe2a685'
+    c.strokeRect(11, 12, 577, 871)
+    c.restore()
     const edge = c.createLinearGradient(568, 0, 638, 0)
     ;['#0d040000', '#0703008b', '#ffe0b540', '#08020761'].forEach((v, k) =>
       edge.addColorStop([0, 0.45, 0.61, 1][k], v),
@@ -266,6 +281,21 @@ function jacket(book, art) {
     ]) {
       c.save()
       c.translate(x, y)
+      c.scale(x < 320 ? 1 : -1, y < 448 ? 1 : -1)
+      c.save()
+      c.lineWidth = 1.8
+      for (let axis = 0; axis < 2; axis++) {
+        c.beginPath()
+        c.moveTo(-20, 20)
+        c.bezierCurveTo(-40, 48, -19, 76, 4, 53)
+        c.bezierCurveTo(17, 40, -4, 23, -10, 41)
+        c.bezierCurveTo(-14, 57, 23, 55, 32, 23)
+        c.bezierCurveTo(45, -24, 72, 7, 54, 12)
+        c.stroke()
+        c.rotate(Math.PI / 2)
+        c.scale(1, -1)
+      }
+      c.restore()
       for (let j = 0; j < 8; j++) {
         c.rotate(pi / 4)
         c.beginPath()
@@ -308,8 +338,11 @@ function gilt(map, keep) {
       c.drawImage(map.image, 0, 0)
       const image = c.getImageData(0, 0, width, height)
       for (let i = 0; i < image.data.length; i += 4) {
-        const color = clamp((image.data[i + 1] - 70) / 115)
-        image.data[i] = image.data[i + 1] = image.data[i + 2] = Math.round(color * 255)
+        // Red drives relief, green roughness and blue metallic response.
+        const foil = clamp((image.data[i + 1] - 70) / 115)
+        image.data[i] = Math.round(69 + 0.36 * image.data[i] + 69 * foil)
+        image.data[i + 1] = Math.round(228 - 121 * foil)
+        image.data[i + 2] = Math.round(255 * foil)
       }
       c.putImageData(image, 0, 0)
     }),
@@ -318,18 +351,20 @@ function gilt(map, keep) {
   return keep(
     new T.MeshStandardMaterial({
       map: keep(map),
-      bumpMap: map,
-      bumpScale: 0.019,
-      roughness: 0.43,
-      metalness: 0.36,
+      bumpMap: pigment,
+      bumpScale: 0.028,
+      roughness: 0.66,
+      roughnessMap: pigment,
+      metalness: 0.49,
       metalnessMap: pigment,
     }),
   )
 }
 export async function mountVolumes(host, books, active, quiet) {
-  const [art, atlas] = await Promise.all([
+  const [art, atlas, hide] = await Promise.all([
     load('bindings.webp'),
     load('postcards.webp'),
+    load('materials.webp').catch(() => null),
     document.fonts.ready,
     document.fonts.load('84px Journal', 'سه‌شنبه').catch(() => {}),
   ])
@@ -371,6 +406,8 @@ export async function mountVolumes(host, books, active, quiet) {
   const material = (color, map, roughness = 0.78) =>
     keep(new T.MeshStandardMaterial({ color, map: map || null, roughness }))
   const paper = material('#eadac9', stock)
+  paper.bumpMap = stock
+  paper.bumpScale = 0.0025
   const silk = material('#e4c987', keep(wovenSilk()), 0.51)
   silk.side = T.DoubleSide
   const thread = material(
@@ -421,12 +458,17 @@ export async function mountVolumes(host, books, active, quiet) {
   }
   const brass = material('#c89752', null, 0.31)
   brass.metalness = 0.42
+  // Raised brass mounts are made in local board coordinates, so the
+  // corners and boss move with the leather when the cover opens.
+  const boss = keep(new T.SphereGeometry(1, 14, 8))
+  const mount = keep(new T.RoundedBoxGeometry(0.079, 0.068, 0.048, 2, 0.008))
+  const raised = keep(new T.TorusGeometry(1, 0.035, 6, 80))
   const volumes = books.map((b, i) => {
     const root = new T.Group()
     scene.add(root)
     const leather = material(leathers[6 - i])
     const spine = gilt(binding(art, b), keep)
-    const front = gilt(jacket(b, art), keep)
+    const front = gilt(jacket(b, art, hide), keep)
     const hinge = new T.Group()
     root.add(hinge)
     hinge.position.set(-0.398, 0, -0.1)
@@ -437,15 +479,21 @@ export async function mountVolumes(host, books, active, quiet) {
     piece(root, spine, back, 0, 0, 0)
     // Tooling on the exposed cover corners wraps around the boards.
     for (const y of [0.036, 0.964]) {
-      add(hinge, brass, 0.077, 0.068, 0.045, 0, y, -2.091)
+      piece(hinge, brass, mount, 0, y, -2.091)
+      add(hinge, brass, 0.015, 0.009, 0.026, -0.039, y, -2.086, boss)
       add(hinge, brass, 0.077, 0.014, 0.15, 0, y < 0.5 ? 0.009 : 0.991, -2.04)
-      add(root, brass, 0.077, 0.068, 0.045, 0.398, y, -2.19)
+      piece(root, brass, mount, 0.398, y, -2.19)
+      add(root, brass, 0.015, 0.009, 0.026, 0.437, y, -2.185, boss)
       add(root, brass, 0.077, 0.014, 0.15, 0.398, y < 0.5 ? 0.009 : 0.991, -2.14)
     }
     piece(root, thread, band, 0, 0, 0)
     piece(hinge, leather, board, 0, 0.5, -1.05)
     add(hinge, front, 2.036, 0.975, 1, -0.034, 0.5, -1.05, cover).rotation.y = -pi / 2
     add(root, front, 2.036, 0.975, 1, 0.432, 0.5, -1.15, cover).rotation.y = pi / 2
+    // The front painting is inset on a 640 by 896 cover; align a thin
+    // rolled bezel with the painted oval in jacket().
+    const bezel = add(hinge, brass, 0.629, 0.258, 0.39, -0.034, 0.486, -1.11, raised)
+    bezel.rotation.y = -pi / 2
     const inside = piece(hinge, pages[0], recto, 0.037, 0.5, -1.008)
     inside.rotation.y = pi / 2
     const page = piece(root, pages[1], verso, -0.373, 0.5, -1.108)

@@ -34,7 +34,13 @@ function sculptor() {
     round: new T.SphereGeometry(1, 18, 10),
     ring: new T.TorusGeometry(1, 0.13, 8, 36),
   }
-  const paint = new T.MeshStandardMaterial({ map, metalness: 0.52, roughness: 0.43 })
+  const paint = new T.MeshStandardMaterial({
+    map,
+    metalness: 0.39,
+    roughness: 0.49,
+    bumpMap: map,
+    bumpScale: 0.002,
+  })
   const enamel = new T.MeshStandardMaterial({ map, roughnessMap: map, metalness: 0.74, roughness: 0.358 })
   const light = new T.MeshBasicMaterial()
   const batches = []
@@ -137,6 +143,16 @@ function locomotive(scene, build, dark) {
   }
   axle(brass, -2.329, 1.464, 0, 0.165, 0.082)
   axle(ruby, -2.375, 1.464, 0, 0.121, 0.044)
+  // Door dogs, locking handwheel and boiler seams.
+  rim(brass, -2.421, 1.464, 0, 0.205, 0.103)
+  for (let i = 0; i < 3; i++) box(chrome, -2.418, 1.464, 0, 0.033, 0.388, 0.024, (i * pi) / 3)
+  axle(brass, -2.46, 1.464, 0, 0.046, 0.085)
+  for (const x of [-1.491, -0.856, -0.217, 0.424]) {
+    for (let j = 0; j < 25; j++) {
+      const t = ((j - 12) * pi) / 16
+      put('ball', iron, x, 1.464 + 0.569 * Math.cos(t), 0.569 * Math.sin(t), 0.023, 0.02, 0.02)
+    }
+  }
   // Flared smokestack, safety valves, brass bell and headlamp.
   for (const [r, y, h, c] of [
     [0.25, 2.051, 0.139, black],
@@ -163,6 +179,16 @@ function locomotive(scene, build, dark) {
   axle(brass, -2.383, 2.23, 0, 0.151, 0.053)
   put('round', 0xfff1b6, -2.419, 2.23, 0, 0.052, 0.126, 0.126, 0, 0, 0, true)
   for (const side of [-1, 1]) {
+    // Copper steam lines, insulated unions and support clips.
+    for (const x of [-1.74, -1.26, -0.51, 0.112, 0.72]) {
+      cyl(brass, x, 1.612, 0.554 * side, 0.043, 0.123, 0.043, pi / 2)
+      axle(iron, x, 1.208, 0.596 * side, 0.057, 0.064)
+      axle(brass, x, 1.208, 0.596 * side, 0.06, 0.021)
+    }
+    for (const x of [-1.81, -1.7, -1.59, -1.48, -1.37]) axle(0x773b1b, x, 0.617, 0.537 * side, 0.208, 0.041)
+    // Guide rails for the crosshead and its piston gland.
+    axle(brass, -1.29, 0.617, 0.797 * side, 0.081, 0.185)
+    for (const y of [0.526, 0.708]) axle(iron, -0.925, y, 0.797 * side, 0.019, 0.715)
     axle(brass, -0.528, 1.635, 0.592 * side, 0.025, 2.94)
     axle(0xb67334, -0.325, 1.208, 0.596 * side, 0.04, 2.702)
     axle(iron, -1.59, 0.617, 0.537 * side, 0.205, 0.723)
@@ -183,6 +209,12 @@ function locomotive(scene, build, dark) {
       box(brass, x, 2.052, z, 0.566, 0.701, 0.071)
       box(wood, x, 2.052, z, 0.518, 0.639, 0.092)
       box(dark ? glow : 0x273336, x, 2.061, z, 0.446, 0.559, 0.104, 0, 0, 0, dark)
+      box(wood, x, 2.06, z * 1.093, 0.025, 0.56, 0.023)
+      box(brass, x, 1.759, z * 1.094, 0.576, 0.034, 0.072)
+      if (!dark) {
+        box(0x435863, x, 2.27, z * 1.087, 0.438, 0.135, 0.012)
+        for (const offset of [-0.125, 0.095]) box(0x395159, x + offset, 1.973, z * 1.087, 0.135, 0.317, 0.014)
+      }
       box(wood, x, 2.169, z, 0.482, 0.034, 0.119)
       box(brass, x, 1.299, z, 0.568, 0.476, 0.067)
       box(ruby, x, 1.299, z, 0.532, 0.431, 0.079)
@@ -222,9 +254,32 @@ function locomotive(scene, build, dark) {
   box(black, 4.031, 0.719, 0, 2.449, 0.288, 1.158)
   box(ruby, 4.031, 1.175, 0, 2.37, 0.721, 1.15)
   for (const z of [-0.586, 0.586]) {
+    for (const x of [2.956, 5.12]) {
+      for (let y = 0; y < 6; y++) put('ball', brass, x, 0.972 + y * 0.093, z * 1.052, 0.016, 0.016, 0.012)
+    }
+    for (const x of [3.335, 4.615]) {
+      for (let i = 0; i < 4; i++) box(iron, x, 0.462 + i * 0.044, z * 1.091, 0.31 + i * 0.09, 0.034, 0.074)
+      for (const k of [-1, 1]) box(0x8a6238, x + 0.187 * k, 0.522, z * 1.14, 0.034, 0.174, 0.031)
+    }
     box(brass, 4.035, 1.22, z, 2.197, 0.57, 0.03)
     box(ruby, 4.035, 1.22, z, 2.136, 0.515, 0.041)
     for (let i = 0; i < 7; i++) box(0x9f6736, 3.107 + i * 0.311, 1.23, z * 1.044, 0.028, 0.55, 0.027)
+  }
+  for (let k = 0; k < 80; k++) {
+    const x = (k % 16) * 0.135 + 0.032 * Math.cos(4 * k)
+    put(
+      'rock',
+      k % 3 ? 0x16181a : 0x252629,
+      2.989 + x,
+      1.554 + 0.194 * Math.sin(x * 1.6) + 0.036 * Math.sin(13 * k),
+      -0.403 + 0.199 * Math.floor(k / 16),
+      0.094,
+      0.083,
+      0.111,
+      k,
+      3 * k,
+      2 * k,
+    )
   }
   for (let i = 0; i < 40; i++)
     put(
@@ -283,24 +338,88 @@ function locomotive(scene, build, dark) {
       wheel.put('ring', c, 0, 0, z * 1.167, r * 0.74, r * 0.74, r * 0.563)
       for (let k = 0; k < 8; k++)
         wheel.put('box', c, 0, 0, z * 1.18, r * 1.53, r * 0.078, r * 0.108, 0, 0, (pi * k) / 8)
+      if (r === 0.478) {
+        const phase = side < 0 ? pi / 2 : 0
+        wheel.put(
+          'pipe',
+          red,
+          0.199 * Math.sin(phase),
+          -0.199 * Math.cos(phase),
+          side * 0.659,
+          0.081,
+          0.109,
+          0.081,
+          pi / 2,
+        )
+        // A segment counterweight sits opposite each crank pin.
+        for (let k = -4; k <= 4; k++) {
+          const t = phase + k * 0.122
+          wheel.put(
+            'box',
+            ruby,
+            -0.313 * Math.sin(t),
+            0.313 * Math.cos(t),
+            side * 0.649,
+            0.052,
+            0.124,
+            0.059,
+            0,
+            0,
+            t,
+          )
+        }
+      }
       wheel.put('pipe', iron, 0, 0, z * 1.184, r * 0.219, 0.1, r * 0.219, pi / 2)
       wheel.put('pipe', brass, 0, 0, z * 1.28, r * 0.128, 0.029, r * 0.128, pi / 2)
     }
     wheel.finish()
     wheels.push(hub)
   }
-  const rod = new T.Group()
-  engine.add(rod)
-  const link = build(rod)
-  link.put('box', chrome, 0.328, 0.478, 0.744, 2.143, 0.088, 0.087)
-  for (const x of [-0.672, 0.328, 1.328]) {
-    link.put('pipe', chrome, x, 0.478, 0.738, 0.088, 0.102, 0.088, pi / 2)
-    link.put('pipe', iron, x, 0.478, 0.8, 0.053, 0.064, 0.053, pi / 2)
-  }
-  link.finish()
-  axle(chrome, -0.902, 0.491, 0.689, 0.041, 1.372)
+  // Each side has a coupling rod, a main rod and a sliding crosshead.
+  // Quartering offsets their dead centres by 90 degrees.
+  const motion = [-1, 1].map((side) => {
+    const z = 0.842 * side
+    const coupler = new T.Group(),
+      beam = new T.Group(),
+      piston = new T.Group()
+    engine.add(coupler, beam, piston)
+    const link = build(coupler)
+    link.put('box', chrome, 0.328, 0.478, 0.741 * side, 2.06, 0.091, 0.058)
+    for (const x of [-0.172, 0.828]) link.put('box', iron, x, 0.478, 0.772 * side, 0.722, 0.034, 0.01)
+    for (const x of [-0.672, 0.328, 1.328]) {
+      link.put('pipe', chrome, x, 0.478, 0.731 * side, 0.096, 0.116, 0.096, pi / 2)
+      link.put('pipe', iron, x, 0.478, 0.798 * side, 0.068, 0.062, 0.068, pi / 2)
+      link.put('pipe', brass, x, 0.478, 0.834 * side, 0.039, 0.044, 0.039, pi / 2)
+    }
+    link.finish()
+    const length = 1.226
+    const rod = build(beam)
+    rod.put('box', chrome, length / 2, 0, z, length, 0.078, 0.061)
+    rod.put('box', 0x7b281f, length / 2, 0, z + 0.031 * side, length - 0.176, 0.031, 0.012)
+    for (const x of [0, length]) {
+      rod.put('pipe', iron, x, 0, z, 0.081, 0.085, 0.081, pi / 2)
+      rod.put('pipe', brass, x, 0, z + 0.05 * side, 0.051, 0.048, 0.051, pi / 2)
+      rod.put('pipe', chrome, x, 0, z + 0.071 * side, 0.025, 0.036, 0.025, pi / 2)
+    }
+    rod.finish()
+    const slide = build(piston)
+    slide.put('box', brass, 0, 0, 0.797 * side, 0.146, 0.135, 0.089)
+    slide.put('pipe', chrome, -0.283, 0, 0.797 * side, 0.03, 0.566, 0.03, 0, 0, pi / 2)
+    slide.finish()
+    return (angle) => {
+      const a = angle + (side < 0 ? pi / 2 : 0)
+      const dx = 0.199 * Math.sin(a),
+        dy = -0.199 * Math.cos(a)
+      coupler.position.set(dx, dy, 0)
+      const rise = 0.478 + dy - 0.617
+      const run = Math.sqrt(length * length - rise * rise)
+      beam.position.set(0.328 + dx - run, 0.617, 0)
+      piston.position.copy(beam.position)
+      beam.rotation.z = Math.atan2(rise, run)
+    }
+  })
   finish()
-  return { engine, wheels, rod }
+  return { engine, wheels, motion }
 }
 
 // Soft steam particles with a turbulent edge. They expand and dissipate as
@@ -367,6 +486,8 @@ export function mountTrain(host, { dark, day, quiet, onDay }) {
   if (!gl) return null
   const renderer = new T.WebGLRenderer({ canvas, context: gl, alpha: true, antialias: true })
   const camera = new T.OrthographicCamera(-13, 13, 3, -3, 0.1, 70)
+  renderer.toneMapping = T.NeutralToneMapping
+  renderer.toneMappingExposure = 0.92
   const model = sculptor()
   const scene = new T.Scene()
   const pmrem = new T.PMREMGenerator(renderer)
@@ -390,7 +511,7 @@ export function mountTrain(host, { dark, day, quiet, onDay }) {
   sunlight.shadow.normalBias = 0.013
   sunlight.shadow.bias = -0.0003
   track(scene, model.build)
-  const { engine, wheels, rod } = locomotive(scene, model.build, dark)
+  const { engine, wheels, motion } = locomotive(scene, model.build, dark)
   const steam = effects(scene, engine, dark)
   let shadowCenter = null,
     lastView = null
@@ -451,7 +572,7 @@ export function mountTrain(host, { dark, day, quiet, onDay }) {
     engine.position.x = x
     // Angle equals distance travelled divided by wheel radius.
     for (const wheel of wheels) wheel.rotation.z = -x / wheel.position.y
-    rod.position.set(0.199 * Math.sin(wheels[0].rotation.z), -0.199 * Math.cos(wheels[0].rotation.z), 0)
+    for (const turn of motion) turn(wheels[0].rotation.z)
     const cx = zoom
       ? x
       : worldWidth >= 25.2

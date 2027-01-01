@@ -1,5 +1,7 @@
 // Environmental sound only. All three layers are generated locally after an explicit click.
-const windows = ['حیاط دانشگاه', 'دریاچهٔ شب', 'شب بارانی']
+const windows = ['حیاط دانشگاه', 'دریاچهٔ شب', 'شب بارانی', 'تالار آفتاب', 'باران در تالار']
+// Stable IDs preserve the original three scenes stored on existing devices.
+const order = [3, 4, 0, 1, 2]
 const layers = ['باران روی شیشه', 'ورق خوردن کتاب', 'آتش شومینه']
 const clamp = (n) => (Number.isInteger(n) && n >= 0 && n <= 100 ? n : 0)
 
@@ -68,7 +70,7 @@ function soundscape() {
 export function createAmbience(api) {
   const { $, icon, modal, notify, fa } = api
   let mixer
-  const theme = () => ([0, 1, 2].includes(api.state.hallWindow) ? api.state.hallWindow : 0)
+  const theme = () => (order.includes(api.state.hallWindow) ? api.state.hallWindow : 3)
   const levels = () => layers.map((_, i) => clamp((api.state.hallLevels || [33, 42, 12])[i]))
   function stop() {
     mixer?.close()
@@ -110,7 +112,7 @@ export function createAmbience(api) {
   function panel() {
     modal(
       'فضای هم‌میز',
-      `<div class="windowChoices">${windows.map((label, i) => `<button data-act="h-window" data-id="${i}" aria-pressed="${theme() === i}"><i></i>${label}</button>`).join('')}</div>
+      `<div class="windowChoices">${order.map((i) => `<button data-act="h-window" data-id="${i}" aria-pressed="${theme() === i}"><i></i>${windows[i]}</button>`).join('')}</div>
     <div class="mixerTitle"><b>صدای محیط</b><button data-act="h-sound"></button></div>
     <div class="mixer">${layers.map((label, i) => `<label>${label}<input type="range" min="0" max="100" value="${levels()[i]}" data-layer="${i}" dir="ltr"><output>${fa(levels()[i])}</output></label>`).join('')}</div>
     <button id="ambienceDone" class="primary" data-act="close">برگشت به میز</button>`,
@@ -127,7 +129,7 @@ export function createAmbience(api) {
     paint()
   }
   function windowArt() {
-    const count = theme() === 2 ? 70 : 15
+    const count = theme() === 2 || theme() === 4 ? 70 : theme() === 3 ? 32 : 15
     const particles = Array.from(
       { length: count },
       (_, i) =>

@@ -52,6 +52,7 @@ export function createHall(api, face, clock, begin) {
     scene,
     loading = false,
     observer,
+    near = false,
     columns = 3,
     first = 1,
     point,
@@ -283,9 +284,10 @@ export function createHall(api, face, clock, begin) {
     return `<section class="hallTop"><div><h1>هم‌میز</h1><p id="hallStatus" role="status"></p></div>
     <button data-act="h-invite">${icon('send', 18)} دعوت از دوست</button></section>
     <section class="readingHall">
-    <div class="hallStage">
+    <div class="hallStage ${near ? 'closeDesk' : ''}">
       ${environment.windowArt()}<div class="lamps"></div>
       <div class="hallSeats"></div>
+      <button class="closeDeskToggle" data-act="h-near" aria-pressed="${near}">${icon(near ? 'shrink' : 'expand', 17)}${near ? 'نمای سالن' : 'نمای نزدیک'}</button>
       <button class="sail right" data-act="h-scroll" data-id="-1" aria-label="صندلی‌های قبلی">${icon('prev')}</button>
       <button class="sail left" data-act="h-scroll" data-id="1" aria-label="صندلی‌های بعدی">${icon('next')}</button>
     </div>
@@ -308,7 +310,7 @@ export function createHall(api, face, clock, begin) {
       if (entering && !member && api.state.favoriteSeat) first = api.state.favoriteSeat
       const stage = $('.hallStage')
       const size = () => {
-        const count = stage.clientWidth < 610 ? 1 : 3
+        const count = near || stage.clientWidth < 610 ? 1 : 3
         if (columns !== count) {
           columns = count
           reveal(member?.seat || first)
@@ -330,13 +332,19 @@ export function createHall(api, face, clock, begin) {
       if (!scene && !loading) {
         loading = true
         import('./desks.js')
-          .then(({ desks }) => {
-            if (visible) {
-              scene = desks()
+          .then(async ({ desks }) => {
+            if (!visible) return
+            const loaded = await desks(() => {
+              if (scene !== loaded) return
+              scene.dispose()
+              scene = null
               refresh()
-            }
+            })
+            if (!visible) return loaded?.dispose()
+            scene = loaded
+            refresh()
           })
-          .catch(() => {})
+          .catch((e) => console.warn('Rendering fallback', e))
           .finally(() => (loading = false))
       }
       if (scene) scene.mount(stage)
@@ -384,6 +392,7 @@ export function createHall(api, face, clock, begin) {
         seats.map((n) => ({ n, mode: at(n)?.mode })),
         motion(),
         environment.theme(),
+        near,
       )
     }
     update(
@@ -583,6 +592,20 @@ export function createHall(api, face, clock, begin) {
   }
   function handle(action, id) {
     switch (action) {
+      case 'near': {
+        near = !near
+        const stage = $('.hallStage')
+        stage.classList.toggle('closeDesk', near)
+        const toggle = stage.querySelector('.closeDeskToggle')
+        toggle.setAttribute('aria-pressed', String(near))
+        toggle.innerHTML = icon(near ? 'shrink' : 'expand', 17) + (near ? 'نمای سالن' : 'نمای نزدیک')
+        const chosen = near
+          ? member?.seat || users.find((u) => u.seat >= first && u.seat < first + columns)?.seat || first
+          : first
+        columns = near || stage.clientWidth < 610 ? 1 : 3
+        reveal(chosen)
+        return refresh()
+      }
       case 'atmosphere':
         return environment.panel()
       case 'sound':
@@ -662,6 +685,12 @@ export function createHall(api, face, clock, begin) {
       }
     }
   }
+  document.addEventListener('keydown', (e) => {
+    if (visible && near && !$('dialog').open && e.key === 'Escape') {
+      handle('near')
+      $('.closeDeskToggle').focus({ preventScroll: true })
+    }
+  })
   window.addEventListener('pagehide', () => {
     member = null
     environment.stop()
