@@ -18,7 +18,7 @@
 
 ## هم‌میز
 
-در [نسخهٔ GitHub Pages](https://amirmahdifarjadi.me/study-pages/#hall) بدون سرور زنده، هم‌میز در حالت شخصی کار می‌کند. انتخاب صندلی، تنظیم هدف، تغییر فضا، زمان‌سنج، تنفس و ثبت مطالعه فعال‌اند. دعوت و مطالعهٔ هم‌زمان به سرویس زیر نیاز دارند.
+[سالن زنده](https://amirmahdifarjadi.me/study-pages/#hall) در وب و مینی‌اپ از طریق Cloudflare Workers به هم وصل است. برای مطالعه بدون حضور عمومی، [میز شخصی](https://amirmahdifarjadi.me/study-pages/#hall/solo) را باز کنید. هنگام قطع اتصال گروهی هم لینک مطالعهٔ شخصی در دسترس است.
 
 ### استفاده از سالن با سرور زنده
 
@@ -49,7 +49,7 @@
 <meta name="hall-server" content="wss://hall.example.org">
 ```
 
-انتشار این مخزن از ریشهٔ شاخهٔ `main` انجام می‌شود. فایل `.nojekyll` باعث می‌شود GitHub Pages فایل‌ها را مستقیم منتشر کند. هنگام راه‌اندازی سرور مستقل برای دامنهٔ فعلی، مقدار `HALL_ORIGINS` را روی `https://amirmahdifarjadi.me,https://amirmahdi-tech.github.io` تنظیم کنید. با تنظیم متای `hall-server` در هر دو ورودی، اتصال گروهی جایگزین حالت شخصی می‌شود.
+انتشار این مخزن از ریشهٔ شاخهٔ `main` انجام می‌شود. فایل `.nojekyll` باعث می‌شود GitHub Pages فایل‌ها را مستقیم منتشر کند. هنگام راه‌اندازی سرور مستقل برای دامنهٔ فعلی، مقدار `HALL_ORIGINS` را روی `https://amirmahdifarjadi.me,https://amirmahdi-tech.github.io` تنظیم کنید. دو دامنهٔ اصلی در `ui/hall.js` به `wss://darsbarg-hall.amirmahdi-farjadi.workers.dev` متصل‌اند. متای `hall-server` در هر دو ورودی روی مقدار پیش‌فرض اولویت دارد. برای انتشار تغییرات Worker باید جداگانه دستور انتشار زیر را اجرا کنید.
 
 ### اجرای هم‌میز با Cloudflare Workers
 

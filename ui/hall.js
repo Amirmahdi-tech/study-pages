@@ -32,7 +32,10 @@ const motion = () =>
   !matchMedia('(prefers-reduced-motion: reduce)').matches
 // Pages serves both the default project address and the owner's custom
 // domain. A configured hall server takes precedence on either host.
-const endpoint = document.querySelector('meta[name="hall-server"]')?.content.trim()
+const production = ['amirmahdi-tech.github.io', 'amirmahdifarjadi.me'].includes(location.hostname)
+const endpoint =
+  document.querySelector('meta[name="hall-server"]')?.content.trim() ||
+  (production ? 'wss://darsbarg-hall.amirmahdi-farjadi.workers.dev' : '')
 const staticOnly =
   !endpoint && (location.hostname.endsWith('.github.io') || location.hostname === 'amirmahdifarjadi.me')
 const socketBase = endpoint || (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host
